@@ -5,31 +5,76 @@ import {
 	CHECK_GAME_OVER,
 	BUY_FOOD,
 	SELL_FOOD,
+	BUY_SUPPLIES,
+	SELL_SUPPLIES,
+	SET_REACTOR,
+	RESET_GAME,
 } from '../actions/index.mjs'
+import Salvation from '../initialize.mjs'
+import config, {market} from '../configuration.mjs'
+import {getDepartureError, getWeight, setSail} from '../galleon.mjs'
+import objective from '../game.mjs'
 
-const State = {
-	modalVisible: false,
-	day: 0,
-	food: 0,
-	gold: 30,
+const createState = () => {
+	return {
+		...Salvation,
+		modalVisible: false,
+		status: null,
+		message: '',
+	}
+}
+
+const State = createState()
+
+const tradeSupplies = (state, resource, buying) => {
+	if (state.status !== null) {
+		return {...state, message: 'Start a new expedition before trading.'}
+	}
+	if (typeof resource !== 'string' || !Object.hasOwn(market, resource)) {
+		return {...state, message: 'Choose a supply sold at this dock.'}
+	}
+	const item = market[resource]
+	if (buying && state.gold < item.price) {
+		return {...state, message: `Not enough gold to buy ${item.label.toLowerCase()}.`}
+	}
+	if (!buying && state[resource] < item.sellAmount) {
+		return {...state, message: `Not enough ${item.label.toLowerCase()} to sell.`}
+	}
+	const nextState = {
+		...state,
+		[resource]: state[resource] + (buying ? item.buyAmount : -item.sellAmount),
+		gold: state.gold + (buying ? -item.price : item.price),
+		message: '',
+	}
+	nextState.weight = getWeight(nextState)
+	return nextState
 }
 
 const gameReducer = (OldState = State, action) => {
 	const NewState = {...OldState}
 	switch (action.type) {
-		case SET_OUT:
-			NewState.day += 1
-			NewState.food -= 1
-			return NewState
+		case SET_OUT: {
+			if (OldState.status !== null) {
+				return {...OldState, message: 'Start a new expedition before setting sail.'}
+			}
+			const error = getDepartureError(OldState)
+			if (error) {
+				return {...OldState, message: error}
+			}
+			return {...setSail(OldState), message: ''}
+		}
 
 		case CHECK_GAME_OVER:
 			// check lose conditions before win conditions
-			if (OldState.food < 0) {
-				NewState.food = 0
-				console.log('you lost!')
-			} else if (OldState.day >= 30) {
+			NewState.status = objective(OldState)
+			if (NewState.status === false) {
+				NewState.message =
+					'The expedition ended: crew, food, fuel, or hull plating ran out.'
+				NewState.modalVisible = false
+			} else if (NewState.status === true) {
 				// check win conditions if they did not lose
-				console.log('you won!')
+				NewState.message = `${OldState.name} reached ${config.finalMile.toLocaleString()} miles!`
+				NewState.modalVisible = false
 			}
 			// always return NewState
 			return NewState
@@ -39,18 +84,35 @@ const gameReducer = (OldState = State, action) => {
 			return NewState
 
 		case SHOW_MODAL:
-			NewState.modalVisible = true
+			NewState.modalVisible = OldState.status === null
 			return NewState
 
 		case BUY_FOOD:
-			NewState.gold -= 1
-			NewState.food += 20
-			return NewState
+			return tradeSupplies(OldState, 'food', true)
 
 		case SELL_FOOD:
-			NewState.food -= 30
-			NewState.gold += 1
+			return tradeSupplies(OldState, 'food', false)
+
+		case BUY_SUPPLIES:
+			return tradeSupplies(OldState, action.payload, true)
+
+		case SELL_SUPPLIES:
+			return tradeSupplies(OldState, action.payload, false)
+
+		case SET_REACTOR:
+			if (
+				!Number.isSafeInteger(action.payload) ||
+				action.payload < 1 ||
+				action.payload > 6
+			) {
+				return {...OldState, message: 'Choose a whole number of fuel cores from 1 to 6.'}
+			}
+			NewState.reactor = action.payload
+			NewState.message = ''
 			return NewState
+
+		case RESET_GAME:
+			return createState()
 
 		default:
 			return NewState

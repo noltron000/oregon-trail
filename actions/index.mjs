@@ -4,6 +4,10 @@ const SHOW_MODAL = 'SHOW_MODAL'
 const CHECK_GAME_OVER = 'CHECK_GAME_OVER'
 const BUY_FOOD = 'BUY_FOOD'
 const SELL_FOOD = 'SELL_FOOD'
+const BUY_SUPPLIES = 'BUY_SUPPLIES'
+const SELL_SUPPLIES = 'SELL_SUPPLIES'
+const SET_REACTOR = 'SET_REACTOR'
+const RESET_GAME = 'RESET_GAME'
 
 const setOut = () => {
 	return {
@@ -41,6 +45,22 @@ const checkGameOver = () => {
 	}
 }
 
+const buySupplies = (resource) => {
+	return {type: BUY_SUPPLIES, payload: resource}
+}
+
+const sellSupplies = (resource) => {
+	return {type: SELL_SUPPLIES, payload: resource}
+}
+
+const setReactor = (reactor) => {
+	return {type: SET_REACTOR, payload: reactor}
+}
+
+const resetGame = () => {
+	return {type: RESET_GAME}
+}
+
 export {
 	SET_OUT,
 	HIDE_MODAL,
@@ -48,10 +68,18 @@ export {
 	CHECK_GAME_OVER,
 	BUY_FOOD,
 	SELL_FOOD,
+	BUY_SUPPLIES,
+	SELL_SUPPLIES,
+	SET_REACTOR,
+	RESET_GAME,
 	setOut,
 	hideModal,
 	showModal,
 	buyFood,
 	sellFood,
 	checkGameOver,
+	buySupplies,
+	sellSupplies,
+	setReactor,
+	resetGame,
 }

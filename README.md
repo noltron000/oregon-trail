@@ -1,7 +1,32 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 
-# Oregon Trail
+# Skyship Trail
 > Originally made using a tutorial from [GameDev Academy](https://gamedevacademy.org/js13kgames-tutorial/).
+
+The React/Redux trail game and the Salvation skyship prototype now share one
+web app. Advance one day at a time, feed the crew, power the reactor with fuel
+crystals, and reach 10,000 miles without losing the crew, provisions, fuel, or
+hull plating.
+
+The supply dock retains the trail game's food trades and adds fuel, cannons,
+and plating. Set reactor output from one to six cores per day; higher output
+travels farther each day. Cargo weight must stay within the ship's capacity.
+Selling supplies reduces cargo weight and raises gold.
+
+Use Node.js 22.12 or newer:
+
+```sh
+npm ci
+npm start
+npm test
+npm run build
+```
+
+The original ship configuration and Salvation starting inventory live in
+`configuration.mjs` and `initialize.mjs`. The ship simulation and objective
+checks are plain modules consumed by Redux; there are no blocking prompts or
+recursive browser game loops. Combat and random encounters remain unimplemented,
+as in the skyship prototype.
 
 ## Blog Post
 Check out my blog post at [Medium](https://medium.com/p/b699ac212e9b/edit)

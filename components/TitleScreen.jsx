@@ -10,7 +10,7 @@ const TitleScreen = (props) => {
 				className='text'
 				style={styles.title}
 			>
-				Oregon Trail
+				Skyship Trail
 			</h1>
 			<div
 				className='view'

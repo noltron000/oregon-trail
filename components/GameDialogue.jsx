@@ -3,14 +3,8 @@ import {useLayoutEffect, useRef} from 'react'
 import {connect} from 'react-redux'
 
 // functions etc
-import {
-	setOut,
-	buyFood,
-	sellFood,
-	hideModal,
-	showModal,
-	checkGameOver,
-} from '../actions/index.mjs'
+import {buySupplies, sellSupplies, hideModal} from '../actions/index.mjs'
+import {market} from '../configuration.mjs'
 
 // the primary object in the app
 const GameDialogue = (props) => {
@@ -42,42 +36,45 @@ const GameDialogue = (props) => {
 					className='text'
 					id='store-description'
 				>
-					You found a food store. Do you want to buy something?
+					You reached a supply dock. Trade provisions for {props.game.name}.
 				</span>
 
-				<div
-					className='view'
-					style={styles.buttonView}
-				>
-					<button
-						className='game-button'
-						type='button'
-						disabled={props.gold < 1}
-						// ^^^ THIS IS NOT ACTIVATING
-						onClick={() => {
-							props.buyFood()
-						}}
+				{Object.entries(market).map(([resource, item]) => (
+					<div
+						key={resource}
+						className='view'
+						style={styles.buttonView}
 					>
-						Buy Food (-1 Gold; +20 Food)
-					</button>
-				</div>
-
-				<div
-					className='view'
-					style={styles.buttonView}
+						<button
+							className='game-button'
+							type='button'
+							disabled={props.game.gold < item.price}
+							// ^^^ THIS IS NOT ACTIVATING
+							onClick={() => {
+								props.buySupplies(resource)
+							}}
+						>
+							Buy {item.label} (-{item.price} Gold; +{item.buyAmount} {item.label})
+						</button>
+						<button
+							className='game-button'
+							type='button'
+							disabled={props.game[resource] < item.sellAmount}
+							// ^^^ THIS IS NOT ACTIVATING
+							onClick={() => {
+								props.sellSupplies(resource)
+							}}
+						>
+							Sell {item.label} (+{item.price} Gold; -{item.sellAmount} {item.label})
+						</button>
+					</div>
+				))}
+				<span
+					className='text'
+					role='status'
 				>
-					<button
-						className='game-button'
-						type='button'
-						disabled={props.food < 30}
-						// ^^^ THIS IS NOT ACTIVATING
-						onClick={() => {
-							props.sellFood()
-						}}
-					>
-						Sell Food (+1 Gold; -30 Food)
-					</button>
-				</div>
+					{props.game.message}
+				</span>
 
 				<div
 					className='view'
@@ -90,7 +87,7 @@ const GameDialogue = (props) => {
 							props.hideModal()
 						}}
 					>
-						Leave Store
+						Leave Dock
 					</button>
 				</div>
 			</div>
@@ -104,12 +101,9 @@ const mapStateToProps = (state) => {
 
 const mapDispatchToProps = () => {
 	return {
-		setOut,
-		buyFood,
-		sellFood,
+		buySupplies,
+		sellSupplies,
 		hideModal,
-		showModal,
-		checkGameOver,
 	}
 }
 
