@@ -1,6 +1,4 @@
-const TitleScreen = (props) => {
-	const {navigation} = props
-	const {navigate} = navigation
+const TitleScreen = ({navigation: {navigate}}) => {
 	return (
 		<main
 			className='view'
@@ -24,34 +22,6 @@ const TitleScreen = (props) => {
 					}}
 				>
 					New Game
-				</button>
-			</div>
-			<div
-				className='view'
-				style={styles.buttonView}
-			>
-				<button
-					className='game-button'
-					type='button'
-					onClick={() => {
-						console.log('')
-					}}
-				>
-					Settings
-				</button>
-			</div>
-			<div
-				className='view'
-				style={styles.buttonView}
-			>
-				<button
-					className='game-button'
-					type='button'
-					onClick={() => {
-						console.log('goodbye')
-					}}
-				>
-					Exit
 				</button>
 			</div>
 		</main>
