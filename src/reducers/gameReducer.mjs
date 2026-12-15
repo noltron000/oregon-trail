@@ -1,24 +1,10 @@
-import {
-	SET_OUT,
-	SHOW_MODAL,
-	HIDE_MODAL,
-	CHECK_GAME_OVER,
-	BUY_FOOD,
-	SELL_FOOD,
-	BUY_SUPPLIES,
-	SELL_SUPPLIES,
-	SET_REACTOR,
-	RESET_GAME,
-	ROLL_ENCOUNTER,
-	RESOLVE_ENCOUNTER,
-} from '../actions/index.mjs'
 import Salvation from '../game/initialize.mjs'
 import config, {market} from '../game/configuration.mjs'
 import {getDepartureError, getWeight, setSail} from '../game/galleon.mjs'
 import objective from '../game/game.mjs'
 import {generateEvent, resolveAttack} from '../game/encounters.mjs'
 
-const createState = () => {
+const createInitialState = () => {
 	return {
 		...Salvation,
 		modalVisible: false,
@@ -27,8 +13,6 @@ const createState = () => {
 		encounter: null,
 	}
 }
-
-const State = createState()
 
 const tradeSupplies = (state, resource, buying) => {
 	if (state.status !== null) {
@@ -54,10 +38,10 @@ const tradeSupplies = (state, resource, buying) => {
 	return nextState
 }
 
-const gameReducer = (OldState = State, action) => {
+const gameReducer = (OldState = createInitialState(), action) => {
 	const NewState = {...OldState}
 	switch (action.type) {
-		case SET_OUT: {
+		case 'SET_OUT': {
 			if (OldState.status !== null) {
 				return {...OldState, message: 'Start a new expedition before setting sail.'}
 			}
@@ -68,7 +52,7 @@ const gameReducer = (OldState = State, action) => {
 			return {...setSail(OldState), message: ''}
 		}
 
-		case CHECK_GAME_OVER:
+		case 'CHECK_GAME_OVER':
 			// check lose conditions before win conditions
 			NewState.status = objective(OldState)
 			if (NewState.status === false) {
@@ -83,28 +67,22 @@ const gameReducer = (OldState = State, action) => {
 			// always return NewState
 			return NewState
 
-		case HIDE_MODAL:
+		case 'HIDE_MODAL':
 			NewState.modalVisible = false
 			NewState.encounter = null
 			return NewState
 
-		case SHOW_MODAL:
+		case 'SHOW_MODAL':
 			NewState.modalVisible = OldState.status === null
 			return NewState
 
-		case BUY_FOOD:
-			return tradeSupplies(OldState, 'food', true)
-
-		case SELL_FOOD:
-			return tradeSupplies(OldState, 'food', false)
-
-		case BUY_SUPPLIES:
+		case 'BUY_SUPPLIES':
 			return tradeSupplies(OldState, action.payload, true)
 
-		case SELL_SUPPLIES:
+		case 'SELL_SUPPLIES':
 			return tradeSupplies(OldState, action.payload, false)
 
-		case SET_REACTOR:
+		case 'SET_REACTOR':
 			if (
 				!Number.isSafeInteger(action.payload) ||
 				action.payload < 1 ||
@@ -116,10 +94,10 @@ const gameReducer = (OldState = State, action) => {
 			NewState.message = ''
 			return NewState
 
-		case RESET_GAME:
-			return createState()
+		case 'RESET_GAME':
+			return createInitialState()
 
-		case ROLL_ENCOUNTER: {
+		case 'ROLL_ENCOUNTER': {
 			if (OldState.status !== null) {
 				return OldState
 			}
@@ -155,7 +133,7 @@ const gameReducer = (OldState = State, action) => {
 			return nextState
 		}
 
-		case RESOLVE_ENCOUNTER: {
+		case 'RESOLVE_ENCOUNTER': {
 			if (OldState.encounter?.type !== 'ATTACK') {
 				return OldState
 			}
@@ -178,8 +156,9 @@ const gameReducer = (OldState = State, action) => {
 		}
 
 		default:
-			return NewState
+			return OldState
 	}
 }
 
+export {createInitialState}
 export default gameReducer

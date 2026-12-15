@@ -3,8 +3,8 @@
 # Skyship Trail
 > Originally made using a tutorial from [GameDev Academy](https://gamedevacademy.org/js13kgames-tutorial/).
 
-The React/Redux trail game and the Salvation skyship prototype now share one
-web app. Advance one day at a time, feed the crew, power the reactor with fuel
+The React trail game and the Salvation skyship prototype now share one web app.
+Advance one day at a time, feed the crew, power the reactor with fuel
 crystals, and reach 10,000 miles without losing the crew, provisions, fuel, or
 hull plating.
 
@@ -22,17 +22,17 @@ npm test
 npm run build
 ```
 
-The app entrypoint is [src/App.jsx](./src/App.jsx), with components, Redux modules,
-game logic, styles, and tests under `src/`. Tests use the `.test.mjs` suffix.
+The app entrypoint is [src/App.jsx](./src/App.jsx), with components, a game-state
+reducer, game logic, styles, and tests under `src/`. Tests use the `.test.mjs` suffix.
 The current game brings forward the original trail game's travel, cargo, supply,
 and random encounter concepts in a turn-based skyship setting. Encounters retain
 the original stat-change, shop, and attack event types while using ship resources
-and the existing Redux/modal interface.
+and React's reducer and modal APIs.
 
 The ship configuration and Salvation starting inventory live in
 [src/game/configuration.mjs](./src/game/configuration.mjs) and
 [src/game/initialize.mjs](./src/game/initialize.mjs). The ship simulation and objective
-checks are plain modules consumed by Redux; there are no blocking prompts or
+checks are plain modules consumed by React's `useReducer`; there are no blocking prompts or
 recursive browser game loops. Random events can change ship resources, open the
 supply dock, or trigger a pirate attack where the crew can fight or run away.
 
