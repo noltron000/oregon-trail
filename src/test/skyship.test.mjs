@@ -8,18 +8,11 @@ import gameReducer from '../reducers/gameReducer.mjs'
 
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
 const action = (type, payload) => (payload === undefined ? {type} : {type, payload})
-const encounter = (chance, selection, variation = 0.5) =>
-	action('ROLL_ENCOUNTER', {chance, selection, variation})
 const attackChoice = (choice, roll) =>
 	action('RESOLVE_ENCOUNTER', {choice, roll})
 
-const advance = (state) => {
-	return [
-		action('SET_OUT'),
-		action('SHOW_MODAL'),
-		action('CHECK_GAME_OVER'),
-	].reduce(gameReducer, state)
-}
+const advance = (state, chance = config.eventRate, selection = 0) =>
+	gameReducer(state, action('ADVANCE_DAY', {chance, selection, variation: 0.5}))
 
 test('unhandled actions preserve the current state reference', () => {
 	const state = initialState()
@@ -101,23 +94,23 @@ test('the original food trades and new dock inventory update resources, gold, an
 
 test('random encounters change supplies or open a combat choice', () => {
 	const state = initialState()
-	const noEncounter = gameReducer(state, encounter(config.eventRate, 0))
+	const noEncounter = advance(state)
 	assert.equal(noEncounter.encounter, null)
 
-	const provisions = gameReducer(state, encounter(0, 5 / 14))
-	assert.equal(provisions.food, state.food + 20)
+	const provisions = advance(state, 0, 5 / 14)
+	assert.equal(provisions.food, setSail(state).food + 20)
 	assert.match(provisions.message, /berries/)
 
-	const invalidStatChange = gameReducer({...state, gold: 0}, encounter(0, 3 / 14))
+	const invalidStatChange = advance({...state, gold: 0}, 0, 3 / 14)
 	assert.equal(invalidStatChange.gold, 0)
 	assert.equal(invalidStatChange.message, state.message)
 
-	const shop = gameReducer(state, encounter(0, 9.5 / 14))
+	const shop = advance(state, 0, 9.5 / 14)
 	assert.equal(shop.encounter.type, 'SHOP')
 	assert.equal(shop.modalVisible, true)
 	assert.equal(gameReducer(shop, action('HIDE_MODAL')).encounter, null)
 
-	const pirates = gameReducer(state, encounter(0, 0.99))
+	const pirates = advance(state, 0, 0.99)
 	assert.equal(pirates.encounter.type, 'ATTACK')
 	assert.equal(pirates.encounter.firepower, config.enemyFirepowerAvg)
 	assert.equal(pirates.encounter.gold, config.enemyGoldAvg)
@@ -130,9 +123,9 @@ test('random encounters change supplies or open a combat choice', () => {
 	assert.equal(victory.modalVisible, false)
 
 	const escape = gameReducer(pirates, attackChoice('runaway', 1))
-	assert.equal(escape.crew, state.crew - 3)
+	assert.equal(escape.crew, pirates.crew - 3)
 	assert.equal(escape.gold, state.gold)
-	assert.equal(escape.weight, state.weight - 600)
+	assert.equal(escape.weight, pirates.weight - 600)
 	assert.equal(escape.encounter, null)
 
 	const fatalEscape = gameReducer(
@@ -180,7 +173,7 @@ test('the turn and modal flow advances the ship simulation', () => {
 	assert.equal(state.odometer, 180)
 
 	const stranded = {...initialState(), fuel: 2}
-	const blocked = gameReducer(stranded, action('SET_OUT'))
+	const blocked = advance(stranded)
 	assert.equal(blocked.duration, 0)
 	assert.equal(blocked.fuel, 2)
 	assert.match(blocked.message, /fuel/)
@@ -192,7 +185,7 @@ test('terminal turns close the dock, stop progression, and support a fresh exped
 		assert.equal(state.status, fuel === 40)
 		assert.equal(state.modalVisible, false)
 		assert.ok(state.message)
-		const stopped = gameReducer(state, action('SET_OUT'))
+		const stopped = advance(state)
 		assert.equal(stopped.odometer, state.odometer)
 		assert.equal(stopped.duration, state.duration)
 		assert.equal(gameReducer(state, action('SHOW_MODAL')).modalVisible, false)

@@ -58,11 +58,8 @@ const Game = () => {
 					type='button'
 					disabled={game.status !== null || departureError !== null}
 					onClick={() => {
-						dispatch({type: 'SET_OUT'})
-						dispatch({type: 'SHOW_MODAL'})
-						dispatch({type: 'CHECK_GAME_OVER'})
 						dispatch({
-							type: 'ROLL_ENCOUNTER',
+							type: 'ADVANCE_DAY',
 							payload: {
 								chance: Math.random(),
 								selection: Math.random(),

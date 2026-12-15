@@ -38,39 +38,70 @@ const tradeSupplies = (state, resource, buying) => {
 	return nextState
 }
 
+const finishGame = (state) => {
+	const status = objective(state)
+	if (status === null) {
+		return state
+	}
+
+	const resultMessage = status
+		? `${state.name} reached ${config.finalMile.toLocaleString()} miles!`
+		: 'The expedition ended: crew, food, fuel, or hull plating ran out.'
+
+	return {
+		...state,
+		status,
+		message: status || !state.message ? resultMessage : `${state.message} ${resultMessage}`,
+		modalVisible: false,
+	}
+}
+
+const applyEncounter = (state, {chance, selection, variation}) => {
+	if (state.status !== null) {
+		return state
+	}
+	const event = generateEvent(chance, selection, variation)
+	if (!event) {
+		return state
+	}
+	if (event.type === 'SHOP' || event.type === 'ATTACK') {
+		return {...state, encounter: event, modalVisible: true, message: event.text}
+	}
+
+	const resource = event.stat
+	if (state[resource] + event.value < 0) {
+		return state
+	}
+	const nextState = {
+		...state,
+		[resource]: state[resource] + event.value,
+		message: event.text + Math.abs(event.value),
+	}
+	nextState.weight = getWeight(nextState)
+	return finishGame(nextState)
+}
+
+const advanceDay = (state, payload) => {
+	if (state.status !== null) {
+		return state
+	}
+	const error = getDepartureError(state)
+	if (error) {
+		return {...state, message: error}
+	}
+
+	const nextState = finishGame({
+		...setSail(state),
+		modalVisible: true,
+		message: '',
+	})
+	return applyEncounter(nextState, payload)
+}
+
 const gameReducer = (state = createInitialState(), action) => {
 	switch (action.type) {
-		case 'SET_OUT': {
-			if (state.status !== null) {
-				return {...state, message: 'Start a new expedition before setting sail.'}
-			}
-			const error = getDepartureError(state)
-			if (error) {
-				return {...state, message: error}
-			}
-			return {...setSail(state), message: ''}
-		}
-
-		case 'CHECK_GAME_OVER': {
-			const status = objective(state)
-			if (status === false) {
-				return {
-					...state,
-					status,
-					message: 'The expedition ended: crew, food, fuel, or hull plating ran out.',
-					modalVisible: false,
-				}
-			}
-			if (status === true) {
-				return {
-					...state,
-					status,
-					message: `${state.name} reached ${config.finalMile.toLocaleString()} miles!`,
-					modalVisible: false,
-				}
-			}
-			return state.status === null ? state : {...state, status}
-		}
+		case 'ADVANCE_DAY':
+			return advanceDay(state, action.payload)
 
 		case 'HIDE_MODAL':
 			return {...state, modalVisible: false, encounter: null}
@@ -97,42 +128,6 @@ const gameReducer = (state = createInitialState(), action) => {
 		case 'RESET_GAME':
 			return createInitialState()
 
-		case 'ROLL_ENCOUNTER': {
-			if (state.status !== null) {
-				return state
-			}
-			const event = generateEvent(
-				action.payload.chance,
-				action.payload.selection,
-				action.payload.variation,
-			)
-			if (!event) {
-				return state
-			}
-			if (event.type === 'SHOP' || event.type === 'ATTACK') {
-				return {...state, encounter: event, modalVisible: true, message: event.text}
-			}
-
-			const resource = event.stat
-			if (state[resource] + event.value < 0) {
-				return state
-			}
-			const nextState = {
-				...state,
-				[resource]: state[resource] + event.value,
-				message: event.text + Math.abs(event.value),
-			}
-			nextState.weight = getWeight(nextState)
-			const status = objective(nextState)
-			if (status === false) {
-				nextState.status = false
-				nextState.modalVisible = false
-				nextState.message +=
-					' The expedition ended: crew, food, fuel, or hull plating ran out.'
-			}
-			return nextState
-		}
-
 		case 'RESOLVE_ENCOUNTER': {
 			if (state.encounter?.type !== 'ATTACK') {
 				return state
@@ -147,12 +142,7 @@ const gameReducer = (state = createInitialState(), action) => {
 				action.payload.roll,
 			)
 			nextState.weight = getWeight(nextState)
-			if (objective(nextState) === false) {
-				nextState.status = false
-				nextState.message +=
-					' The expedition ended: crew, food, fuel, or hull plating ran out.'
-			}
-			return nextState
+			return finishGame(nextState)
 		}
 
 		default:
