@@ -1,4 +1,4 @@
-import config from '../configuration.mjs'
+import config from '../game/configuration.mjs'
 
 // the primary object in the app
 const GameGraphics = (props) => {

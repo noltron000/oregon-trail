@@ -10,10 +10,10 @@ import {
 	SET_REACTOR,
 	RESET_GAME,
 } from '../actions/index.mjs'
-import Salvation from '../initialize.mjs'
-import config, {market} from '../configuration.mjs'
-import {getDepartureError, getWeight, setSail} from '../galleon.mjs'
-import objective from '../game.mjs'
+import Salvation from '../game/initialize.mjs'
+import config, {market} from '../game/configuration.mjs'
+import {getDepartureError, getWeight, setSail} from '../game/galleon.mjs'
+import objective from '../game/game.mjs'
 
 const createState = () => {
 	return {

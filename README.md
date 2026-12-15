@@ -22,8 +22,13 @@ npm test
 npm run build
 ```
 
+The app entrypoint is [src/App.jsx](./src/App.jsx), with components, Redux modules,
+game logic, styles, and tests under `src/`. Tests use the `.test.mjs` suffix.
+The historical `old/` game and project tooling remain at the root.
+
 The original ship configuration and Salvation starting inventory live in
-`configuration.mjs` and `initialize.mjs`. The ship simulation and objective
+[src/game/configuration.mjs](./src/game/configuration.mjs) and
+[src/game/initialize.mjs](./src/game/initialize.mjs). The ship simulation and objective
 checks are plain modules consumed by Redux; there are no blocking prompts or
 recursive browser game loops. Combat and random encounters remain unimplemented,
 as in the skyship prototype.

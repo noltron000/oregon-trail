@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import Salvation from '../initialize.mjs'
-import config, {market} from '../configuration.mjs'
-import {getDepartureError, setSail} from '../galleon.mjs'
-import objective from '../game.mjs'
+import Salvation from '../game/initialize.mjs'
+import config, {market} from '../game/configuration.mjs'
+import {getDepartureError, setSail} from '../game/galleon.mjs'
+import objective from '../game/game.mjs'
 import gameReducer from '../reducers/gameReducer.mjs'
 import {
 	buyFood,

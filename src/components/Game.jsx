@@ -10,7 +10,7 @@ import {
 	setReactor,
 	resetGame,
 } from '../actions/index.mjs'
-import {getDepartureError} from '../galleon.mjs'
+import {getDepartureError} from '../game/galleon.mjs'
 
 // get components
 import GameHUD from './GameHUD.jsx'

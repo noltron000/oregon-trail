@@ -4,7 +4,7 @@ import {connect} from 'react-redux'
 
 // functions etc
 import {buySupplies, sellSupplies, hideModal} from '../actions/index.mjs'
-import {market} from '../configuration.mjs'
+import {market} from '../game/configuration.mjs'
 
 // the primary object in the app
 const GameDialogue = (props) => {
