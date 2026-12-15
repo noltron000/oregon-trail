@@ -9,11 +9,14 @@ import {
 	SELL_SUPPLIES,
 	SET_REACTOR,
 	RESET_GAME,
+	ROLL_ENCOUNTER,
+	RESOLVE_ENCOUNTER,
 } from '../actions/index.mjs'
 import Salvation from '../game/initialize.mjs'
 import config, {market} from '../game/configuration.mjs'
 import {getDepartureError, getWeight, setSail} from '../game/galleon.mjs'
 import objective from '../game/game.mjs'
+import {generateEvent, resolveAttack} from '../game/encounters.mjs'
 
 const createState = () => {
 	return {
@@ -21,6 +24,7 @@ const createState = () => {
 		modalVisible: false,
 		status: null,
 		message: '',
+		encounter: null,
 	}
 }
 
@@ -81,6 +85,7 @@ const gameReducer = (OldState = State, action) => {
 
 		case HIDE_MODAL:
 			NewState.modalVisible = false
+			NewState.encounter = null
 			return NewState
 
 		case SHOW_MODAL:
@@ -113,6 +118,64 @@ const gameReducer = (OldState = State, action) => {
 
 		case RESET_GAME:
 			return createState()
+
+		case ROLL_ENCOUNTER: {
+			if (OldState.status !== null) {
+				return OldState
+			}
+			const event = generateEvent(
+				action.payload.chance,
+				action.payload.selection,
+				action.payload.variation,
+			)
+			if (!event) {
+				return OldState
+			}
+			if (event.type === 'SHOP' || event.type === 'ATTACK') {
+				return {...OldState, encounter: event, modalVisible: true, message: event.text}
+			}
+
+			const resource = event.stat
+			if (OldState[resource] + event.value < 0) {
+				return OldState
+			}
+			const nextState = {
+				...OldState,
+				[resource]: OldState[resource] + event.value,
+				message: event.text + Math.abs(event.value),
+			}
+			nextState.weight = getWeight(nextState)
+			const status = objective(nextState)
+			if (status === false) {
+				nextState.status = false
+				nextState.modalVisible = false
+				nextState.message +=
+					' The expedition ended: crew, food, fuel, or hull plating ran out.'
+			}
+			return nextState
+		}
+
+		case RESOLVE_ENCOUNTER: {
+			if (OldState.encounter?.type !== 'ATTACK') {
+				return OldState
+			}
+			if (!['fight', 'runaway'].includes(action.payload.choice)) {
+				return {...OldState, message: 'Choose to fight or run away.'}
+			}
+			const nextState = resolveAttack(
+				OldState,
+				OldState.encounter,
+				action.payload.choice,
+				action.payload.roll,
+			)
+			nextState.weight = getWeight(nextState)
+			if (objective(nextState) === false) {
+				nextState.status = false
+				nextState.message +=
+					' The expedition ended: crew, food, fuel, or hull plating ran out.'
+			}
+			return nextState
+		}
 
 		default:
 			return NewState

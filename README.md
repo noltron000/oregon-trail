@@ -24,14 +24,17 @@ npm run build
 
 The app entrypoint is [src/App.jsx](./src/App.jsx), with components, Redux modules,
 game logic, styles, and tests under `src/`. Tests use the `.test.mjs` suffix.
-The historical game lives in `src/old/`; project tooling remains at the root.
+The current game brings forward the original trail game's travel, cargo, supply,
+and random encounter concepts in a turn-based skyship setting. Encounters retain
+the original stat-change, shop, and attack event types while using ship resources
+and the existing Redux/modal interface.
 
-The original ship configuration and Salvation starting inventory live in
+The ship configuration and Salvation starting inventory live in
 [src/game/configuration.mjs](./src/game/configuration.mjs) and
 [src/game/initialize.mjs](./src/game/initialize.mjs). The ship simulation and objective
 checks are plain modules consumed by Redux; there are no blocking prompts or
-recursive browser game loops. Combat and random encounters remain unimplemented,
-as in the skyship prototype.
+recursive browser game loops. Random events can change ship resources, open the
+supply dock, or trigger a pirate attack where the crew can fight or run away.
 
 ## Blog Post
 Check out my blog post at [Medium](https://medium.com/p/b699ac212e9b/edit)

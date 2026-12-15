@@ -16,6 +16,8 @@ import {
 	checkGameOver,
 	setReactor,
 	resetGame,
+	rollEncounter,
+	resolveEncounter,
 } from '../actions/index.mjs'
 
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
@@ -95,6 +97,48 @@ test('the original food trades and new dock inventory update resources, gold, an
 	}
 	assert.equal(state.food, 90)
 	assert.equal(state.gold, 50)
+})
+
+test('random encounters change supplies or open a combat choice', () => {
+	const state = initialState()
+	const noEncounter = gameReducer(state, rollEncounter(config.eventRate, 0))
+	assert.equal(noEncounter.encounter, null)
+
+	const provisions = gameReducer(state, rollEncounter(0, 5 / 14))
+	assert.equal(provisions.food, state.food + 20)
+	assert.match(provisions.message, /berries/)
+
+	const invalidStatChange = gameReducer({...state, gold: 0}, rollEncounter(0, 3 / 14))
+	assert.equal(invalidStatChange.gold, 0)
+	assert.equal(invalidStatChange.message, state.message)
+
+	const shop = gameReducer(state, rollEncounter(0, 9.5 / 14))
+	assert.equal(shop.encounter.type, 'SHOP')
+	assert.equal(shop.modalVisible, true)
+	assert.equal(gameReducer(shop, hideModal()).encounter, null)
+
+	const pirates = gameReducer(state, rollEncounter(0, 0.99, 0.5))
+	assert.equal(pirates.encounter.type, 'ATTACK')
+	assert.equal(pirates.encounter.firepower, config.enemyFirepowerAvg)
+	assert.equal(pirates.encounter.gold, config.enemyGoldAvg)
+	assert.equal(pirates.modalVisible, true)
+	assert.equal(pirates.crew, state.crew)
+
+	const victory = gameReducer(pirates, resolveEncounter('fight', 0))
+	assert.equal(victory.crew, state.crew)
+	assert.equal(victory.gold, state.gold + pirates.encounter.gold)
+	assert.equal(victory.modalVisible, false)
+
+	const escape = gameReducer(pirates, resolveEncounter('runaway', 1))
+	assert.equal(escape.crew, state.crew - 3)
+	assert.equal(escape.gold, state.gold)
+	assert.equal(escape.weight, state.weight - 600)
+	assert.equal(escape.encounter, null)
+
+	const fatalEscape = gameReducer({...pirates, crew: 1}, resolveEncounter('runaway', 1))
+	assert.equal(fatalEscape.crew, 0)
+	assert.equal(fatalEscape.status, false)
+	assert.equal(fatalEscape.modalVisible, false)
 })
 
 test('rejected trades and reactor changes report errors without spending resources', () => {

@@ -9,6 +9,7 @@ import {
 	checkGameOver,
 	setReactor,
 	resetGame,
+	rollEncounter,
 } from '../actions/index.mjs'
 import {getDepartureError} from '../game/galleon.mjs'
 
@@ -71,6 +72,7 @@ const Game = (props) => {
 						props.setOut()
 						props.showModal()
 						props.checkGameOver()
+						props.rollEncounter()
 					}}
 				>
 					Set Sail
@@ -125,6 +127,7 @@ const mapDispatchToProps = () => {
 		checkGameOver,
 		setReactor,
 		resetGame,
+		rollEncounter,
 	}
 }
 

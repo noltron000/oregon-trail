@@ -13,6 +13,8 @@ const config = {
 	// Game Settings
 	gameCycle: 800, // milliseconds
 	eventRate: 0.15, // probability of events
+	enemyFirepowerAvg: 5,
+	enemyGoldAvg: 50,
 	finalMile: 10000, // final goal, in miles
 	//
 }

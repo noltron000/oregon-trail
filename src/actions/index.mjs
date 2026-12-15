@@ -8,6 +8,8 @@ const BUY_SUPPLIES = 'BUY_SUPPLIES'
 const SELL_SUPPLIES = 'SELL_SUPPLIES'
 const SET_REACTOR = 'SET_REACTOR'
 const RESET_GAME = 'RESET_GAME'
+const ROLL_ENCOUNTER = 'ROLL_ENCOUNTER'
+const RESOLVE_ENCOUNTER = 'RESOLVE_ENCOUNTER'
 
 const setOut = () => {
 	return {
@@ -61,6 +63,18 @@ const resetGame = () => {
 	return {type: RESET_GAME}
 }
 
+const rollEncounter = (
+	chance = Math.random(),
+	selection = Math.random(),
+	variation = Math.random(),
+) => {
+	return {type: ROLL_ENCOUNTER, payload: {chance, selection, variation}}
+}
+
+const resolveEncounter = (choice, roll = Math.random()) => {
+	return {type: RESOLVE_ENCOUNTER, payload: {choice, roll}}
+}
+
 export {
 	SET_OUT,
 	HIDE_MODAL,
@@ -72,6 +86,8 @@ export {
 	SELL_SUPPLIES,
 	SET_REACTOR,
 	RESET_GAME,
+	ROLL_ENCOUNTER,
+	RESOLVE_ENCOUNTER,
 	setOut,
 	hideModal,
 	showModal,
@@ -82,4 +98,6 @@ export {
 	sellSupplies,
 	setReactor,
 	resetGame,
+	rollEncounter,
+	resolveEncounter,
 }

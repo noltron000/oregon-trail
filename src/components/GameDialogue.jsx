@@ -3,7 +3,12 @@ import {useLayoutEffect, useRef} from 'react'
 import {connect} from 'react-redux'
 
 // functions etc
-import {buySupplies, sellSupplies, hideModal} from '../actions/index.mjs'
+import {
+	buySupplies,
+	sellSupplies,
+	hideModal,
+	resolveEncounter,
+} from '../actions/index.mjs'
 import {market} from '../game/configuration.mjs'
 
 // the primary object in the app
@@ -32,43 +37,74 @@ const GameDialogue = (props) => {
 				className='view'
 				style={styles.popup}
 			>
-				<span
-					className='text'
-					id='store-description'
-				>
-					You reached a supply dock. Trade provisions for {props.game.name}.
-				</span>
-
-				{Object.entries(market).map(([resource, item]) => (
-					<div
-						key={resource}
-						className='view'
-						style={styles.buttonView}
-					>
-						<button
-							className='game-button'
-							type='button'
-							disabled={props.game.gold < item.price}
-							// ^^^ THIS IS NOT ACTIVATING
-							onClick={() => {
-								props.buySupplies(resource)
-							}}
+				{props.game.encounter?.type === 'ATTACK' ? (
+					<>
+						<span
+							className='text'
+							id='store-description'
 						>
-							Buy {item.label} (-{item.price} Gold; +{item.buyAmount} {item.label})
-						</button>
-						<button
-							className='game-button'
-							type='button'
-							disabled={props.game[resource] < item.sellAmount}
-							// ^^^ THIS IS NOT ACTIVATING
-							onClick={() => {
-								props.sellSupplies(resource)
-							}}
+							{props.game.encounter.text} Enemy firepower:{' '}
+							{props.game.encounter.firepower}.
+						</span>
+						<div
+							className='view'
+							style={styles.buttonView}
 						>
-							Sell {item.label} (+{item.price} Gold; -{item.sellAmount} {item.label})
-						</button>
-					</div>
-				))}
+							<button
+								className='game-button'
+								type='button'
+								onClick={() => props.resolveEncounter('fight')}
+							>
+								Fight
+							</button>
+							<button
+								className='game-button'
+								type='button'
+								onClick={() => props.resolveEncounter('runaway')}
+							>
+								Run away
+							</button>
+						</div>
+					</>
+				) : (
+					<>
+						<span
+							className='text'
+							id='store-description'
+						>
+							{props.game.encounter?.text ||
+								`You reached a supply dock. Trade provisions for ${props.game.name}.`}
+						</span>
+						{Object.entries(market).map(([resource, item]) => (
+							<div
+								key={resource}
+								className='view'
+								style={styles.buttonView}
+							>
+								<button
+									className='game-button'
+									type='button'
+									disabled={props.game.gold < item.price}
+									onClick={() => {
+										props.buySupplies(resource)
+									}}
+								>
+									Buy {item.label} (-{item.price} Gold; +{item.buyAmount} {item.label})
+								</button>
+								<button
+									className='game-button'
+									type='button'
+									disabled={props.game[resource] < item.sellAmount}
+									onClick={() => {
+										props.sellSupplies(resource)
+									}}
+								>
+									Sell {item.label} (+{item.price} Gold; -{item.sellAmount} {item.label})
+								</button>
+							</div>
+						))}
+					</>
+				)}
 				<span
 					className='text'
 					role='status'
@@ -76,20 +112,22 @@ const GameDialogue = (props) => {
 					{props.game.message}
 				</span>
 
-				<div
-					className='view'
-					style={styles.buttonView}
-				>
-					<button
-						className='game-button'
-						type='button'
-						onClick={() => {
-							props.hideModal()
-						}}
+				{props.game.encounter?.type !== 'ATTACK' && (
+					<div
+						className='view'
+						style={styles.buttonView}
 					>
-						Leave Dock
-					</button>
-				</div>
+						<button
+							className='game-button'
+							type='button'
+							onClick={() => {
+								props.hideModal()
+							}}
+						>
+							{props.game.encounter?.type === 'SHOP' ? 'Leave shop' : 'Leave dock'}
+						</button>
+					</div>
+				)}
 			</div>
 		</dialog>
 	)
@@ -104,6 +142,7 @@ const mapDispatchToProps = () => {
 		buySupplies,
 		sellSupplies,
 		hideModal,
+		resolveEncounter,
 	}
 }
 
