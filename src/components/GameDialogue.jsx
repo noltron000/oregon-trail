@@ -1,23 +1,23 @@
-// important items
 import {useLayoutEffect, useRef} from 'react'
-import {connect} from 'react-redux'
-
-// functions etc
-import {buySupplies, sellSupplies, hideModal} from '../actions/index.mjs'
 import {market} from '../game/configuration.mjs'
 
-// the primary object in the app
-const GameDialogue = (props) => {
+const GameDialogue = ({game, dispatch}) => {
 	const dialogRef = useRef(null)
+	const resolveAttack = (choice) => {
+		dispatch({
+			type: 'RESOLVE_ENCOUNTER',
+			payload: {choice, roll: Math.random()},
+		})
+	}
 
 	useLayoutEffect(() => {
 		const dialog = dialogRef.current
-		if (props.game.modalVisible && !dialog.open) {
+		if (game.modalVisible && !dialog.open) {
 			dialog.showModal()
-		} else if (!props.game.modalVisible && dialog.open) {
+		} else if (!game.modalVisible && dialog.open) {
 			dialog.close()
 		}
-	})
+	}, [game.modalVisible])
 
 	return (
 		<dialog
@@ -28,108 +28,99 @@ const GameDialogue = (props) => {
 				event.preventDefault()
 			}}
 		>
-			<div
-				className='view'
-				style={styles.popup}
-			>
-				<span
-					className='text'
-					id='store-description'
-				>
-					You reached a supply dock. Trade provisions for {props.game.name}.
-				</span>
-
-				{Object.entries(market).map(([resource, item]) => (
-					<div
-						key={resource}
-						className='view'
-						style={styles.buttonView}
-					>
-						<button
-							className='game-button'
-							type='button'
-							disabled={props.game.gold < item.price}
-							// ^^^ THIS IS NOT ACTIVATING
-							onClick={() => {
-								props.buySupplies(resource)
-							}}
+			<div className='view game-popup'>
+				{game.encounter?.type === 'ATTACK' ? (
+					<>
+						<span
+							className='text'
+							id='store-description'
 						>
-							Buy {item.label} (-{item.price} Gold; +{item.buyAmount} {item.label})
-						</button>
-						<button
-							className='game-button'
-							type='button'
-							disabled={props.game[resource] < item.sellAmount}
-							// ^^^ THIS IS NOT ACTIVATING
-							onClick={() => {
-								props.sellSupplies(resource)
-							}}
+							{game.encounter.text} Enemy firepower:{' '}
+							{game.encounter.firepower}.
+						</span>
+						<div className='view game-control'>
+							<button
+								className='game-button'
+								type='button'
+								onClick={() => resolveAttack('fight')}
+							>
+								Fight
+							</button>
+							<button
+								className='game-button'
+								type='button'
+								onClick={() => resolveAttack('runaway')}
+							>
+								Run away
+							</button>
+						</div>
+					</>
+				) : (
+					<>
+						<span
+							className='text'
+							id='store-description'
 						>
-							Sell {item.label} (+{item.price} Gold; -{item.sellAmount} {item.label})
-						</button>
-					</div>
-				))}
+							{game.encounter?.text}
+						</span>
+						{Object.entries(market).map(([resource, item]) => (
+							<div
+								key={resource}
+								className='view game-control'
+							>
+								<button
+									className='game-button'
+									type='button'
+									disabled={game.gold < item.buyPrice}
+									onClick={() => {
+										dispatch({
+											type: 'BUY_SUPPLIES',
+											payload: resource,
+										})
+									}}
+								>
+									Buy {item.label} (-{item.buyPrice} Gold; +{item.buyAmount} {item.label})
+								</button>
+								<button
+									className='game-button'
+									type='button'
+									disabled={game[resource] < item.sellAmount}
+									onClick={() => {
+										dispatch({
+											type: 'SELL_SUPPLIES',
+											payload: resource,
+										})
+									}}
+								>
+									Sell {item.label} (+{item.sellPrice} Gold; -{item.sellAmount} {item.label})
+								</button>
+							</div>
+						))}
+					</>
+				)}
 				<span
 					className='text'
 					role='status'
 				>
-					{props.game.message}
+					{game.message}
 				</span>
 
-				<div
-					className='view'
-					style={styles.buttonView}
-				>
-					<button
-						className='game-button'
-						type='button'
-						onClick={() => {
-							props.hideModal()
-						}}
-					>
-						Leave Dock
-					</button>
-				</div>
+				{game.encounter?.type !== 'ATTACK' && (
+					<div className='view game-control'>
+						<button
+							className='game-button'
+							type='button'
+							onClick={() => {
+								dispatch({type: 'HIDE_MODAL'})
+							}}
+						>
+							{game.encounter?.type === 'SHOP' ? 'Leave shop' : 'Leave dock'}
+						</button>
+					</div>
+				)}
 			</div>
 		</dialog>
 	)
 }
 
-const mapStateToProps = (state) => {
-	return {game: state.game}
-}
-
-const mapDispatchToProps = () => {
-	return {
-		buySupplies,
-		sellSupplies,
-		hideModal,
-	}
-}
-
-const ConnectedGameDialogue = connect(mapStateToProps, mapDispatchToProps())(GameDialogue)
-
-// TODO: move to external stylesheet
-const styles = {
-	container: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-		backgroundColor: '#fff',
-	},
-	popup: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-		backgroundColor: '#000C',
-	},
-	buttonView: {
-		marginTop: 10,
-		width: 200,
-	},
-	statHUD: {
-		position: 'absolute',
-	},
-}
-
-export default ConnectedGameDialogue
+export default GameDialogue

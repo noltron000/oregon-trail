@@ -84,3 +84,28 @@
 .game-dialogue::backdrop {
 	background: transparent;
 }
+
+.game-screen {
+	align-items: center;
+	background-color: #fff;
+	flex: 1;
+	justify-content: center;
+}
+
+.game-control {
+	margin-top: 10px;
+	width: 200px;
+}
+
+.game-popup {
+	align-items: center;
+	background-color: #000c;
+	flex: 1;
+	justify-content: center;
+}
+
+.game-title {
+	font-size: 24px;
+	font-weight: bold;
+	text-align: center;
+}

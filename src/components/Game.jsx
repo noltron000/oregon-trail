@@ -1,42 +1,26 @@
-// important items
-import {connect} from 'react-redux'
-
-// functions etc
-import {
-	setOut,
-	hideModal,
-	showModal,
-	checkGameOver,
-	setReactor,
-	resetGame,
-} from '../actions/index.mjs'
+import {useReducer} from 'react'
 import {getDepartureError} from '../game/galleon.mjs'
-
-// get components
-import GameHUD from './GameHUD.jsx'
-import GameGraphics from './GameGraphics.jsx'
+import gameReducer, {createInitialState} from '../reducers/gameReducer.mjs'
 import GameDialogue from './GameDialogue.jsx'
+import GameHUD from './GameHUD.jsx'
 
 // the primary object in the app
-const Game = (props) => {
-	const departureError = getDepartureError(props.game)
+const Game = () => {
+	const [game, dispatch] = useReducer(gameReducer, undefined, createInitialState)
+	const departureError = getDepartureError(game)
 	return (
-		<main
-			className='view'
-			style={styles.container}
-		>
-			<span className='text'>{props.game.name}</span>
+		<main className='view game-screen'>
+			<span className='text'>{game.name}</span>
 
 			{/* these components are always drawn */}
-			<GameHUD ship={props.game} />
-			<GameGraphics odometer={props.game.odometer} />
+			<GameHUD ship={game} />
 			<label className='text'>
 				Reactor fuel cores per day{' '}
 				<select
-					value={props.game.reactor}
-					disabled={props.game.status !== null}
+					value={game.reactor}
+					disabled={game.status !== null}
 					onChange={(event) => {
-						props.setReactor(Number(event.target.value))
+						dispatch({type: 'SET_REACTOR', payload: Number(event.target.value)})
 					}}
 				>
 					{[1, 2, 3, 4, 5, 6].map((cores) => (
@@ -53,104 +37,47 @@ const Game = (props) => {
 				className='text'
 				role='status'
 			>
-				{props.game.message || (props.game.status === null ? departureError : '')}
+				{game.message || (game.status === null ? departureError : '')}
 			</span>
-			{/* appears when there is a player option */}
-			<GameDialogue />
-			{/* progresses game objective next encounter */}
+			<GameDialogue
+				game={game}
+				dispatch={dispatch}
+			/>
 
-			<div
-				className='view'
-				style={styles.buttonView}
-			>
+			<div className='view game-control'>
 				<button
 					className='game-button'
 					type='button'
-					disabled={props.game.status !== null || departureError !== null}
+					disabled={game.status !== null || departureError !== null}
 					onClick={() => {
-						props.setOut()
-						props.showModal()
-						props.checkGameOver()
+						dispatch({
+							type: 'ADVANCE_DAY',
+							payload: {
+								chance: Math.random(),
+								selection: Math.random(),
+								variation: Math.random(),
+							},
+						})
 					}}
 				>
 					Set Sail
 				</button>
 			</div>
-			<div
-				className='view'
-				style={styles.buttonView}
-			>
-				<button
-					className='game-button'
-					type='button'
-					disabled={props.game.status !== null}
-					onClick={() => {
-						props.showModal()
-					}}
-				>
-					Supply Dock
-				</button>
-			</div>
-			{props.game.status !== null && (
-				<div
-					className='view'
-					style={styles.buttonView}
-				>
+			{game.status !== null && (
+				<div className='view game-control'>
 					<button
 						className='game-button'
 						type='button'
 						onClick={() => {
-							props.resetGame()
+							dispatch({type: 'RESET_GAME'})
 						}}
 					>
 						New Expedition
 					</button>
 				</div>
 			)}
-
-			{/* <GameButton type='set-out' /> */}
 		</main>
 	)
 }
 
-const mapStateToProps = (state) => {
-	return {game: state.game}
-}
-
-const mapDispatchToProps = () => {
-	return {
-		setOut,
-		showModal,
-		hideModal,
-		checkGameOver,
-		setReactor,
-		resetGame,
-	}
-}
-
-const ConnectedGame = connect(mapStateToProps, mapDispatchToProps())(Game)
-
-// TODO: move to external stylesheet
-const styles = {
-	container: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-		backgroundColor: '#fff',
-	},
-	popup: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-		backgroundColor: '#000C',
-	},
-	buttonView: {
-		marginTop: 10,
-		width: 200,
-	},
-	statHUD: {
-		position: 'absolute',
-	},
-}
-
-export default ConnectedGame
+export default Game

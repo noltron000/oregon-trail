@@ -1,40 +1,26 @@
-import {
-	SET_OUT,
-	SHOW_MODAL,
-	HIDE_MODAL,
-	CHECK_GAME_OVER,
-	BUY_FOOD,
-	SELL_FOOD,
-	BUY_SUPPLIES,
-	SELL_SUPPLIES,
-	SET_REACTOR,
-	RESET_GAME,
-} from '../actions/index.mjs'
 import Salvation from '../game/initialize.mjs'
 import config, {market} from '../game/configuration.mjs'
 import {getDepartureError, getWeight, setSail} from '../game/galleon.mjs'
 import objective from '../game/game.mjs'
+import {generateEvent, resolveAttack} from '../game/encounters.mjs'
 
-const createState = () => {
+const createInitialState = () => {
 	return {
 		...Salvation,
 		modalVisible: false,
 		status: null,
 		message: '',
+		encounter: null,
 	}
 }
 
-const State = createState()
-
 const tradeSupplies = (state, resource, buying) => {
-	if (state.status !== null) {
-		return {...state, message: 'Start a new expedition before trading.'}
-	}
 	if (typeof resource !== 'string' || !Object.hasOwn(market, resource)) {
 		return {...state, message: 'Choose a supply sold at this dock.'}
 	}
 	const item = market[resource]
-	if (buying && state.gold < item.price) {
+	const price = buying ? item.buyPrice : item.sellPrice
+	if (buying && state.gold < price) {
 		return {...state, message: `Not enough gold to buy ${item.label.toLowerCase()}.`}
 	}
 	if (!buying && state[resource] < item.sellAmount) {
@@ -43,80 +29,138 @@ const tradeSupplies = (state, resource, buying) => {
 	const nextState = {
 		...state,
 		[resource]: state[resource] + (buying ? item.buyAmount : -item.sellAmount),
-		gold: state.gold + (buying ? -item.price : item.price),
+		gold: state.gold + (buying ? -item.buyPrice : item.sellPrice),
 		message: '',
 	}
 	nextState.weight = getWeight(nextState)
 	return nextState
 }
 
-const gameReducer = (OldState = State, action) => {
-	const NewState = {...OldState}
-	switch (action.type) {
-		case SET_OUT: {
-			if (OldState.status !== null) {
-				return {...OldState, message: 'Start a new expedition before setting sail.'}
-			}
-			const error = getDepartureError(OldState)
-			if (error) {
-				return {...OldState, message: error}
-			}
-			return {...setSail(OldState), message: ''}
+const finishGame = (state) => {
+	const status = objective(state)
+	if (status === null) {
+		return state
+	}
+
+	const resultMessage = status
+		? `${state.name} reached ${config.finalMile.toLocaleString()} miles!`
+		: 'The expedition ended: crew, food, fuel, or hull plating ran out.'
+
+	return {
+		...state,
+		status,
+		message: status || !state.message ? resultMessage : `${state.message} ${resultMessage}`,
+		modalVisible: false,
+	}
+}
+
+const applyEncounter = (state, {chance, selection, variation}) => {
+	if (state.status !== null) {
+		return state
+	}
+	const event = generateEvent(chance, selection, variation)
+	if (!event) {
+		return finishGame(state)
+	}
+	if (event.type === 'SHOP' || event.type === 'ATTACK') {
+		return {...state, encounter: event, modalVisible: true, message: event.text}
+	}
+
+	const resource = event.stat
+	if (state[resource] + event.value < 0) {
+		return finishGame(state)
+	}
+	const nextState = {
+		...state,
+		[resource]: state[resource] + event.value,
+		message: event.text + Math.abs(event.value),
+	}
+	nextState.weight = getWeight(nextState)
+	return finishGame(nextState)
+}
+
+const advanceDay = (state, payload) => {
+	if (state.status !== null || state.modalVisible) {
+		return state
+	}
+	const error = getDepartureError(state)
+	if (error) {
+		const stranded =
+			state.crew <= 0 ||
+			state.plating <= 0 ||
+			state.food < (state.crew * state.eatRate) / config.food ||
+			state.fuel < 1 ||
+			state.weight > state.maxWeight
+		return {
+			...state,
+			status: stranded ? false : state.status,
+			message: error,
+			modalVisible: stranded ? false : state.modalVisible,
 		}
+	}
 
-		case CHECK_GAME_OVER:
-			// check lose conditions before win conditions
-			NewState.status = objective(OldState)
-			if (NewState.status === false) {
-				NewState.message =
-					'The expedition ended: crew, food, fuel, or hull plating ran out.'
-				NewState.modalVisible = false
-			} else if (NewState.status === true) {
-				// check win conditions if they did not lose
-				NewState.message = `${OldState.name} reached ${config.finalMile.toLocaleString()} miles!`
-				NewState.modalVisible = false
+	return applyEncounter({
+		...setSail(state),
+		modalVisible: false,
+		message: '',
+	}, payload)
+}
+
+const gameReducer = (state = createInitialState(), action) => {
+	if (state.status !== null && action.type !== 'RESET_GAME') {
+		return state
+	}
+
+	switch (action.type) {
+		case 'ADVANCE_DAY':
+			return advanceDay(state, action.payload)
+
+		case 'HIDE_MODAL':
+			if (state.encounter?.type === 'ATTACK') {
+				return state
 			}
-			// always return NewState
-			return NewState
+			return finishGame({...state, modalVisible: false, encounter: null})
 
-		case HIDE_MODAL:
-			NewState.modalVisible = false
-			return NewState
+		case 'BUY_SUPPLIES':
+			return tradeSupplies(state, action.payload, true)
 
-		case SHOW_MODAL:
-			NewState.modalVisible = OldState.status === null
-			return NewState
+		case 'SELL_SUPPLIES':
+			return tradeSupplies(state, action.payload, false)
 
-		case BUY_FOOD:
-			return tradeSupplies(OldState, 'food', true)
-
-		case SELL_FOOD:
-			return tradeSupplies(OldState, 'food', false)
-
-		case BUY_SUPPLIES:
-			return tradeSupplies(OldState, action.payload, true)
-
-		case SELL_SUPPLIES:
-			return tradeSupplies(OldState, action.payload, false)
-
-		case SET_REACTOR:
+		case 'SET_REACTOR':
 			if (
 				!Number.isSafeInteger(action.payload) ||
 				action.payload < 1 ||
 				action.payload > 6
 			) {
-				return {...OldState, message: 'Choose a whole number of fuel cores from 1 to 6.'}
+				return {...state, message: 'Choose a whole number of fuel cores from 1 to 6.'}
 			}
-			NewState.reactor = action.payload
-			NewState.message = ''
-			return NewState
+			return {...state, reactor: action.payload, message: ''}
 
-		case RESET_GAME:
-			return createState()
+		case 'RESET_GAME':
+			return createInitialState()
+
+		case 'RESOLVE_ENCOUNTER': {
+			if (state.encounter?.type !== 'ATTACK') {
+				return state
+			}
+			if (!['fight', 'runaway'].includes(action.payload.choice)) {
+				return {...state, message: 'Choose to fight or run away.'}
+			}
+			const nextState = resolveAttack(
+				state,
+				state.encounter,
+				action.payload.choice,
+				action.payload.roll,
+			)
+			nextState.weight = getWeight(nextState)
+			return finishGame(nextState)
+		}
 
 		default:
-			return NewState
+			return state
 	}
 }
 
+export {createInitialState}
 export default gameReducer

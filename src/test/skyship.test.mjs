@@ -5,59 +5,55 @@ import config, {market} from '../game/configuration.mjs'
 import {getDepartureError, setSail} from '../game/galleon.mjs'
 import objective from '../game/game.mjs'
 import gameReducer from '../reducers/gameReducer.mjs'
-import {
-	buyFood,
-	sellFood,
-	buySupplies,
-	sellSupplies,
-	setOut,
-	showModal,
-	hideModal,
-	checkGameOver,
-	setReactor,
-	resetGame,
-} from '../actions/index.mjs'
 
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
+const action = (type, payload) => (payload === undefined ? {type} : {type, payload})
+const attackChoice = (choice, roll) =>
+	action('RESOLVE_ENCOUNTER', {choice, roll})
 
-const advance = (state) => {
-	return [setOut(), showModal(), checkGameOver()].reduce(gameReducer, state)
-}
+const advance = (state, chance = config.eventRate, selection = 0) =>
+	gameReducer(state, action('ADVANCE_DAY', {chance, selection, variation: 0.5}))
+
+test('unhandled actions preserve the current state reference', () => {
+	const state = initialState()
+	assert.equal(gameReducer(state, action('UNHANDLED')), state)
+})
 
 test('Salvation advances one day using crew provisions and reactor fuel without mutation', () => {
 	const ship = Object.freeze({...Salvation})
 	const next = setSail(ship)
-	assert.equal(ship.food, 90)
-	assert.equal(ship.fuel, 40)
+	assert.equal(ship.crew, 8)
+	assert.equal(ship.food, 30)
+	assert.equal(ship.fuel, 13)
 	assert.equal(ship.odometer, 0)
-	assert.equal(ship.weight, 26100)
+	assert.equal(ship.weight, 18399)
 	assert.equal(next.duration, 1)
-	assert.equal(next.food, 78)
-	assert.equal(next.fuel, 37)
-	assert.equal(next.speed, 45)
-	assert.equal(next.odometer, 45)
-	assert.equal(next.weight, 25620)
+	assert.equal(next.food, 22)
+	assert.equal(next.fuel, 11)
+	assert.equal(next.speed, 143)
+	assert.equal(next.odometer, 143)
+	assert.equal(next.weight, 18079)
 
 	const fullPower = setSail({...ship, reactor: 6})
-	assert.equal(fullPower.speed, 90)
-	assert.equal(fullPower.odometer, 90)
-	assert.equal(fullPower.fuel, 34)
+	assert.equal(fullPower.speed, 430)
+	assert.equal(fullPower.odometer, 430)
+	assert.equal(fullPower.fuel, 7)
 })
 
 test('invalid reactor settings, insufficient supplies, and excessive cargo prevent departure', () => {
 	const cases = [
 		...[-1, 0, 1.5, 7, '3', NaN].map((reactor) => ({...Salvation, reactor})),
-		{...Salvation, fuel: 2},
-		{...Salvation, food: 11},
+		{...Salvation, fuel: 1},
+		{...Salvation, food: 7},
 		{...Salvation, crew: 0},
 		{...Salvation, plating: 0},
-		{...Salvation, maxWeight: 26099},
+		{...Salvation, maxWeight: Salvation.weight - 1},
 	]
 	for (const ship of cases) {
 		assert.ok(getDepartureError(ship))
 		assert.throws(() => setSail(ship), RangeError)
 	}
-	assert.equal(getDepartureError({...Salvation, maxWeight: 26100}), null)
+	assert.equal(getDepartureError({...Salvation, maxWeight: Salvation.weight}), null)
 })
 
 test('the distance objective checks loss conditions before victory', () => {
@@ -74,105 +70,188 @@ test('the distance objective checks loss conditions before victory', () => {
 })
 
 test('the original food trades and new dock inventory update resources, gold, and cargo', () => {
-	const state = Object.freeze(initialState())
-	const boughtFood = gameReducer(state, buyFood())
-	assert.equal(boughtFood.food, 110)
-	assert.equal(boughtFood.gold, 49)
-	assert.equal(boughtFood.weight, 26393)
-	const soldFood = gameReducer(state, sellFood())
-	assert.equal(soldFood.food, 60)
-	assert.equal(soldFood.gold, 51)
-	assert.equal(soldFood.weight, 25657)
+	const starting = initialState()
+	const state = Object.freeze({
+		...starting,
+		gold: 100,
+		weight: starting.weight + (100 - starting.gold) * config.gold,
+	})
+	const boughtFood = gameReducer(state, action('BUY_SUPPLIES', 'food'))
+	assert.equal(boughtFood.food, 50)
+	assert.equal(boughtFood.gold, 98)
+	assert.equal(
+		boughtFood.weight,
+		state.weight + 20 * config.food - market.food.buyPrice * config.gold,
+	)
+	const soldFood = gameReducer(state, action('SELL_SUPPLIES', 'food'))
+	assert.equal(soldFood.food, 0)
+	assert.equal(soldFood.gold, 101)
+	assert.equal(
+		soldFood.weight,
+		state.weight - 30 * config.food + market.food.sellPrice * config.gold,
+	)
 
 	for (const resource of Object.keys(market)) {
 		const item = market[resource]
-		const bought = gameReducer(state, buySupplies(resource))
+		assert.ok(item.buyPrice > item.sellPrice)
+		const bought = gameReducer(state, action('BUY_SUPPLIES', resource))
 		assert.equal(bought[resource], state[resource] + item.buyAmount)
-		assert.equal(bought.gold, state.gold - item.price)
-		const sold = gameReducer(bought, sellSupplies(resource))
+		assert.equal(bought.gold, state.gold - item.buyPrice)
+		const sold = gameReducer(bought, action('SELL_SUPPLIES', resource))
 		assert.equal(sold[resource], bought[resource] - item.sellAmount)
-		assert.equal(sold.gold, state.gold)
+		assert.equal(sold.gold, bought.gold + item.sellPrice)
 	}
-	assert.equal(state.food, 90)
-	assert.equal(state.gold, 50)
+	assert.equal(state.food, 30)
+	assert.equal(state.gold, 100)
+})
+
+test('random encounters change supplies or open a combat choice', () => {
+	const state = initialState()
+	const noEncounter = advance(state)
+	assert.equal(noEncounter.encounter, null)
+	assert.equal(noEncounter.modalVisible, false)
+
+	const provisions = advance(state, 0, 5 / 14)
+	assert.equal(provisions.food, setSail(state).food + 5)
+	assert.equal(provisions.modalVisible, false)
+	assert.match(provisions.message, /berries/)
+
+	const invalidStatChange = advance({...state, gold: 0}, 0, 3 / 14)
+	assert.equal(invalidStatChange.gold, 0)
+	assert.equal(invalidStatChange.message, state.message)
+
+	const shop = advance(state, 0, 9.5 / 14)
+	assert.equal(shop.encounter.type, 'SHOP')
+	assert.equal(shop.modalVisible, true)
+	assert.equal(gameReducer(shop, action('HIDE_MODAL')).encounter, null)
+
+	const pirates = advance(state, 0, 0.99)
+	assert.equal(pirates.encounter.type, 'ATTACK')
+	assert.equal(pirates.encounter.firepower, config.enemyFirepowerAvg)
+	assert.equal(pirates.encounter.gold, config.enemyGoldAvg)
+	assert.equal(pirates.modalVisible, true)
+	assert.equal(pirates.crew, state.crew)
+	assert.equal(advance(pirates), pirates)
+	assert.equal(gameReducer(pirates, action('HIDE_MODAL')), pirates)
+
+	const victory = gameReducer(pirates, attackChoice('fight', 0))
+	assert.equal(victory.crew, state.crew)
+	assert.equal(victory.gold, state.gold + pirates.encounter.gold)
+	assert.equal(victory.modalVisible, false)
+
+	const escape = gameReducer(pirates, attackChoice('runaway', 1))
+	assert.equal(escape.crew, pirates.crew - 5)
+	assert.equal(escape.gold, state.gold)
+	assert.equal(escape.weight, pirates.weight - 5 * config.crew)
+	assert.equal(escape.encounter, null)
+
+	const fatalEscape = gameReducer(
+		{...pirates, crew: 1},
+		attackChoice('runaway', 1),
+	)
+	assert.equal(fatalEscape.crew, 0)
+	assert.equal(fatalEscape.status, false)
+	assert.equal(fatalEscape.modalVisible, false)
 })
 
 test('rejected trades and reactor changes report errors without spending resources', () => {
 	const state = initialState()
 	for (const resource of ['crew', '__proto__', null]) {
-		const next = gameReducer(state, buySupplies(resource))
+		const next = gameReducer(state, action('BUY_SUPPLIES', resource))
 		assert.equal(next.gold, state.gold)
 		assert.ok(next.message)
 	}
-	const poor = gameReducer({...state, gold: 0}, buyFood())
-	assert.equal(poor.food, 90)
+	const poor = gameReducer({...state, gold: 0}, action('BUY_SUPPLIES', 'food'))
+	assert.equal(poor.food, 30)
 	assert.equal(poor.gold, 0)
 	assert.match(poor.message, /Not enough gold/)
-	const short = gameReducer({...state, food: 29}, sellFood())
+	const short = gameReducer({...state, food: 29}, action('SELL_SUPPLIES', 'food'))
 	assert.equal(short.food, 29)
-	assert.equal(short.gold, 50)
+	assert.equal(short.gold, state.gold)
 	assert.match(short.message, /Not enough food/)
-	const invalidReactor = gameReducer(state, setReactor(7))
-	assert.equal(invalidReactor.reactor, 3)
+	const invalidReactor = gameReducer(state, action('SET_REACTOR', 7))
+	assert.equal(invalidReactor.reactor, 2)
 	assert.ok(invalidReactor.message)
 })
 
-test('the existing Redux turn and modal flow now drives the ship simulation', () => {
-	let state = gameReducer(initialState(), setReactor(6))
+test('the turn and modal flow advances the ship simulation', () => {
+	let state = gameReducer(initialState(), action('SET_REACTOR', 6))
 	state = advance(state)
 	assert.equal(state.duration, 1)
-	assert.equal(state.odometer, 90)
-	assert.equal(state.food, 78)
-	assert.equal(state.fuel, 34)
+	assert.equal(state.odometer, 430)
+	assert.equal(state.food, 22)
+	assert.equal(state.fuel, 7)
 	assert.equal(state.status, null)
-	assert.equal(state.modalVisible, true)
-	state = gameReducer(state, hideModal())
 	assert.equal(state.modalVisible, false)
 	state = advance(state)
 	assert.equal(state.duration, 2)
-	assert.equal(state.odometer, 180)
+	assert.equal(state.odometer, 860)
 
-	const stranded = {...initialState(), fuel: 2}
-	const blocked = gameReducer(stranded, setOut())
+	const stranded = {...initialState(), fuel: 1}
+	const blocked = advance(stranded)
 	assert.equal(blocked.duration, 0)
-	assert.equal(blocked.fuel, 2)
+	assert.equal(blocked.fuel, 1)
+	assert.equal(blocked.status, null)
 	assert.match(blocked.message, /fuel/)
+
+	const starving = advance({...initialState(), food: 7})
+	assert.equal(starving.duration, 0)
+	assert.equal(starving.status, false)
+	assert.match(starving.message, /food/)
 })
 
 test('terminal turns close the dock, stop progression, and support a fresh expedition', () => {
-	for (const fuel of [40, 3]) {
+	for (const fuel of [40, 2]) {
 		const state = advance({...initialState(), odometer: config.finalMile - 1, fuel})
 		assert.equal(state.status, fuel === 40)
 		assert.equal(state.modalVisible, false)
 		assert.ok(state.message)
-		const stopped = gameReducer(state, setOut())
+		const stopped = advance(state)
 		assert.equal(stopped.odometer, state.odometer)
 		assert.equal(stopped.duration, state.duration)
-		assert.equal(gameReducer(state, showModal()).modalVisible, false)
-		assert.deepEqual(gameReducer(state, resetGame()), initialState())
+		assert.equal(gameReducer(state, action('SET_REACTOR', 1)), state)
+		assert.equal(gameReducer(state, action('BUY_SUPPLIES', 'food')), state)
+		assert.deepEqual(gameReducer(state, action('RESET_GAME')), initialState())
 	}
 })
 
-test('the starting expedition can reach the goal through the integrated supply dock', () => {
-	let state = gameReducer(initialState(), setReactor(6))
-	state = gameReducer(state, sellSupplies('cannons'))
-	state = gameReducer(state, sellSupplies('cannons'))
-	while (state.status === null && state.duration < 200) {
-		if (state.food <= state.crew) {
-			state = gameReducer(state, buyFood())
-		}
-		if (state.fuel <= state.reactor) {
-			state = gameReducer(state, buySupplies('fuel'))
-		}
-		assert.equal(state.message, '')
-		state = advance(state)
-		state = gameReducer(state, hideModal())
+test('a route without a dock can lose despite positive random fuel finds', () => {
+	let state = initialState()
+	while (state.status === null) {
+		state = advance(state, 0, 7 / 14)
 	}
-	assert.equal(state.status, true)
-	assert.equal(state.duration, 112)
-	assert.equal(state.odometer, 10080)
-	assert.equal(state.food, 6)
-	assert.equal(state.fuel, 8)
-	assert.equal(state.gold, 23)
-	assert.equal(state.cannons, 1)
+	assert.equal(state.status, false)
+	assert.ok(state.odometer < config.finalMile)
+})
+
+test('a random dock encounter can resupply a run to the 1000-mile goal', () => {
+	for (const [reactor, turns] of [[2, 7], [1, 14]]) {
+		let state = gameReducer(initialState(), action('SET_REACTOR', reactor))
+		let dockVisits = 0
+		for (let turn = 0; state.status === null && turn < turns; turn += 1) {
+			state = advance(state, 0, turn === 0 ? 9.5 / 14 : 7 / 14)
+			if (state.encounter?.type === 'SHOP') {
+				dockVisits += 1
+				if (reactor === 1) {
+					state = gameReducer(state, action('SELL_SUPPLIES', 'cannons'))
+				}
+				const remainingTurns = Math.ceil(
+					(config.finalMile - state.odometer) / state.speed,
+				)
+				while (state.food <= state.crew * remainingTurns) {
+					state = gameReducer(state, action('BUY_SUPPLIES', 'food'))
+				}
+				while (state.fuel <= state.reactor * remainingTurns) {
+					state = gameReducer(state, action('BUY_SUPPLIES', 'fuel'))
+				}
+			}
+			if (state.modalVisible) {
+				state = gameReducer(state, action('HIDE_MODAL'))
+			}
+		}
+		assert.equal(dockVisits, 1)
+		assert.equal(state.status, true)
+		assert.equal(state.duration, turns)
+		assert.equal(state.odometer, config.finalMile)
+	}
 })
