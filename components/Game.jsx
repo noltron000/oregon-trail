@@ -16,7 +16,6 @@ import {getDepartureError} from '../galleon.mjs'
 import GameHUD from './GameHUD.jsx'
 import GameGraphics from './GameGraphics.jsx'
 import GameDialogue from './GameDialogue.jsx'
-import GameButton from './GameButton.jsx'
 
 // the primary object in the app
 const Game = (props) => {

@@ -36,7 +36,7 @@ OregonH.UI.refreshStats = function () {
 // show shop
 OregonH.UI.showShop = function (products) {
 	// get shop area
-	var shopDiv = document.getElementById('shop')
+	const shopDiv = document.getElementById('shop')
 	shopDiv.classList.remove('hidden')
 
 	// init the shop just once
@@ -44,7 +44,7 @@ OregonH.UI.showShop = function (products) {
 		// event delegation
 		shopDiv.addEventListener('click', function (e) {
 			// what was clicked
-			var target = e.target || e.src
+			const target = e.target || e.src
 
 			// exit button
 			if (target.tagName == 'BUTTON') {
@@ -54,7 +54,7 @@ OregonH.UI.showShop = function (products) {
 			} else if (target.tagName == 'DIV' && target.className.match(/product/)) {
 				console.log('buying')
 
-				var bought = OregonH.UI.buyProduct({
+				const bought = OregonH.UI.buyProduct({
 					item: target.getAttribute('data-item'),
 					qty: target.getAttribute('data-qty'),
 					price: target.getAttribute('data-price'),
@@ -68,12 +68,12 @@ OregonH.UI.showShop = function (products) {
 	}
 
 	// clear existing content
-	var prodsDiv = document.getElementById('prods')
+	const prodsDiv = document.getElementById('prods')
 	prodsDiv.innerHTML = ''
 
 	// show products
-	var product
-	for (var i = 0; i < products.length; i++) {
+	let product
+	for (let i = 0; i < products.length; i++) {
 		product = products[i]
 		prodsDiv.innerHTML +=
 			'<div class="product" data-qty="' +
@@ -120,7 +120,7 @@ OregonH.UI.buyProduct = function (product) {
 
 // show attack
 OregonH.UI.showAttack = function (firepower, gold) {
-	var attackDiv = document.getElementById('attack')
+	const attackDiv = document.getElementById('attack')
 	attackDiv.classList.remove('hidden')
 
 	// keep properties
@@ -144,10 +144,10 @@ OregonH.UI.showAttack = function (firepower, gold) {
 
 // fight
 OregonH.UI.fight = function () {
-	var firepower = this.firepower
-	var gold = this.gold
+	const firepower = this.firepower
+	const gold = this.gold
 
-	var damage = Math.ceil(
+	const damage = Math.ceil(
 		Math.max(0, firepower * 2 * Math.random() - this.caravan.firepower),
 	)
 
@@ -169,9 +169,9 @@ OregonH.UI.fight = function () {
 
 // runing away from enemy
 OregonH.UI.runaway = function () {
-	var firepower = this.firepower
+	const firepower = this.firepower
 
-	var damage = Math.ceil(Math.max(0, (firepower * Math.random()) / 2))
+	const damage = Math.ceil(Math.max(0, (firepower * Math.random()) / 2))
 
 	// check there are survivors
 	if (damage < this.caravan.crew) {
