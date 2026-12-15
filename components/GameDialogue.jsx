@@ -1,13 +1,6 @@
 // important items
-import React, { Component } from 'react'
+import React, { Component, createRef } from 'react'
 import { connect } from 'react-redux'
-import { 
-	View, 
-	Text,
-	Button,
-	Modal,
-	StyleSheet,
-} from 'react-native'
 
 // functions etc
 import { 
@@ -21,54 +14,82 @@ import {
 
 // the primary object in the app
 class GameDialogue extends Component {
+	dialogRef = createRef()
+
+	componentDidMount() {
+		this.syncModal()
+	}
+
+	componentDidUpdate() {
+		this.syncModal()
+	}
+
+	syncModal = () => {
+		const dialog = this.dialogRef.current
+		if (this.props.game.modalVisible && !dialog.open) {
+			dialog.showModal()
+		} else if (!this.props.game.modalVisible && dialog.open) {
+			dialog.close()
+		}
+	}
+
 	render() {
 		return (
-				<Modal
-					transparent={ true }
-					visible={this.props.game.modalVisible}
-					style={styles.statHUD}
-					onRequestClose={ () => {} }
+				<dialog
+					ref={this.dialogRef}
+					className='game-dialogue'
+					aria-labelledby='store-description'
+					onCancel={ (event) => { event.preventDefault() } }
 				>
 
-					<View style={styles.popup}>
-						<Text>
+					<div className='view' style={styles.popup}>
+						<span className='text' id='store-description'>
 							You found a food store.
 							Do you want to buy something?
-						</Text>
+						</span>
 
-						<View style={styles.buttonView}>
-							<Button
-								title='Buy Food (-1 Gold; +20 Food)'
+						<div className='view' style={styles.buttonView}>
+							<button
+								className='game-button'
+								type='button'
 								disabled={ this.props.gold < 1 }
 								// ^^^ THIS IS NOT ACTIVATING
-								onPress={ () => {
+								onClick={ () => {
 									this.props.buyFood()
 								}}
-							/>
-						</View>
+							>
+								Buy Food (-1 Gold; +20 Food)
+							</button>
+						</div>
 
-						<View style={styles.buttonView}>
-							<Button
-								title='Sell Food (+1 Gold; -30 Food)'
+						<div className='view' style={styles.buttonView}>
+							<button
+								className='game-button'
+								type='button'
 								disabled={ this.props.food < 30 }
 								// ^^^ THIS IS NOT ACTIVATING
-								onPress={ () => {
+								onClick={ () => {
 									this.props.sellFood()
 								}}
-							/>
-						</View>
+							>
+								Sell Food (+1 Gold; -30 Food)
+							</button>
+						</div>
 
-						<View style={styles.buttonView}>
-							<Button
-								title='Leave Store'
-								onPress={ () => {
+						<div className='view' style={styles.buttonView}>
+							<button
+								className='game-button'
+								type='button'
+								onClick={ () => {
 									this.props.hideModal()
 								}}
-							/>
-						</View>
-					</View>
+							>
+								Leave Store
+							</button>
+						</div>
+					</div>
 
-				</Modal>
+				</dialog>
 		)
 	}
 }
@@ -92,7 +113,7 @@ GameDialogue = connect(mapStateToProps, mapDispatchToProps())(GameDialogue)
 export default GameDialogue
 
 // TODO: move to external stylesheet
-const styles = StyleSheet.create({
+const styles = {
 	container: {
 		flex: 1,
 		justifyContent: 'center',
@@ -112,4 +133,4 @@ const styles = StyleSheet.create({
 	statHUD: {
 		position: 'absolute',
 	},
-})
+}

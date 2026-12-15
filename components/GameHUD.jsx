@@ -1,17 +1,16 @@
 // important items
 import React, { Component } from 'react'
-import { View, Text } from 'react-native'
 
 // the primary object in the app
 class GameHUD extends Component {
 	render() {
 		return (
-			<View>
-				<Text>Game Hud</Text>
-				<Text>day: {this.props.day}</Text>
-				<Text>food: {this.props.food}</Text>
-				<Text>gold: {this.props.gold}</Text>
-			</View>
+			<div className='view'>
+				<span className='text'>Game Hud</span>
+				<span className='text'>day: {this.props.day}</span>
+				<span className='text'>food: {this.props.food}</span>
+				<span className='text'>gold: {this.props.gold}</span>
+			</div>
 		)
 	}
 }

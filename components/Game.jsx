@@ -1,12 +1,6 @@
 // important items
 import React, { Component } from 'react'
 import { connect } from 'react-redux'
-import {
-	View,
-	Text,
-	Button,
-	StyleSheet,
-} from 'react-native'
 
 // functions etc
 import { 
@@ -26,8 +20,8 @@ import GameButton from './GameButton.jsx'
 class Game extends Component {
 	render() {
 		return (
-			<View style={styles.container}>
-				<Text>You are on the game screen</Text>
+			<main className='view' style={styles.container}>
+				<span className='text'>You are on the game screen</span>
 
 				{/* these components are always drawn */}
 				<GameHUD
@@ -40,19 +34,22 @@ class Game extends Component {
 				<GameDialogue />
 				{/* progresses game objective next encounter */}
 
-				<View style={styles.buttonView}>
-					<Button
-						title='Game Button'
-						onPress={()=>{
+				<div className='view' style={styles.buttonView}>
+					<button
+						className='game-button'
+						type='button'
+						onClick={()=>{
 							this.props.setOut()
 							this.props.showModal()
 							this.props.checkGameOver()
 						}}
-					/>
-				</View>
+					>
+						Game Button
+					</button>
+				</div>
 
 				{/* <GameButton type='set-out' /> */}
-			</View>
+			</main>
 		)
 	}
 }
@@ -74,7 +71,7 @@ Game = connect(mapStateToProps, mapDispatchToProps())(Game)
 export default Game
 
 // TODO: move to external stylesheet
-const styles = StyleSheet.create({
+const styles = {
 	container: {
 		flex: 1,
 		justifyContent: 'center',
@@ -94,4 +91,4 @@ const styles = StyleSheet.create({
 	statHUD: {
 		position: 'absolute',
 	},
-})
+}

@@ -1,37 +1,40 @@
 import React, { Component } from 'react'
-import { 
-	View, 
-	Text, 
-	Button,
-	StyleSheet,
-} from 'react-native'
 
 class TitleScreen extends Component {
 	render() {
 		const { navigation } = this.props
 		const { navigate } = navigation
 		return (
-			<View style={styles.container}>
-				<Text style={styles.title}>Oregon Trail</Text>
-				<View style={styles.buttonView}>
-					<Button
-						title='New Game'
-						onPress={()=>{navigate('Game')}}
-					/>
-				</View>
-				<View style={styles.buttonView}>
-					<Button
-						title='Settings'
-						onPress={()=>{console.log('')}}
-					/>
-				</View>
-				<View style={styles.buttonView}>
-					<Button
-						title='Exit'
-						onPress={()=>{console.log('goodbye')}}
-					/>
-				</View>
-			</View>
+			<main className='view' style={styles.container}>
+				<h1 className='text' style={styles.title}>Oregon Trail</h1>
+				<div className='view' style={styles.buttonView}>
+					<button
+						className='game-button'
+						type='button'
+						onClick={()=>{navigate('Game')}}
+					>
+						New Game
+					</button>
+				</div>
+				<div className='view' style={styles.buttonView}>
+					<button
+						className='game-button'
+						type='button'
+						onClick={()=>{console.log('')}}
+					>
+						Settings
+					</button>
+				</div>
+				<div className='view' style={styles.buttonView}>
+					<button
+						className='game-button'
+						type='button'
+						onClick={()=>{console.log('goodbye')}}
+					>
+						Exit
+					</button>
+				</div>
+			</main>
 		)
 	}
 }
@@ -39,7 +42,7 @@ class TitleScreen extends Component {
 export default TitleScreen
 
 // TODO: move to external stylesheet
-const styles = StyleSheet.create({
+const styles = {
 	container: {
 		flex: 1,
 		backgroundColor: '#fff',
@@ -55,4 +58,4 @@ const styles = StyleSheet.create({
 		fontWeight: 'bold',
 		textAlign: 'center',
 	},
-})
+}
