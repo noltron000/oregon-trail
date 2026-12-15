@@ -24,7 +24,7 @@ npm run build
 
 The app entrypoint is [src/App.jsx](./src/App.jsx), with components, Redux modules,
 game logic, styles, and tests under `src/`. Tests use the `.test.mjs` suffix.
-The historical `old/` game and project tooling remain at the root.
+The historical game lives in `src/old/`; project tooling remains at the root.
 
 The original ship configuration and Salvation starting inventory live in
 [src/game/configuration.mjs](./src/game/configuration.mjs) and
