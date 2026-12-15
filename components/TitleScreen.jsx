@@ -37,8 +37,6 @@ const TitleScreen = (props) => {
 	)
 }
 
-export default TitleScreen
-
 // TODO: move to external stylesheet
 const styles = {
 	container: {
@@ -57,3 +55,5 @@ const styles = {
 		textAlign: 'center',
 	},
 }
+
+export default TitleScreen

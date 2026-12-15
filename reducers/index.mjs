@@ -1,6 +1,8 @@
 import { combineReducers } from '@reduxjs/toolkit'
 import gameReducer from './gameReducer.mjs'
 
-export default combineReducers({
+const reducers = combineReducers({
 	game: gameReducer
 })
+
+export default reducers

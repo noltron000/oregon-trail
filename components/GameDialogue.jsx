@@ -99,7 +99,7 @@ const mapDispatchToProps = (state) => {
 	}
 }
 
-export default connect(mapStateToProps, mapDispatchToProps())(GameDialogue)
+const ConnectedGameDialogue = connect(mapStateToProps, mapDispatchToProps())(GameDialogue)
 
 // TODO: move to external stylesheet
 const styles = {
@@ -123,3 +123,5 @@ const styles = {
 		position: 'absolute',
 	},
 }
+
+export default ConnectedGameDialogue

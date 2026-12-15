@@ -65,7 +65,7 @@ const mapDispatchToProps = (state) => {
 	}
 }
 
-export default connect(mapStateToProps, mapDispatchToProps())(Game)
+const ConnectedGame = connect(mapStateToProps, mapDispatchToProps())(Game)
 
 // TODO: move to external stylesheet
 const styles = {
@@ -89,3 +89,5 @@ const styles = {
 		position: 'absolute',
 	},
 }
+
+export default ConnectedGame

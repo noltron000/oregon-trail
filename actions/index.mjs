@@ -1,42 +1,57 @@
-export const SET_OUT = 'SET_OUT'
-export const HIDE_MODAL = 'HIDE_MODAL'
-export const SHOW_MODAL = 'SHOW_MODAL'
-export const CHECK_GAME_OVER = 'CHECK_GAME_OVER'
-export const BUY_FOOD = 'BUY_FOOD'
-export const SELL_FOOD = 'SELL_FOOD'
+const SET_OUT = 'SET_OUT'
+const HIDE_MODAL = 'HIDE_MODAL'
+const SHOW_MODAL = 'SHOW_MODAL'
+const CHECK_GAME_OVER = 'CHECK_GAME_OVER'
+const BUY_FOOD = 'BUY_FOOD'
+const SELL_FOOD = 'SELL_FOOD'
 
-export const setOut = () => {
+const setOut = () => {
 	return {
 		type: SET_OUT
 	}
 }
 
-export const hideModal = () => {
+const hideModal = () => {
 	return {
 		type: HIDE_MODAL
 	}
 }
 
-export const showModal = () => {
+const showModal = () => {
 	return {
 		type: SHOW_MODAL
 	}
 }
 
-export const buyFood = () => {
+const buyFood = () => {
 	return { 
 		type: BUY_FOOD
 	}
 }
 
-export const sellFood = () => {
+const sellFood = () => {
 	return { 
 		type: SELL_FOOD
 	}
 }
 
-export const checkGameOver = () => {
+const checkGameOver = () => {
 	return { 
 		type: CHECK_GAME_OVER
 	}
+}
+
+export {
+	SET_OUT,
+	HIDE_MODAL,
+	SHOW_MODAL,
+	CHECK_GAME_OVER,
+	BUY_FOOD,
+	SELL_FOOD,
+	setOut,
+	hideModal,
+	showModal,
+	buyFood,
+	sellFood,
+	checkGameOver,
 }
