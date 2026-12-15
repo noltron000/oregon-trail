@@ -17,7 +17,7 @@ import {
 	hideModal,
 	showModal,
 	checkGameOver,
-} from '../actions/index.js'
+} from '../actions/index.mjs'
 
 // the primary object in the app
 class GameDialogue extends Component {

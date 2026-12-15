@@ -11,7 +11,7 @@ import {
 	checkGameOver,
 	buyFood,
 	sellFood,
-} from '../actions/index.js'
+} from '../actions/index.mjs'
 
 const State = {
 	modalVisible: false, 

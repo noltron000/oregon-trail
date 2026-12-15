@@ -1,4 +1,7 @@
-var OregonH = OregonH || {};
+import OregonH from './oregon.mjs';
+import './event.mjs';
+import './caravan.mjs';
+import './ui.mjs';
 
 // constants
 OregonH.WEIGHT_PER_OX = 20;

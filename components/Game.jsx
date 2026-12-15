@@ -14,13 +14,13 @@ import {
 	hideModal,
 	showModal,
 	checkGameOver,
-} from '../actions/index.js'
+} from '../actions/index.mjs'
 
 // get components
-import GameHUD from './game-hud.js'
-import GameGraphics from './game-graphics.js'
-import GameDialogue from './game-dialogue.js'
-import GameButton from './game-button.js'
+import GameHUD from './GameHUD.jsx'
+import GameGraphics from './GameGraphics.jsx'
+import GameDialogue from './GameDialogue.jsx'
+import GameButton from './GameButton.jsx'
 
 // the primary object in the app
 class Game extends Component {

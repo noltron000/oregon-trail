@@ -2,8 +2,8 @@
 import React, { useState } from 'react'
 
 // get components
-import TitleScreen from './title-screen.js'
-import Game from './game.js'
+import TitleScreen from './TitleScreen.jsx'
+import Game from './Game.jsx'
 
 // set up stack navigation
 const screens = {

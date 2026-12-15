@@ -1,4 +1,4 @@
-var OregonH = OregonH || {};
+import OregonH from './oregon.mjs';
 
 OregonH.Caravan = {};
 
