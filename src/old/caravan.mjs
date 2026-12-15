@@ -14,8 +14,8 @@ OregonH.Caravan.init = function (stats) {
 
 // update weight and capacity
 OregonH.Caravan.updateWeight = function () {
-	var droppedFood = 0
-	var droppedGuns = 0
+	let droppedFood = 0
+	let droppedGuns = 0
 
 	// how much can the caravan carry
 	this.capacity =
@@ -51,8 +51,8 @@ OregonH.Caravan.updateWeight = function () {
 // update covered distance
 OregonH.Caravan.updateDistance = function () {
 	// the closer to capacity, the slower
-	var diff = this.capacity - this.weight
-	var speed = OregonH.SLOW_SPEED + (diff / this.capacity) * OregonH.FULL_SPEED
+	const diff = this.capacity - this.weight
+	const speed = OregonH.SLOW_SPEED + (diff / this.capacity) * OregonH.FULL_SPEED
 	this.distance += speed
 }
 

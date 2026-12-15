@@ -3,6 +3,16 @@ import OregonH from './oregon.mjs'
 OregonH.Event = {}
 
 OregonH.Event.eventTypes = [
+	// Each of these items are events that change a parameter by a certain amount, and return a string colored based on the notification parameter.
+
+	// {
+	// 	 type: stat, shop, or attack.
+	// 	 notification: either positive or negative.
+	// 	 stat: the parameter key that needs to be changed.
+	// 	 value: the parameter value gets changed by this value.
+	// 	 text: the text displayed to the user.
+	// },
+
 	{
 		type: 'STAT-CHANGE',
 		notification: 'negative',
@@ -111,8 +121,8 @@ OregonH.Event.eventTypes = [
 
 OregonH.Event.generateEvent = function () {
 	// pick random one
-	var eventIndex = Math.floor(Math.random() * this.eventTypes.length)
-	var eventData = this.eventTypes[eventIndex]
+	const eventIndex = Math.floor(Math.random() * this.eventTypes.length)
+	const eventData = this.eventTypes[eventIndex]
 
 	// events that consist in updating a stat
 	if (eventData.type == 'STAT-CHANGE') {
@@ -154,13 +164,13 @@ OregonH.Event.stateChangeEvent = function (eventData) {
 
 OregonH.Event.shopEvent = function (eventData) {
 	// number of products for sale
-	var numProds = Math.ceil(Math.random() * 4)
+	const numProds = Math.ceil(Math.random() * 4)
 
 	// product list
-	var products = []
-	var j, priceFactor
+	const products = []
+	let j, priceFactor
 
-	for (var i = 0; i < numProds; i++) {
+	for (let i = 0; i < numProds; i++) {
 		// random product
 		j = Math.floor(Math.random() * eventData.products.length)
 
@@ -179,8 +189,8 @@ OregonH.Event.shopEvent = function (eventData) {
 
 // prepare an attack event
 OregonH.Event.attackEvent = function (eventData) {
-	var firepower = Math.round((0.7 + 0.6 * Math.random()) * OregonH.ENEMY_FIREPOWER_AVG)
-	var gold = Math.round((0.7 + 0.6 * Math.random()) * OregonH.ENEMY_GOLD_AVG)
+	const firepower = Math.round((0.7 + 0.6 * Math.random()) * OregonH.ENEMY_FIREPOWER_AVG)
+	const gold = Math.round((0.7 + 0.6 * Math.random()) * OregonH.ENEMY_GOLD_AVG)
 
 	this.ui.showAttack(firepower, gold)
 }
