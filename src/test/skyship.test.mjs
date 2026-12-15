@@ -116,6 +116,8 @@ test('random encounters change supplies or open a combat choice', () => {
 	assert.equal(pirates.encounter.gold, config.enemyGoldAvg)
 	assert.equal(pirates.modalVisible, true)
 	assert.equal(pirates.crew, state.crew)
+	assert.equal(advance(pirates), pirates)
+	assert.equal(gameReducer(pirates, action('HIDE_MODAL')), pirates)
 
 	const victory = gameReducer(pirates, attackChoice('fight', 0))
 	assert.equal(victory.crew, state.crew)
@@ -166,6 +168,9 @@ test('the turn and modal flow advances the ship simulation', () => {
 	assert.equal(state.fuel, 34)
 	assert.equal(state.status, null)
 	assert.equal(state.modalVisible, true)
+	const pendingTurn = state
+	state = advance(state)
+	assert.equal(state, pendingTurn)
 	state = gameReducer(state, action('HIDE_MODAL'))
 	assert.equal(state.modalVisible, false)
 	state = advance(state)

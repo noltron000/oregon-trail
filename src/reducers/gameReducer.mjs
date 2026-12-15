@@ -82,7 +82,7 @@ const applyEncounter = (state, {chance, selection, variation}) => {
 }
 
 const advanceDay = (state, payload) => {
-	if (state.status !== null) {
+	if (state.status !== null || state.modalVisible) {
 		return state
 	}
 	const error = getDepartureError(state)
@@ -104,6 +104,9 @@ const gameReducer = (state = createInitialState(), action) => {
 			return advanceDay(state, action.payload)
 
 		case 'HIDE_MODAL':
+			if (state.encounter?.type === 'ATTACK') {
+				return state
+			}
 			return {...state, modalVisible: false, encounter: null}
 
 		case 'SHOW_MODAL':

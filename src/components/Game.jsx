@@ -2,7 +2,6 @@ import {useReducer} from 'react'
 import {getDepartureError} from '../game/galleon.mjs'
 import gameReducer, {createInitialState} from '../reducers/gameReducer.mjs'
 import GameDialogue from './GameDialogue.jsx'
-import GameGraphics from './GameGraphics.jsx'
 import GameHUD from './GameHUD.jsx'
 
 // the primary object in the app
@@ -18,7 +17,6 @@ const Game = () => {
 
 			{/* these components are always drawn */}
 			<GameHUD ship={game} />
-			<GameGraphics odometer={game.odometer} />
 			<label className='text'>
 				Reactor fuel cores per day{' '}
 				<select
