@@ -11,7 +11,6 @@ const config = {
 	hungerLvl: 15, // in pounds
 
 	// Game Settings
-	gameCycle: 800, // milliseconds
 	eventRate: 0.15, // probability of events
 	enemyFirepowerAvg: 5,
 	enemyGoldAvg: 50,

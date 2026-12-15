@@ -1,49 +1,28 @@
 import config from './configuration.mjs'
 
-const createGalleon = (boat) => {
-	return {
-		// Boat Name
-		name: boat.name,
-
-		// Boat Stock
-		crew: boat.crew,
-		food: boat.food,
-		fuel: boat.fuel,
-		gold: boat.gold,
-		cannons: boat.cannons,
-		plating: boat.plating,
-
-		// Persistant Delta Variables
-		reactor: 3, // amount of fuel used in reactor for today
-		eatRate: config.hungerLvl, // amount of food fed to the crewmates
-
-		// Boat space-time continuum
-		odometer: 0, // current mile
-		duration: 0, // current day
-
-		// Boat properties
-		weight: getWeight(boat),
-		speed: 0, // updated variable
-		maxWeight: boat.maxWeight, // default 1,000,000 lbs
-		maxSpeed: boat.maxSpeed, // usually 60 mpd
-	}
-}
+const createGalleon = (boat) => ({
+	...boat,
+	reactor: 3,
+	eatRate: config.hungerLvl,
+	odometer: 0,
+	duration: 0,
+	weight: getWeight(boat),
+	speed: 0,
+})
 
 const getWeight = (ship) => {
-	const newWeight = // calculating new weight
+	return (
 		ship.crew * config.crew +
 		ship.fuel * config.fuel +
 		ship.food * config.food +
 		ship.gold * config.gold +
 		ship.cannons * config.cannons +
 		ship.plating * config.plating
-	return newWeight
+	)
 }
 
 const getSpeed = (ship) => {
-	const newSpeed = // calculating new speed
-		(ship.maxSpeed * ship.reactor) / 6
-	return newSpeed
+	return (ship.maxSpeed * ship.reactor) / 6
 }
 
 const getDepartureError = (ship) => {
@@ -70,21 +49,15 @@ const setSail = (ship) => {
 	if (error) {
 		throw new RangeError(error)
 	}
-	const nextShip = {...ship}
-
-	// Ensure everyone is fed
-	nextShip.food = Math.max(0, ship.food - (ship.crew * ship.eatRate) / config.food)
-
-	// Check if you would like to drop anything
-	nextShip.weight = getWeight(nextShip)
-
-	// Set up the reactor speed
-	nextShip.speed = getSpeed(ship)
-	nextShip.fuel -= ship.reactor
-
-	// update time and distances
-	nextShip.duration += 1
-	nextShip.odometer += nextShip.speed
+	const speed = getSpeed(ship)
+	const nextShip = {
+		...ship,
+		food: Math.max(0, ship.food - (ship.crew * ship.eatRate) / config.food),
+		fuel: ship.fuel - ship.reactor,
+		speed,
+		duration: ship.duration + 1,
+		odometer: ship.odometer + speed,
+	}
 	nextShip.weight = getWeight(nextShip)
 	return nextShip
 }

@@ -28,10 +28,7 @@ const GameDialogue = ({game, dispatch}) => {
 				event.preventDefault()
 			}}
 		>
-			<div
-				className='view'
-				style={styles.popup}
-			>
+			<div className='view game-popup'>
 				{game.encounter?.type === 'ATTACK' ? (
 					<>
 						<span
@@ -41,10 +38,7 @@ const GameDialogue = ({game, dispatch}) => {
 							{game.encounter.text} Enemy firepower:{' '}
 							{game.encounter.firepower}.
 						</span>
-						<div
-							className='view'
-							style={styles.buttonView}
-						>
+						<div className='view game-control'>
 							<button
 								className='game-button'
 								type='button'
@@ -67,14 +61,13 @@ const GameDialogue = ({game, dispatch}) => {
 							className='text'
 							id='store-description'
 						>
-							{							game.encounter?.text ||
-							`You reached a supply dock. Trade provisions for ${game.name}.`}
+							{game.encounter?.text ||
+								`You reached a supply dock. Trade provisions for ${game.name}.`}
 						</span>
 						{Object.entries(market).map(([resource, item]) => (
 							<div
 								key={resource}
-								className='view'
-								style={styles.buttonView}
+								className='view game-control'
 							>
 								<button
 									className='game-button'
@@ -114,10 +107,7 @@ const GameDialogue = ({game, dispatch}) => {
 				</span>
 
 				{game.encounter?.type !== 'ATTACK' && (
-					<div
-						className='view'
-						style={styles.buttonView}
-					>
+					<div className='view game-control'>
 						<button
 							className='game-button'
 							type='button'
@@ -132,20 +122,6 @@ const GameDialogue = ({game, dispatch}) => {
 			</div>
 		</dialog>
 	)
-}
-
-// TODO: move to external stylesheet
-const styles = {
-	popup: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-		backgroundColor: '#000C',
-	},
-	buttonView: {
-		marginTop: 10,
-		width: 200,
-	},
 }
 
 export default GameDialogue

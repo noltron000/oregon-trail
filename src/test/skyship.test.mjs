@@ -194,6 +194,8 @@ test('terminal turns close the dock, stop progression, and support a fresh exped
 		assert.equal(stopped.odometer, state.odometer)
 		assert.equal(stopped.duration, state.duration)
 		assert.equal(gameReducer(state, action('SHOW_MODAL')).modalVisible, false)
+		assert.equal(gameReducer(state, action('SET_REACTOR', 1)), state)
+		assert.equal(gameReducer(state, action('BUY_SUPPLIES', 'food')), state)
 		assert.deepEqual(gameReducer(state, action('RESET_GAME')), initialState())
 	}
 })

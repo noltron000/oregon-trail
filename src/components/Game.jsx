@@ -9,10 +9,7 @@ const Game = () => {
 	const [game, dispatch] = useReducer(gameReducer, undefined, createInitialState)
 	const departureError = getDepartureError(game)
 	return (
-		<main
-			className='view'
-			style={styles.container}
-		>
+		<main className='view game-screen'>
 			<span className='text'>{game.name}</span>
 
 			{/* these components are always drawn */}
@@ -47,10 +44,7 @@ const Game = () => {
 				dispatch={dispatch}
 			/>
 
-			<div
-				className='view'
-				style={styles.buttonView}
-			>
+			<div className='view game-control'>
 				<button
 					className='game-button'
 					type='button'
@@ -69,10 +63,7 @@ const Game = () => {
 					Set Sail
 				</button>
 			</div>
-			<div
-				className='view'
-				style={styles.buttonView}
-			>
+			<div className='view game-control'>
 				<button
 					className='game-button'
 					type='button'
@@ -85,10 +76,7 @@ const Game = () => {
 				</button>
 			</div>
 			{game.status !== null && (
-				<div
-					className='view'
-					style={styles.buttonView}
-				>
+				<div className='view game-control'>
 					<button
 						className='game-button'
 						type='button'
@@ -102,20 +90,6 @@ const Game = () => {
 			)}
 		</main>
 	)
-}
-
-// TODO: move to external stylesheet
-const styles = {
-	container: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-		backgroundColor: '#fff',
-	},
-	buttonView: {
-		marginTop: 10,
-		width: 200,
-	},
 }
 
 export default Game

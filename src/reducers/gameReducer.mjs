@@ -15,9 +15,6 @@ const createInitialState = () => {
 }
 
 const tradeSupplies = (state, resource, buying) => {
-	if (state.status !== null) {
-		return {...state, message: 'Start a new expedition before trading.'}
-	}
 	if (typeof resource !== 'string' || !Object.hasOwn(market, resource)) {
 		return {...state, message: 'Choose a supply sold at this dock.'}
 	}
@@ -99,6 +96,10 @@ const advanceDay = (state, payload) => {
 }
 
 const gameReducer = (state = createInitialState(), action) => {
+	if (state.status !== null && action.type !== 'RESET_GAME') {
+		return state
+	}
+
 	switch (action.type) {
 		case 'ADVANCE_DAY':
 			return advanceDay(state, action.payload)
@@ -110,7 +111,7 @@ const gameReducer = (state = createInitialState(), action) => {
 			return {...state, modalVisible: false, encounter: null}
 
 		case 'SHOW_MODAL':
-			return {...state, modalVisible: state.status === null}
+			return {...state, modalVisible: true}
 
 		case 'BUY_SUPPLIES':
 			return tradeSupplies(state, action.payload, true)
