@@ -22,37 +22,38 @@ test('unhandled actions preserve the current state reference', () => {
 test('Salvation advances one day using crew provisions and reactor fuel without mutation', () => {
 	const ship = Object.freeze({...Salvation})
 	const next = setSail(ship)
-	assert.equal(ship.food, 90)
-	assert.equal(ship.fuel, 40)
+	assert.equal(ship.crew, 8)
+	assert.equal(ship.food, 30)
+	assert.equal(ship.fuel, 13)
 	assert.equal(ship.odometer, 0)
-	assert.equal(ship.weight, 26100)
+	assert.equal(ship.weight, 18399)
 	assert.equal(next.duration, 1)
-	assert.equal(next.food, 78)
-	assert.equal(next.fuel, 38)
+	assert.equal(next.food, 22)
+	assert.equal(next.fuel, 11)
 	assert.equal(next.speed, 143)
 	assert.equal(next.odometer, 143)
-	assert.equal(next.weight, 25720)
+	assert.equal(next.weight, 18079)
 
 	const fullPower = setSail({...ship, reactor: 6})
 	assert.equal(fullPower.speed, 430)
 	assert.equal(fullPower.odometer, 430)
-	assert.equal(fullPower.fuel, 34)
+	assert.equal(fullPower.fuel, 7)
 })
 
 test('invalid reactor settings, insufficient supplies, and excessive cargo prevent departure', () => {
 	const cases = [
 		...[-1, 0, 1.5, 7, '3', NaN].map((reactor) => ({...Salvation, reactor})),
 		{...Salvation, fuel: 1},
-		{...Salvation, food: 11},
+		{...Salvation, food: 7},
 		{...Salvation, crew: 0},
 		{...Salvation, plating: 0},
-		{...Salvation, maxWeight: 26099},
+		{...Salvation, maxWeight: Salvation.weight - 1},
 	]
 	for (const ship of cases) {
 		assert.ok(getDepartureError(ship))
 		assert.throws(() => setSail(ship), RangeError)
 	}
-	assert.equal(getDepartureError({...Salvation, maxWeight: 26100}), null)
+	assert.equal(getDepartureError({...Salvation, maxWeight: Salvation.weight}), null)
 })
 
 test('the distance objective checks loss conditions before victory', () => {
@@ -69,27 +70,39 @@ test('the distance objective checks loss conditions before victory', () => {
 })
 
 test('the original food trades and new dock inventory update resources, gold, and cargo', () => {
-	const state = Object.freeze(initialState())
+	const starting = initialState()
+	const state = Object.freeze({
+		...starting,
+		gold: 100,
+		weight: starting.weight + (100 - starting.gold) * config.gold,
+	})
 	const boughtFood = gameReducer(state, action('BUY_SUPPLIES', 'food'))
-	assert.equal(boughtFood.food, 110)
-	assert.equal(boughtFood.gold, 49)
-	assert.equal(boughtFood.weight, 26393)
+	assert.equal(boughtFood.food, 50)
+	assert.equal(boughtFood.gold, 98)
+	assert.equal(
+		boughtFood.weight,
+		state.weight + 20 * config.food - market.food.buyPrice * config.gold,
+	)
 	const soldFood = gameReducer(state, action('SELL_SUPPLIES', 'food'))
-	assert.equal(soldFood.food, 60)
-	assert.equal(soldFood.gold, 51)
-	assert.equal(soldFood.weight, 25657)
+	assert.equal(soldFood.food, 0)
+	assert.equal(soldFood.gold, 101)
+	assert.equal(
+		soldFood.weight,
+		state.weight - 30 * config.food + market.food.sellPrice * config.gold,
+	)
 
 	for (const resource of Object.keys(market)) {
 		const item = market[resource]
+		assert.ok(item.buyPrice > item.sellPrice)
 		const bought = gameReducer(state, action('BUY_SUPPLIES', resource))
 		assert.equal(bought[resource], state[resource] + item.buyAmount)
-		assert.equal(bought.gold, state.gold - item.price)
+		assert.equal(bought.gold, state.gold - item.buyPrice)
 		const sold = gameReducer(bought, action('SELL_SUPPLIES', resource))
 		assert.equal(sold[resource], bought[resource] - item.sellAmount)
-		assert.equal(sold.gold, state.gold)
+		assert.equal(sold.gold, bought.gold + item.sellPrice)
 	}
-	assert.equal(state.food, 90)
-	assert.equal(state.gold, 50)
+	assert.equal(state.food, 30)
+	assert.equal(state.gold, 100)
 })
 
 test('random encounters change supplies or open a combat choice', () => {
@@ -99,7 +112,7 @@ test('random encounters change supplies or open a combat choice', () => {
 	assert.equal(noEncounter.modalVisible, false)
 
 	const provisions = advance(state, 0, 5 / 14)
-	assert.equal(provisions.food, setSail(state).food + 20)
+	assert.equal(provisions.food, setSail(state).food + 5)
 	assert.equal(provisions.modalVisible, false)
 	assert.match(provisions.message, /berries/)
 
@@ -127,9 +140,9 @@ test('random encounters change supplies or open a combat choice', () => {
 	assert.equal(victory.modalVisible, false)
 
 	const escape = gameReducer(pirates, attackChoice('runaway', 1))
-	assert.equal(escape.crew, pirates.crew - 3)
+	assert.equal(escape.crew, pirates.crew - 5)
 	assert.equal(escape.gold, state.gold)
-	assert.equal(escape.weight, pirates.weight - 600)
+	assert.equal(escape.weight, pirates.weight - 5 * config.crew)
 	assert.equal(escape.encounter, null)
 
 	const fatalEscape = gameReducer(
@@ -149,12 +162,12 @@ test('rejected trades and reactor changes report errors without spending resourc
 		assert.ok(next.message)
 	}
 	const poor = gameReducer({...state, gold: 0}, action('BUY_SUPPLIES', 'food'))
-	assert.equal(poor.food, 90)
+	assert.equal(poor.food, 30)
 	assert.equal(poor.gold, 0)
 	assert.match(poor.message, /Not enough gold/)
 	const short = gameReducer({...state, food: 29}, action('SELL_SUPPLIES', 'food'))
 	assert.equal(short.food, 29)
-	assert.equal(short.gold, 50)
+	assert.equal(short.gold, state.gold)
 	assert.match(short.message, /Not enough food/)
 	const invalidReactor = gameReducer(state, action('SET_REACTOR', 7))
 	assert.equal(invalidReactor.reactor, 2)
@@ -166,8 +179,8 @@ test('the turn and modal flow advances the ship simulation', () => {
 	state = advance(state)
 	assert.equal(state.duration, 1)
 	assert.equal(state.odometer, 430)
-	assert.equal(state.food, 78)
-	assert.equal(state.fuel, 34)
+	assert.equal(state.food, 22)
+	assert.equal(state.fuel, 7)
 	assert.equal(state.status, null)
 	assert.equal(state.modalVisible, false)
 	state = advance(state)
@@ -178,7 +191,13 @@ test('the turn and modal flow advances the ship simulation', () => {
 	const blocked = advance(stranded)
 	assert.equal(blocked.duration, 0)
 	assert.equal(blocked.fuel, 1)
+	assert.equal(blocked.status, null)
 	assert.match(blocked.message, /fuel/)
+
+	const starving = advance({...initialState(), food: 7})
+	assert.equal(starving.duration, 0)
+	assert.equal(starving.status, false)
+	assert.match(starving.message, /food/)
 })
 
 test('terminal turns close the dock, stop progression, and support a fresh expedition', () => {
@@ -196,18 +215,41 @@ test('terminal turns close the dock, stop progression, and support a fresh exped
 	}
 })
 
-test('reactor output sets the 1000-mile journey to three through fourteen turns', () => {
-	for (const [reactor, turns] of [[1, 14], [2, 7], [3, 5], [4, 4], [5, 3], [6, 3]]) {
+test('a route without a dock can lose despite positive random fuel finds', () => {
+	let state = initialState()
+	while (state.status === null) {
+		state = advance(state, 0, 7 / 14)
+	}
+	assert.equal(state.status, false)
+	assert.ok(state.odometer < config.finalMile)
+})
+
+test('a random dock encounter can resupply a run to the 1000-mile goal', () => {
+	for (const [reactor, turns] of [[2, 7], [1, 14]]) {
 		let state = gameReducer(initialState(), action('SET_REACTOR', reactor))
-		while (state.status === null) {
-			if (state.food <= state.crew) {
-				state = gameReducer(state, action('BUY_SUPPLIES', 'food'))
+		let dockVisits = 0
+		for (let turn = 0; state.status === null && turn < turns; turn += 1) {
+			state = advance(state, 0, turn === 0 ? 9.5 / 14 : 7 / 14)
+			if (state.encounter?.type === 'SHOP') {
+				dockVisits += 1
+				if (reactor === 1) {
+					state = gameReducer(state, action('SELL_SUPPLIES', 'cannons'))
+				}
+				const remainingTurns = Math.ceil(
+					(config.finalMile - state.odometer) / state.speed,
+				)
+				while (state.food <= state.crew * remainingTurns) {
+					state = gameReducer(state, action('BUY_SUPPLIES', 'food'))
+				}
+				while (state.fuel <= state.reactor * remainingTurns) {
+					state = gameReducer(state, action('BUY_SUPPLIES', 'fuel'))
+				}
 			}
-			state = advance(state)
 			if (state.modalVisible) {
 				state = gameReducer(state, action('HIDE_MODAL'))
 			}
 		}
+		assert.equal(dockVisits, 1)
 		assert.equal(state.status, true)
 		assert.equal(state.duration, turns)
 		assert.equal(state.odometer, config.finalMile)

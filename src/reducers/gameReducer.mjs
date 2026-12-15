@@ -19,7 +19,8 @@ const tradeSupplies = (state, resource, buying) => {
 		return {...state, message: 'Choose a supply sold at this dock.'}
 	}
 	const item = market[resource]
-	if (buying && state.gold < item.price) {
+	const price = buying ? item.buyPrice : item.sellPrice
+	if (buying && state.gold < price) {
 		return {...state, message: `Not enough gold to buy ${item.label.toLowerCase()}.`}
 	}
 	if (!buying && state[resource] < item.sellAmount) {
@@ -28,7 +29,7 @@ const tradeSupplies = (state, resource, buying) => {
 	const nextState = {
 		...state,
 		[resource]: state[resource] + (buying ? item.buyAmount : -item.sellAmount),
-		gold: state.gold + (buying ? -item.price : item.price),
+		gold: state.gold + (buying ? -item.buyPrice : item.sellPrice),
 		message: '',
 	}
 	nextState.weight = getWeight(nextState)
@@ -59,7 +60,7 @@ const applyEncounter = (state, {chance, selection, variation}) => {
 	}
 	const event = generateEvent(chance, selection, variation)
 	if (!event) {
-		return state
+		return finishGame(state)
 	}
 	if (event.type === 'SHOP' || event.type === 'ATTACK') {
 		return {...state, encounter: event, modalVisible: true, message: event.text}
@@ -67,7 +68,7 @@ const applyEncounter = (state, {chance, selection, variation}) => {
 
 	const resource = event.stat
 	if (state[resource] + event.value < 0) {
-		return state
+		return finishGame(state)
 	}
 	const nextState = {
 		...state,
@@ -84,15 +85,25 @@ const advanceDay = (state, payload) => {
 	}
 	const error = getDepartureError(state)
 	if (error) {
-		return {...state, message: error}
+		const stranded =
+			state.crew <= 0 ||
+			state.plating <= 0 ||
+			state.food < (state.crew * state.eatRate) / config.food ||
+			state.fuel < 1 ||
+			state.weight > state.maxWeight
+		return {
+			...state,
+			status: stranded ? false : state.status,
+			message: error,
+			modalVisible: stranded ? false : state.modalVisible,
+		}
 	}
 
-	const nextState = finishGame({
+	return applyEncounter({
 		...setSail(state),
 		modalVisible: false,
 		message: '',
-	})
-	return applyEncounter(nextState, payload)
+	}, payload)
 }
 
 const gameReducer = (state = createInitialState(), action) => {
@@ -108,7 +119,7 @@ const gameReducer = (state = createInitialState(), action) => {
 			if (state.encounter?.type === 'ATTACK') {
 				return state
 			}
-			return {...state, modalVisible: false, encounter: null}
+			return finishGame({...state, modalVisible: false, encounter: null})
 
 		case 'BUY_SUPPLIES':
 			return tradeSupplies(state, action.payload, true)

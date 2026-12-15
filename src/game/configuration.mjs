@@ -12,9 +12,9 @@ const config = {
 
 	// Game Settings
 	defaultReactor: 2,
-	eventRate: 0.15, // probability of events
-	enemyFirepowerAvg: 5,
-	enemyGoldAvg: 50,
+	eventRate: 1, // an encounter occurs every turn
+	enemyFirepowerAvg: 9,
+	enemyGoldAvg: 5,
 	finalMile: 1000, // route goal in miles
 	//
 }
@@ -22,10 +22,10 @@ const config = {
 // // initialize game
 
 const market = {
-	food: {label: 'Food', buyAmount: 20, sellAmount: 30, price: 1},
-	fuel: {label: 'Fuel', buyAmount: 10, sellAmount: 10, price: 1},
-	cannons: {label: 'Cannons', buyAmount: 1, sellAmount: 1, price: 50},
-	plating: {label: 'Plating', buyAmount: 1, sellAmount: 1, price: 10},
+	food: {label: 'Food', buyAmount: 20, sellAmount: 30, buyPrice: 2, sellPrice: 1},
+	fuel: {label: 'Fuel', buyAmount: 10, sellAmount: 10, buyPrice: 2, sellPrice: 1},
+	cannons: {label: 'Cannons', buyAmount: 1, sellAmount: 1, buyPrice: 75, sellPrice: 50},
+	plating: {label: 'Plating', buyAmount: 1, sellAmount: 1, buyPrice: 15, sellPrice: 10},
 }
 
 export default config

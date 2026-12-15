@@ -71,7 +71,7 @@ const GameDialogue = ({game, dispatch}) => {
 								<button
 									className='game-button'
 									type='button'
-									disabled={game.gold < item.price}
+									disabled={game.gold < item.buyPrice}
 									onClick={() => {
 										dispatch({
 											type: 'BUY_SUPPLIES',
@@ -79,7 +79,7 @@ const GameDialogue = ({game, dispatch}) => {
 										})
 									}}
 								>
-									Buy {item.label} (-{item.price} Gold; +{item.buyAmount} {item.label})
+									Buy {item.label} (-{item.buyPrice} Gold; +{item.buyAmount} {item.label})
 								</button>
 								<button
 									className='game-button'
@@ -92,7 +92,7 @@ const GameDialogue = ({game, dispatch}) => {
 										})
 									}}
 								>
-									Sell {item.label} (+{item.price} Gold; -{item.sellAmount} {item.label})
+									Sell {item.label} (+{item.sellPrice} Gold; -{item.sellAmount} {item.label})
 								</button>
 							</div>
 						))}
