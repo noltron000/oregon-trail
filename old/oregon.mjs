@@ -1,3 +1,3 @@
-const OregonH = {};
+const OregonH = {}
 
-export default OregonH;
+export default OregonH

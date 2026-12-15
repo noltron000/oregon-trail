@@ -7,37 +7,37 @@ const SELL_FOOD = 'SELL_FOOD'
 
 const setOut = () => {
 	return {
-		type: SET_OUT
+		type: SET_OUT,
 	}
 }
 
 const hideModal = () => {
 	return {
-		type: HIDE_MODAL
+		type: HIDE_MODAL,
 	}
 }
 
 const showModal = () => {
 	return {
-		type: SHOW_MODAL
+		type: SHOW_MODAL,
 	}
 }
 
 const buyFood = () => {
-	return { 
-		type: BUY_FOOD
+	return {
+		type: BUY_FOOD,
 	}
 }
 
 const sellFood = () => {
-	return { 
-		type: SELL_FOOD
+	return {
+		type: SELL_FOOD,
 	}
 }
 
 const checkGameOver = () => {
-	return { 
-		type: CHECK_GAME_OVER
+	return {
+		type: CHECK_GAME_OVER,
 	}
 }
 

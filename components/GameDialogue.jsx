@@ -1,9 +1,9 @@
 // important items
-import React, { useLayoutEffect, useRef } from 'react'
-import { connect } from 'react-redux'
+import React, {useLayoutEffect, useRef} from 'react'
+import {connect} from 'react-redux'
 
 // functions etc
-import { 
+import {
 	setOut,
 	buyFood,
 	sellFood,
@@ -30,22 +30,31 @@ const GameDialogue = (props) => {
 			ref={dialogRef}
 			className='game-dialogue'
 			aria-labelledby='store-description'
-			onCancel={ (event) => { event.preventDefault() } }
+			onCancel={(event) => {
+				event.preventDefault()
+			}}
 		>
-
-			<div className='view' style={styles.popup}>
-				<span className='text' id='store-description'>
-					You found a food store.
-					Do you want to buy something?
+			<div
+				className='view'
+				style={styles.popup}
+			>
+				<span
+					className='text'
+					id='store-description'
+				>
+					You found a food store. Do you want to buy something?
 				</span>
 
-				<div className='view' style={styles.buttonView}>
+				<div
+					className='view'
+					style={styles.buttonView}
+				>
 					<button
 						className='game-button'
 						type='button'
-						disabled={ props.gold < 1 }
+						disabled={props.gold < 1}
 						// ^^^ THIS IS NOT ACTIVATING
-						onClick={ () => {
+						onClick={() => {
 							props.buyFood()
 						}}
 					>
@@ -53,13 +62,16 @@ const GameDialogue = (props) => {
 					</button>
 				</div>
 
-				<div className='view' style={styles.buttonView}>
+				<div
+					className='view'
+					style={styles.buttonView}
+				>
 					<button
 						className='game-button'
 						type='button'
-						disabled={ props.food < 30 }
+						disabled={props.food < 30}
 						// ^^^ THIS IS NOT ACTIVATING
-						onClick={ () => {
+						onClick={() => {
 							props.sellFood()
 						}}
 					>
@@ -67,11 +79,14 @@ const GameDialogue = (props) => {
 					</button>
 				</div>
 
-				<div className='view' style={styles.buttonView}>
+				<div
+					className='view'
+					style={styles.buttonView}
+				>
 					<button
 						className='game-button'
 						type='button'
-						onClick={ () => {
+						onClick={() => {
 							props.hideModal()
 						}}
 					>
@@ -79,17 +94,16 @@ const GameDialogue = (props) => {
 					</button>
 				</div>
 			</div>
-
 		</dialog>
 	)
 }
 
 const mapStateToProps = (state) => {
-	return { game: state.game }
+	return {game: state.game}
 }
 
 const mapDispatchToProps = (state) => {
-	return { 
+	return {
 		setOut,
 		buyFood,
 		sellFood,

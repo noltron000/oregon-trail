@@ -8,7 +8,9 @@ const GameButton = () => {
 			<button
 				className='game-button'
 				type='button'
-				onClick={()=>{console.log('hello world')}}
+				onClick={() => {
+					console.log('hello world')
+				}}
 			>
 				Game Button
 			</button>

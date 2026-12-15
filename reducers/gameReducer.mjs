@@ -14,16 +14,15 @@ import {
 } from '../actions/index.mjs'
 
 const State = {
-	modalVisible: false, 
+	modalVisible: false,
 	day: 0,
 	food: 0,
 	gold: 30,
 }
 
-const gameReducer = (OldState=State, action) => {
-	const NewState = { ...OldState }
+const gameReducer = (OldState = State, action) => {
+	const NewState = {...OldState}
 	switch (action.type) {
-
 		case SET_OUT:
 			NewState.day += 1
 			NewState.food -= 1
@@ -33,11 +32,11 @@ const gameReducer = (OldState=State, action) => {
 			// check lose conditions before win conditions
 			if (OldState.food < 0) {
 				NewState.food = 0
-				console.log("you lost!")
+				console.log('you lost!')
 			} else if (OldState.day >= 30) {
 				// check win conditions if they did not lose
-				console.log("you won!")
-			} 
+				console.log('you won!')
+			}
 			// always return NewState
 			return NewState
 
@@ -59,7 +58,7 @@ const gameReducer = (OldState=State, action) => {
 			NewState.gold += 1
 			return NewState
 
-		default: 
+		default:
 			return NewState
 	}
 }

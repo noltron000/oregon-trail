@@ -1,5 +1,5 @@
 // important items
-import React, { useState } from 'react'
+import React, {useState} from 'react'
 
 // get components
 import TitleScreen from './TitleScreen.jsx'
@@ -14,7 +14,7 @@ const screens = {
 const Main = () => {
 	const [screen, setScreen] = useState('TitleScreen')
 	const Screen = screens[screen]
-	return <Screen navigation={{ navigate: setScreen }}/>
+	return <Screen navigation={{navigate: setScreen}} />
 }
 
 export default Main

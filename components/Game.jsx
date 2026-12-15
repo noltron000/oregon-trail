@@ -1,14 +1,9 @@
 // important items
 import React from 'react'
-import { connect } from 'react-redux'
+import {connect} from 'react-redux'
 
 // functions etc
-import { 
-	setOut,
-	hideModal,
-	showModal,
-	checkGameOver,
-} from '../actions/index.mjs'
+import {setOut, hideModal, showModal, checkGameOver} from '../actions/index.mjs'
 
 // get components
 import GameHUD from './GameHUD.jsx'
@@ -19,25 +14,31 @@ import GameButton from './GameButton.jsx'
 // the primary object in the app
 const Game = (props) => {
 	return (
-		<main className='view' style={styles.container}>
+		<main
+			className='view'
+			style={styles.container}
+		>
 			<span className='text'>You are on the game screen</span>
 
 			{/* these components are always drawn */}
 			<GameHUD
-				day = {props.game.day}
-				food = {props.game.food}
-				gold = {props.game.gold}
+				day={props.game.day}
+				food={props.game.food}
+				gold={props.game.gold}
 			/>
 			<GameGraphics />
 			{/* appears when there is a player option */}
 			<GameDialogue />
 			{/* progresses game objective next encounter */}
 
-			<div className='view' style={styles.buttonView}>
+			<div
+				className='view'
+				style={styles.buttonView}
+			>
 				<button
 					className='game-button'
 					type='button'
-					onClick={()=>{
+					onClick={() => {
 						props.setOut()
 						props.showModal()
 						props.checkGameOver()
@@ -53,11 +54,11 @@ const Game = (props) => {
 }
 
 const mapStateToProps = (state) => {
-	return { game: state.game }
+	return {game: state.game}
 }
 
 const mapDispatchToProps = (state) => {
-	return { 
+	return {
 		setOut,
 		showModal,
 		hideModal,
