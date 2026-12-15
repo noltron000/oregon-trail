@@ -1,18 +1,21 @@
-import React, { Component } from 'react'
+import React from 'react'
+import { createRoot } from 'react-dom/client'
 import Main from './components/main.js'
 
-import { createStore } from 'redux'
+import { configureStore } from '@reduxjs/toolkit'
 import { Provider } from 'react-redux'
 import reducers from './reducers/index.js'
 
-const store = createStore(reducers)
+const store = configureStore({ reducer: reducers })
 
-export default class TitleScreen extends Component {
-	render() {
-		return (
-			<Provider store={ store }>
-				<Main/>
-			</Provider>
-		)
-	}
+const App = () => {
+	return (
+		<Provider store={ store }>
+			<Main/>
+		</Provider>
+	)
 }
+
+export default App
+
+createRoot(document.getElementById('root')).render(<App/>)

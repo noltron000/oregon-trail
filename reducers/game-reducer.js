@@ -20,7 +20,7 @@ const State = {
 	gold: 30,
 }
 
-export default gameReducer = (OldState=State, action) => {
+const gameReducer = (OldState=State, action) => {
 	const NewState = { ...OldState }
 	switch (action.type) {
 
@@ -63,3 +63,5 @@ export default gameReducer = (OldState=State, action) => {
 			return NewState
 	}
 }
+
+export default gameReducer
