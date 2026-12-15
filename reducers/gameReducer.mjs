@@ -5,12 +5,6 @@ import {
 	CHECK_GAME_OVER,
 	BUY_FOOD,
 	SELL_FOOD,
-	setOut,
-	showModal,
-	hideModal,
-	checkGameOver,
-	buyFood,
-	sellFood,
 } from '../actions/index.mjs'
 
 const State = {

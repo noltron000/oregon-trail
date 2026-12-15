@@ -1,5 +1,5 @@
 // important items
-import React, {useState} from 'react'
+import {useState} from 'react'
 
 // get components
 import TitleScreen from './TitleScreen.jsx'

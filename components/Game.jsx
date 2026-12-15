@@ -1,5 +1,4 @@
 // important items
-import React from 'react'
 import {connect} from 'react-redux'
 
 // functions etc
@@ -57,7 +56,7 @@ const mapStateToProps = (state) => {
 	return {game: state.game}
 }
 
-const mapDispatchToProps = (state) => {
+const mapDispatchToProps = () => {
 	return {
 		setOut,
 		showModal,

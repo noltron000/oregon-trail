@@ -1,5 +1,3 @@
-import React from 'react'
-
 const TitleScreen = (props) => {
 	const {navigation} = props
 	const {navigate} = navigation

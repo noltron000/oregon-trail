@@ -1,6 +1,3 @@
-// important items
-import React from 'react'
-
 // the primary object in the app
 const GameGraphics = () => {
 	return (

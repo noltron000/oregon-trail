@@ -1,5 +1,5 @@
 // important items
-import React, {useLayoutEffect, useRef} from 'react'
+import {useLayoutEffect, useRef} from 'react'
 import {connect} from 'react-redux'
 
 // functions etc
@@ -102,7 +102,7 @@ const mapStateToProps = (state) => {
 	return {game: state.game}
 }
 
-const mapDispatchToProps = (state) => {
+const mapDispatchToProps = () => {
 	return {
 		setOut,
 		buyFood,
