@@ -9,7 +9,7 @@ const boat = {
 	cannons: 3,
 	plating: 3,
 	maxWeight: 1000000,
-	maxSpeed: 90,
+	maxSpeed: 430,
 }
 
 const Salvation = createGalleon(boat)

@@ -89,7 +89,7 @@ const advanceDay = (state, payload) => {
 
 	const nextState = finishGame({
 		...setSail(state),
-		modalVisible: true,
+		modalVisible: false,
 		message: '',
 	})
 	return applyEncounter(nextState, payload)
@@ -109,9 +109,6 @@ const gameReducer = (state = createInitialState(), action) => {
 				return state
 			}
 			return {...state, modalVisible: false, encounter: null}
-
-		case 'SHOW_MODAL':
-			return {...state, modalVisible: true}
 
 		case 'BUY_SUPPLIES':
 			return tradeSupplies(state, action.payload, true)

@@ -63,18 +63,6 @@ const Game = () => {
 					Set Sail
 				</button>
 			</div>
-			<div className='view game-control'>
-				<button
-					className='game-button'
-					type='button'
-					disabled={game.status !== null}
-					onClick={() => {
-						dispatch({type: 'SHOW_MODAL'})
-					}}
-				>
-					Supply Dock
-				</button>
-			</div>
 			{game.status !== null && (
 				<div className='view game-control'>
 					<button

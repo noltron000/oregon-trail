@@ -2,7 +2,7 @@ import config from './configuration.mjs'
 
 const createGalleon = (boat) => ({
 	...boat,
-	reactor: 3,
+	reactor: config.defaultReactor,
 	eatRate: config.hungerLvl,
 	odometer: 0,
 	duration: 0,
@@ -22,7 +22,7 @@ const getWeight = (ship) => {
 }
 
 const getSpeed = (ship) => {
-	return (ship.maxSpeed * ship.reactor) / 6
+	return Math.round((ship.maxSpeed * ship.reactor) / 6)
 }
 
 const getDepartureError = (ship) => {
@@ -56,7 +56,7 @@ const setSail = (ship) => {
 		fuel: ship.fuel - ship.reactor,
 		speed,
 		duration: ship.duration + 1,
-		odometer: ship.odometer + speed,
+		odometer: Math.min(config.finalMile, ship.odometer + speed),
 	}
 	nextShip.weight = getWeight(nextShip)
 	return nextShip

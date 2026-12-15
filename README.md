@@ -5,8 +5,10 @@
 
 The React trail game and the Salvation skyship prototype now share one web app.
 Advance one day at a time, feed the crew, power the reactor with fuel
-crystals, and reach 10,000 miles without losing the crew, provisions, fuel, or
-hull plating.
+crystals, and reach 1,000 miles without losing the crew, provisions, fuel, or
+hull plating. The default reactor setting takes about seven turns; reactor
+settings range from a 14-turn trip at low output to a 3-turn trip at full power.
+Higher output travels farther each day but consumes fuel faster.
 
 The supply dock retains the trail game's food trades and adds fuel, cannons,
 and plating. Set reactor output from one to six cores per day; higher output

@@ -61,8 +61,7 @@ const GameDialogue = ({game, dispatch}) => {
 							className='text'
 							id='store-description'
 						>
-							{game.encounter?.text ||
-								`You reached a supply dock. Trade provisions for ${game.name}.`}
+							{game.encounter?.text}
 						</span>
 						{Object.entries(market).map(([resource, item]) => (
 							<div

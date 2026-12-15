@@ -11,10 +11,11 @@ const config = {
 	hungerLvl: 15, // in pounds
 
 	// Game Settings
+	defaultReactor: 2,
 	eventRate: 0.15, // probability of events
 	enemyFirepowerAvg: 5,
 	enemyGoldAvg: 50,
-	finalMile: 10000, // final goal, in miles
+	finalMile: 1000, // route goal in miles
 	//
 }
 
