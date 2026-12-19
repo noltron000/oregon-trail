@@ -11,6 +11,7 @@ const createInitialState = () => {
 		status: null,
 		message: '',
 		encounter: null,
+		log: [{day: 0, text: `${Salvation.name} begins its voyage.`}],
 	}
 }
 
@@ -30,7 +31,7 @@ const tradeSupplies = (state, resource, buying) => {
 		...state,
 		[resource]: state[resource] + (buying ? item.buyAmount : -item.sellAmount),
 		gold: state.gold + (buying ? -item.buyPrice : item.sellPrice),
-		message: '',
+		message: `${buying ? 'Bought' : 'Sold'} ${buying ? item.buyAmount : item.sellAmount} ${item.label.toLowerCase()}.`,
 	}
 	nextState.weight = getWeight(nextState)
 	if (buying && nextState.weight > nextState.maxWeight) {
@@ -50,14 +51,20 @@ const hireCrew = (state) => {
 }
 
 const finishGame = (state) => {
-	const status = objective(state)
+	let status = objective(state)
+	const notEnoughFood = state.food < (state.crew * state.eatRate) / config.food
+	if (status === null && notEnoughFood) {
+		status = false
+	}
 	if (status === null) {
 		return state
 	}
 
 	const resultMessage = status
 		? `${state.name} reached ${config.finalMile.toLocaleString()} miles!`
-		: 'The expedition ended: crew, food, fuel, or hull plating ran out.'
+		: notEnoughFood && state.food > 0
+			? 'The expedition ended: not enough food remains to feed the crew.'
+			: 'The expedition ended: crew, food, fuel, or hull plating ran out.'
 
 	return {
 		...state,
@@ -80,13 +87,11 @@ const applyEncounter = (state, {chance, selection, variation}) => {
 	}
 
 	const resource = event.stat
-	if (state[resource] + event.value < 0) {
-		return finishGame(state)
-	}
+	const value = Math.max(0, state[resource] + event.value)
 	const nextState = {
 		...state,
-		[resource]: state[resource] + event.value,
-		message: event.text + Math.abs(event.value),
+		[resource]: value,
+		message: event.text + Math.abs(value - state[resource]),
 	}
 	nextState.weight = getWeight(nextState)
 	return finishGame(nextState)
@@ -119,7 +124,7 @@ const advanceDay = (state, payload) => {
 	}, payload)
 }
 
-const gameReducer = (state = createInitialState(), action) => {
+const reduceGame = (state, action) => {
 	if (state.status !== null && action.type !== 'RESET_GAME') {
 		return state
 	}
@@ -131,6 +136,9 @@ const gameReducer = (state = createInitialState(), action) => {
 		case 'HIDE_MODAL':
 			if (state.encounter?.type === 'ATTACK') {
 				return state
+			}
+			if (state.weight > state.maxWeight) {
+				return {...state, message: 'Cargo is over capacity. Sell supplies before leaving the dock.'}
 			}
 			return finishGame({...state, modalVisible: false, encounter: null})
 
@@ -176,6 +184,28 @@ const gameReducer = (state = createInitialState(), action) => {
 		default:
 			return state
 	}
+}
+
+const gameReducer = (state = createInitialState(), action) => {
+	const nextState = reduceGame(state, action)
+	const logAction = [
+		'ADVANCE_DAY',
+		'RESOLVE_ENCOUNTER',
+		'BUY_SUPPLIES',
+		'SELL_SUPPLIES',
+		'HIRE_CREW',
+	].includes(action.type)
+	if (
+		nextState !== state &&
+		nextState.message &&
+		(logAction || (action.type === 'HIDE_MODAL' && nextState.status !== state.status))
+	) {
+		return {
+			...nextState,
+			log: [...state.log, {day: nextState.duration, text: nextState.message}].slice(-30),
+		}
+	}
+	return nextState
 }
 
 export {createInitialState}
