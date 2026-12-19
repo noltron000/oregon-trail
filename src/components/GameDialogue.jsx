@@ -63,6 +63,10 @@ const GameDialogue = ({game, dispatch}) => {
 						>
 							{game.encounter?.text}
 						</span>
+						<span className='text'>
+							Crew: {game.crew} | Food: {game.food} | Fuel: {game.fuel} | Gold: {game.gold}
+							{' | '}Cargo: {game.weight.toLocaleString()} / {game.maxWeight.toLocaleString()} lbs
+						</span>
 						{Object.entries(market).map(([resource, item]) => (
 							<div
 								key={resource}
