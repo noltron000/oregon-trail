@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef} from 'react'
+import {Fragment, useLayoutEffect, useRef} from 'react'
 import {market} from '../game/configuration.mjs'
 
 const GameDialogue = ({game, dispatch}) => {
@@ -39,9 +39,9 @@ const GameDialogue = ({game, dispatch}) => {
 					)}
 				</span>
 				{game.encounter?.type === 'ATTACK' ? (
-					<div className='view game-control'>
+					<>
 						<button
-							className='game-button'
+							className='game-button game-control'
 							type='button'
 							onClick={() => {
 								resolveAttack('fight')
@@ -58,7 +58,7 @@ const GameDialogue = ({game, dispatch}) => {
 						>
 							Run away
 						</button>
-					</div>
+					</>
 				) : (
 					<>
 						<span className='text'>
@@ -66,12 +66,9 @@ const GameDialogue = ({game, dispatch}) => {
 							{' | '}Cargo: {game.weight.toLocaleString()} / {game.maxWeight.toLocaleString()} lbs
 						</span>
 						{Object.entries(market).map(([resource, item]) => (
-							<div
-								key={resource}
-								className='view game-control'
-							>
+							<Fragment key={resource}>
 								<button
-									className='game-button'
+									className='game-button game-control'
 									type='button'
 									disabled={game.gold < item.buyPrice}
 									onClick={() => {
@@ -96,7 +93,7 @@ const GameDialogue = ({game, dispatch}) => {
 								>
 									Sell {item.label} (+{item.sellPrice} Gold; -{item.sellAmount} {item.label})
 								</button>
-							</div>
+							</Fragment>
 						))}
 					</>
 				)}

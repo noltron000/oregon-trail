@@ -124,6 +124,11 @@
 	color: #fff;
 }
 
+.game-popup > .game-button {
+	flex-shrink: 0;
+	width: 200px;
+}
+
 .voyage-log {
 	font: 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	margin-top: 16px;
