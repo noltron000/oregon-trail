@@ -11,8 +11,9 @@ settings range from a 14-turn trip at low output to a 3-turn trip at full power.
 Higher output travels farther each day but consumes fuel faster.
 
 The supply dock retains the trail game's food trades and adds fuel, cannons,
-and plating. Set reactor output from one to six cores per day; higher output
-travels farther each day. Cargo weight must stay within the ship's capacity.
+plating, and crew recruitment. New crew consume food and add weight. Set reactor
+output from one to six cores per day; higher output travels farther each day.
+Cargo weight must stay within the ship's capacity.
 Selling supplies reduces cargo weight and raises gold.
 Dock sales pay less than purchases cost; selling starting cannons can help fund
 the supplies needed for a long journey.
@@ -41,6 +42,9 @@ recursive browser game loops. Random events can change ship resources, open the
 supply dock, or trigger a pirate attack where the crew can fight or run away.
 Every sailing turn triggers a random event. Supply docks are not guaranteed, so
 the reduced starting provisions make resupply an important part of survival.
+The voyage log keeps the 30 most recent encounter and dock updates. If too few
+provisions remain to feed the crew for another day, the expedition ends unless
+the ship can resupply at a dock.
 
 ## Blog Post
 Check out my blog post at [Medium](https://medium.com/p/b699ac212e9b/edit)

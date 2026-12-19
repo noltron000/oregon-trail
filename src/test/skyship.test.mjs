@@ -114,16 +114,28 @@ test('random encounters change supplies or open a combat choice', () => {
 	const provisions = advance(state, 0, 5 / 14)
 	assert.equal(provisions.food, setSail(state).food + 5)
 	assert.equal(provisions.modalVisible, false)
-	assert.match(provisions.message, /berries/)
+	assert.match(provisions.message, /floating garden/)
+	assert.equal(provisions.log.at(-1).text, provisions.message)
 
 	const invalidStatChange = advance({...state, gold: 0}, 0, 3 / 14)
 	assert.equal(invalidStatChange.gold, 0)
-	assert.equal(invalidStatChange.message, state.message)
+	assert.match(invalidStatChange.message, /0$/)
 
 	const shop = advance(state, 0, 9.5 / 14)
 	assert.equal(shop.encounter.type, 'SHOP')
 	assert.equal(shop.modalVisible, true)
 	assert.equal(gameReducer(shop, action('HIDE_MODAL')).encounter, null)
+	const hired = gameReducer(shop, action('HIRE_CREW'))
+	assert.equal(hired.crew, shop.crew + 1)
+	assert.equal(hired.gold, shop.gold - 2)
+	assert.equal(hired.weight, shop.weight + config.crew - 2 * config.gold)
+	assert.equal(hired.log.at(-1).text, hired.message)
+	assert.equal(gameReducer({...shop, gold: 0}, action('HIRE_CREW')).crew, shop.crew)
+	assert.equal(gameReducer({...shop, maxWeight: shop.weight}, action('HIRE_CREW')).crew, shop.crew)
+	assert.equal(gameReducer(state, action('HIRE_CREW')).crew, state.crew)
+	const overloaded = gameReducer({...shop, maxWeight: shop.weight - 1}, action('HIDE_MODAL'))
+	assert.equal(overloaded.modalVisible, true)
+	assert.match(overloaded.message, /over capacity/)
 
 	const pirates = advance(state, 0, 0.99)
 	assert.equal(pirates.encounter.type, 'ATTACK')
@@ -156,7 +168,7 @@ test('random encounters change supplies or open a combat choice', () => {
 
 test('rejected trades and reactor changes report errors without spending resources', () => {
 	const state = initialState()
-	for (const resource of ['crew', '__proto__', null]) {
+	for (const resource of ['__proto__', null]) {
 		const next = gameReducer(state, action('BUY_SUPPLIES', resource))
 		assert.equal(next.gold, state.gold)
 		assert.ok(next.message)
@@ -198,6 +210,15 @@ test('the turn and modal flow advances the ship simulation', () => {
 	assert.equal(starving.duration, 0)
 	assert.equal(starving.status, false)
 	assert.match(starving.message, /food/)
+
+	const strandedAfterSailing = advance({...initialState(), food: 15})
+	assert.equal(strandedAfterSailing.food, 7)
+	assert.equal(strandedAfterSailing.status, false)
+	assert.match(strandedAfterSailing.message, /not enough food/)
+	const dock = advance({...initialState(), food: 15}, 0, 9.5 / 14)
+	const resupplied = gameReducer(dock, action('BUY_SUPPLIES', 'food'))
+	assert.equal(gameReducer(resupplied, action('HIDE_MODAL')).status, null)
+	assert.equal(gameReducer(dock, action('HIDE_MODAL')).status, false)
 })
 
 test('terminal turns close the dock, stop progression, and support a fresh expedition', () => {

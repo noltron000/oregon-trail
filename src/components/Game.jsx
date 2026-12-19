@@ -43,6 +43,19 @@ const Game = () => {
 				game={game}
 				dispatch={dispatch}
 			/>
+			<section
+				className='voyage-log'
+				aria-label='Voyage log'
+			>
+				<h2 className='text'>Voyage log</h2>
+				<ol reversed>
+					{game.log.slice().reverse().map((entry, index) => (
+						<li key={index}>
+							Day {entry.day}: {entry.text}
+						</li>
+					))}
+				</ol>
+			</section>
 
 			<div className='view game-control'>
 				<button
