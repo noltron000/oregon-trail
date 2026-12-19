@@ -37,6 +37,20 @@
 	white-space: pre-wrap;
 }
 
+.ship-stats > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.25em;
+}
+
+.ship-stats dd {
+	margin: 0;
+}
+
+.ship-stats progress {
+	display: block;
+}
+
 .game-button {
 	appearance: none;
 	background-color: #2196f3;
