@@ -2,7 +2,7 @@ import {useReducer} from 'react'
 import {getDepartureError} from '../game/galleon.mjs'
 import gameReducer, {createInitialState} from '../reducers/gameReducer.mjs'
 import GameDialogue from './GameDialogue.jsx'
-import GameHUD from './GameHUD.jsx'
+import ShipStatus from './ShipStatus.jsx'
 
 // the primary object in the app
 const Game = () => {
@@ -13,7 +13,7 @@ const Game = () => {
 			<span className='text'>{game.name}</span>
 
 			{/* these components are always drawn */}
-			<GameHUD ship={game} />
+			<ShipStatus ship={game} />
 			<label className='text'>
 				Reactor fuel cores per day{' '}
 				<select
