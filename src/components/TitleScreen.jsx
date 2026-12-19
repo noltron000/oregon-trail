@@ -1,4 +1,4 @@
-const TitleScreen = ({navigation: {navigate}}) => {
+const TitleScreen = ({onStart}) => {
 	return (
 		<main className='view game-screen'>
 			<h1
@@ -10,9 +10,7 @@ const TitleScreen = ({navigation: {navigate}}) => {
 				<button
 					className='game-button'
 					type='button'
-					onClick={() => {
-						navigate('Game')
-					}}
+					onClick={onStart}
 				>
 					New Game
 				</button>
