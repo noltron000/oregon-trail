@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef} from 'react'
+import {Fragment, useLayoutEffect, useRef} from 'react'
 import {market} from '../game/configuration.mjs'
 
 const GameDialogue = ({game, dispatch}) => {
@@ -29,49 +29,44 @@ const GameDialogue = ({game, dispatch}) => {
 			}}
 		>
 			<div className='view game-popup'>
+				<span
+					className='text'
+					id='store-description'
+				>
+					{game.encounter?.text}
+					{game.encounter?.type === 'ATTACK' && (
+						<> Enemy firepower: {game.encounter.firepower}.</>
+					)}
+				</span>
 				{game.encounter?.type === 'ATTACK' ? (
 					<>
-						<span
-							className='text'
-							id='store-description'
+						<button
+							className='game-button'
+							type='button'
+							onClick={() => {
+								resolveAttack('fight')
+							}}
 						>
-							{game.encounter.text} Enemy firepower:{' '}
-							{game.encounter.firepower}.
-						</span>
-						<div className='view game-control'>
-							<button
-								className='game-button'
-								type='button'
-								onClick={() => resolveAttack('fight')}
-							>
-								Fight
-							</button>
-							<button
-								className='game-button'
-								type='button'
-								onClick={() => resolveAttack('runaway')}
-							>
-								Run away
-							</button>
-						</div>
+							Fight
+						</button>
+						<button
+							className='game-button'
+							type='button'
+							onClick={() => {
+								resolveAttack('runaway')
+							}}
+						>
+							Run away
+						</button>
 					</>
 				) : (
 					<>
-						<span
-							className='text'
-							id='store-description'
-						>
-							{game.encounter?.text}
-						</span>
 						<span className='text'>
 							Crew: {game.crew} | Food: {game.food} | Fuel: {game.fuel} | Gold: {game.gold}
 							{' | '}Cargo: {game.weight.toLocaleString()} / {game.maxWeight.toLocaleString()} lbs
 						</span>
 						{Object.entries(market).map(([resource, item]) => (
-							<div
-								key={resource}
-								className='view game-control'
-							>
+							<Fragment key={resource}>
 								<button
 									className='game-button'
 									type='button'
@@ -98,7 +93,7 @@ const GameDialogue = ({game, dispatch}) => {
 								>
 									Sell {item.label} (+{item.sellPrice} Gold; -{item.sellAmount} {item.label})
 								</button>
-							</div>
+							</Fragment>
 						))}
 					</>
 				)}
@@ -114,9 +109,7 @@ const GameDialogue = ({game, dispatch}) => {
 						<button
 							className='game-button'
 							type='button'
-							onClick={() => {
-								dispatch({type: 'HIDE_MODAL'})
-							}}
+							onClick={() => {dispatch({type: 'HIDE_MODAL'})}}
 						>
 							{game.encounter?.type === 'SHOP' ? 'Leave shop' : 'Leave dock'}
 						</button>
