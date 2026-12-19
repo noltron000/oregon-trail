@@ -27,8 +27,10 @@ npm test
 npm run build
 ```
 
-The app entrypoint is [src/App.jsx](./src/App.jsx), with components, a game-state
-reducer, game logic, styles, and tests under `src/`. Tests use the `.test.mjs` suffix.
+The app entrypoint is [src/App.jsx](./src/App.jsx). The title and game views
+share the `/` route; starting a new game switches views without changing the URL.
+Components, a game-state reducer, game logic, styles, and tests live under `src/`.
+Tests use the `.test.mjs` suffix.
 The current game brings forward the original trail game's travel, cargo, supply,
 and random encounter concepts in a turn-based skyship setting. Encounters retain
 the original stat-change, shop, and attack event types while using ship resources
