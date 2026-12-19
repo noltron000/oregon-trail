@@ -22,6 +22,7 @@ const config = {
 // // initialize game
 
 const market = {
+	crew: {label: 'Crew', buyAmount: 1, sellAmount: 1, buyPrice: 50, sellPrice: 5},
 	food: {label: 'Food', buyAmount: 20, sellAmount: 30, buyPrice: 2, sellPrice: 1},
 	fuel: {label: 'Fuel', buyAmount: 10, sellAmount: 10, buyPrice: 2, sellPrice: 1},
 	cannons: {label: 'Cannons', buyAmount: 1, sellAmount: 1, buyPrice: 75, sellPrice: 50},

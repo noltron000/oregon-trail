@@ -33,7 +33,20 @@ const tradeSupplies = (state, resource, buying) => {
 		message: '',
 	}
 	nextState.weight = getWeight(nextState)
+	if (buying && nextState.weight > nextState.maxWeight) {
+		return {...state, message: `Not enough cargo capacity to buy ${item.label.toLowerCase()}.`}
+	}
 	return nextState
+}
+
+const hireCrew = (state) => {
+	if (!state.modalVisible || state.encounter?.type !== 'SHOP') {
+		return {...state, message: 'Crew can only be hired at a supply dock.'}
+	}
+	const hired = tradeSupplies(state, 'crew', true)
+	return hired.crew === state.crew
+		? hired
+		: {...hired, message: 'A sky-sailor joined the crew.'}
 }
 
 const finishGame = (state) => {
@@ -126,6 +139,9 @@ const gameReducer = (state = createInitialState(), action) => {
 
 		case 'SELL_SUPPLIES':
 			return tradeSupplies(state, action.payload, false)
+
+		case 'HIRE_CREW':
+			return hireCrew(state)
 
 		case 'SET_REACTOR':
 			if (
