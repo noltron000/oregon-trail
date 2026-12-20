@@ -126,6 +126,7 @@
 
 .game-popup > .game-button {
 	flex-shrink: 0;
+	margin-top: 10px;
 	width: 200px;
 }
 

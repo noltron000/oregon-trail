@@ -41,7 +41,7 @@ const GameDialogue = ({game, dispatch}) => {
 				{game.encounter?.type === 'ATTACK' ? (
 					<>
 						<button
-							className='game-button game-control'
+							className='game-button'
 							type='button'
 							onClick={() => {
 								resolveAttack('fight')
@@ -68,7 +68,7 @@ const GameDialogue = ({game, dispatch}) => {
 						{Object.entries(market).map(([resource, item]) => (
 							<Fragment key={resource}>
 								<button
-									className='game-button game-control'
+									className='game-button'
 									type='button'
 									disabled={game.gold < item.buyPrice}
 									onClick={() => {
