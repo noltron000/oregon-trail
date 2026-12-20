@@ -7,7 +7,8 @@ import gameReducer from '../reducers/gameReducer.mjs'
 
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
 const Salvation = initialState()
-const objective = (ship) => new Game(ship).objective()
+const objective = (ship) =>
+	new Game(new Skyship(ship), {status: null}).finishGame().status
 const setSail = (ship) => new Skyship(ship).setSail().serialize()
 const getDepartureError = (ship) => new Skyship(ship).departureError
 const action = (type, payload) => (payload === undefined ? {type} : {type, payload})

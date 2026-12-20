@@ -1,5 +1,6 @@
 import Game from '../game/Game.mjs'
 import config from '../game/configuration.mjs'
+import Skyship from '../game/Skyship.mjs'
 
 const createInitialState = () => {
 	const state = {
@@ -22,7 +23,8 @@ const createInitialState = () => {
 		encounter: null,
 		log: [{day: 0, text: 'Salvation begins its voyage.'}],
 	}
-	return new Game(state).serialize()
+	const skyship = new Skyship(state)
+	return new Game(skyship, state).serialize()
 }
 
 const statesEqual = (left, right) => {
@@ -46,7 +48,7 @@ const gameReducer = (state = createInitialState(), action) => {
 	if (action.type === 'RESET_GAME') {
 		return createInitialState()
 	}
-	const game = new Game(state)
+	const game = new Game(new Skyship(state), state)
 	game.reduce(action)
 	const nextState = statesEqual(game.serialize(), state) ? state : game.serialize()
 	const logAction = [
