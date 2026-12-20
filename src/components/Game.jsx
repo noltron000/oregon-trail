@@ -1,5 +1,5 @@
 import {useReducer} from 'react'
-import {getDepartureError} from '../game/galleon.mjs'
+import Skyship from '../game/Skyship.mjs'
 import gameReducer, {createInitialState} from '../reducers/gameReducer.mjs'
 import GameDialogue from './GameDialogue.jsx'
 import ShipStatus from './ShipStatus.jsx'
@@ -7,7 +7,7 @@ import ShipStatus from './ShipStatus.jsx'
 // the primary object in the app
 const Game = () => {
 	const [game, dispatch] = useReducer(gameReducer, undefined, createInitialState)
-	const departureError = getDepartureError(game)
+	const departureError = new Skyship(game).departureError
 	return (
 		<main className='view game-screen'>
 			<span className='text'>{game.name}</span>
