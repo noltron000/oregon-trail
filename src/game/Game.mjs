@@ -2,6 +2,22 @@ import config, {market} from './configuration.mjs'
 import gameEvents from './gameEvents.mjs'
 import Skyship from './Skyship.mjs'
 
+const skyshipFields = [
+	'name',
+	'crew',
+	'food',
+	'fuel',
+	'gold',
+	'cannons',
+	'plating',
+	'maxWeight',
+	'maxSpeed',
+	'reactor',
+	'eatRate',
+	'odometer',
+	'duration',
+]
+
 const getObjective = (game) => {
 	if ([game.plating, game.crew, game.food, game.fuel].some((resource) => resource <= 0)) {
 		return false
@@ -26,30 +42,58 @@ const getRandomEvent = ({chance, selection, variation}) => {
 	}
 }
 
-class Game extends Skyship {
+class Game {
 	constructor({weight, speed, ...state} = {}) {
-		super(state)
+		const skyshipState = Object.fromEntries(
+			skyshipFields.map((field) => [field, state[field]]).filter(([, value]) => value !== undefined),
+		)
+		const gameState = Object.fromEntries(
+			Object.entries(state).filter(([field]) => !skyshipFields.includes(field)),
+		)
+
+		this.skyship = new Skyship(skyshipState)
+		for (const field of skyshipFields) {
+			Object.defineProperty(this, field, {
+				enumerable: true,
+				configurable: true,
+				get: () => this.skyship[field],
+				set: (value) => {
+					this.skyship[field] = value
+				},
+			})
+		}
+		Object.assign(this, gameState)
 	}
 
-	snapshot() {
+	get weight() {
+		return this.skyship.weight
+	}
+
+	get speed() {
+		return this.skyship.speed
+	}
+
+	get departureError() {
+		return this.skyship.departureError
+	}
+
+	serialize() {
 		return {
-			...super.snapshot(),
+			...this.skyship.serialize(),
+			modalVisible: this.modalVisible,
+			status: this.status,
+			message: this.message,
+			encounter: this.encounter,
 			log: this.log ? [...this.log] : this.log,
 		}
 	}
 
 	getDepartureError() {
-		return this.departureError
+		return this.skyship.departureError
 	}
 
 	setSail() {
-		const error = this.departureError
-		if (error) throw new RangeError(error)
-
-		this.food = Math.max(0, this.food - (this.crew * this.eatRate) / config.food)
-		this.fuel -= this.reactor
-		this.duration += 1
-		this.odometer = Math.min(config.finalMile, this.odometer + this.speed)
+		this.skyship.setSail()
 		return this
 	}
 

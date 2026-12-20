@@ -50,7 +50,7 @@ class Skyship {
 		return this
 	}
 
-	snapshot() {
+	serialize() {
 		return {
 			...this,
 			weight: this.weight,

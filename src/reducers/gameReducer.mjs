@@ -1,16 +1,28 @@
-import Salvation from '../game/initialize.mjs'
 import Game from '../game/Game.mjs'
+import config from '../game/configuration.mjs'
 
 const createInitialState = () => {
 	const state = {
-		...Salvation,
+		name: 'Salvation',
+		crew: 8,
+		food: 30,
+		fuel: 13,
+		gold: 7,
+		cannons: 3,
+		plating: 2,
+		maxWeight: 1000000,
+		maxSpeed: 430,
+		reactor: config.defaultReactor,
+		eatRate: config.hungerLvl,
+		odometer: 0,
+		duration: 0,
 		modalVisible: false,
 		status: null,
 		message: '',
 		encounter: null,
-		log: [{day: 0, text: `${Salvation.name} begins its voyage.`}],
+		log: [{day: 0, text: 'Salvation begins its voyage.'}],
 	}
-	return new Game(state).snapshot()
+	return new Game(state).serialize()
 }
 
 const statesEqual = (left, right) => {
@@ -36,7 +48,7 @@ const gameReducer = (state = createInitialState(), action) => {
 	}
 	const game = new Game(state)
 	game.reduce(action)
-	const nextState = statesEqual(game.snapshot(), state) ? state : game.snapshot()
+	const nextState = statesEqual(game.serialize(), state) ? state : game.serialize()
 	const logAction = [
 		'ADVANCE_DAY',
 		'RESOLVE_ENCOUNTER',

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import Salvation from '../game/initialize.mjs'
 import config, {market} from '../game/configuration.mjs'
 import Game from '../game/Game.mjs'
 import Skyship from '../game/Skyship.mjs'
 import gameReducer from '../reducers/gameReducer.mjs'
 
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
+const Salvation = initialState()
 const objective = (ship) => new Game(ship).objective()
-const setSail = (ship) => new Skyship(ship).setSail().snapshot()
+const setSail = (ship) => new Skyship(ship).setSail().serialize()
 const getDepartureError = (ship) => new Skyship(ship).departureError
 const action = (type, payload) => (payload === undefined ? {type} : {type, payload})
 const attackChoice = (choice, roll) =>

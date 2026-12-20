@@ -8,7 +8,7 @@ const generateEvent = (chance, selection, variation) => {
 const resolveAttack = (ship, event, choice, roll) => {
 	const game = new Game(ship)
 	game.resolveAttack(event, choice, roll)
-	return game.snapshot()
+	return game.serialize()
 }
 
 export {eventTypes, generateEvent, resolveAttack}
