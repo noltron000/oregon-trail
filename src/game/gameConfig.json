@@ -8,8 +8,8 @@
 	"initial": {
 		"name": "Salvation",
 		"crew": 8,
-		"food": 30,
-		"fuel": 13,
+		"food": 2000,
+		"fuel": 40,
 		"gold": 7,
 		"cannons": 3,
 		"plating": 2,
