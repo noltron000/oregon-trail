@@ -1,0 +1,21 @@
+{
+	"hungerLvl": 15,
+	"defaultReactor": 2,
+	"eventRate": 1,
+	"enemyFirepowerAvg": 9,
+	"enemyGoldAvg": 5,
+	"finalMile": 1000,
+	"initial": {
+		"name": "Salvation",
+		"crew": 8,
+		"food": 2000,
+		"fuel": 40,
+		"gold": 7,
+		"cannons": 3,
+		"plating": 2,
+		"maxWeight": 1000000,
+		"maxSpeed": 430,
+		"reactor": 2,
+		"eatRate": 15
+	}
+}

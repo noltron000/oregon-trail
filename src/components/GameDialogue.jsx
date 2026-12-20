@@ -1,5 +1,5 @@
 import {Fragment, useLayoutEffect, useRef} from 'react'
-import {market} from '../game/configuration.mjs'
+import items from '../game/items.json' with {type: 'json'}
 
 
 
@@ -68,36 +68,40 @@ const GameDialogue = ({game, dispatch}) => {
 							Crew: {game.crew} | Food: {game.food} | Fuel: {game.fuel} | Gold: {game.gold}
 							{' | '}Cargo: {game.weight.toLocaleString()} / {game.maxWeight.toLocaleString()} lbs
 						</span>
-						{Object.entries(market).map(([resource, item]) => (
-							<Fragment key={resource}>
-								<button
-									className='game-button'
-									type='button'
-									disabled={game.gold < item.buyPrice}
-									onClick={() => {
-										dispatch({
-											type: 'BUY_SUPPLIES',
-											payload: resource,
-										})
-									}}
-								>
-									Buy {item.label} (-{item.buyPrice} Gold; +{item.buyAmount} {item.label})
-								</button>
-								<button
-									className='game-button'
-									type='button'
-									disabled={game[resource] < item.sellAmount}
-									onClick={() => {
-										dispatch({
-											type: 'SELL_SUPPLIES',
-											payload: resource,
-										})
-									}}
-								>
-									Sell {item.label} (+{item.sellPrice} Gold; -{item.sellAmount} {item.label})
-								</button>
-							</Fragment>
-						))}
+						{Object.entries(items).filter(([, item]) => item.buyAmount && item.sellAmount).map(([resource, item]) => {
+							const buyPrice = item.basePrice
+							const sellPrice = Math.round(item.basePrice * item.sellRate)
+							return (
+								<Fragment key={resource}>
+									<button
+										className='game-button'
+										type='button'
+										disabled={game.gold < buyPrice}
+										onClick={() => {
+											dispatch({
+												type: 'BUY_SUPPLIES',
+												payload: resource,
+											})
+										}}
+									>
+										Buy {item.label} (-{buyPrice} Gold; +{item.buyAmount} {item.label})
+									</button>
+									<button
+										className='game-button'
+										type='button'
+										disabled={game[resource] < item.sellAmount}
+										onClick={() => {
+											dispatch({
+												type: 'SELL_SUPPLIES',
+												payload: resource,
+											})
+										}}
+									>
+										Sell {item.label} (+{sellPrice} Gold; -{item.sellAmount} {item.label})
+									</button>
+								</Fragment>
+							)
+						})}
 					</>
 				)}
 				<span

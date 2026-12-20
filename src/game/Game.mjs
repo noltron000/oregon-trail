@@ -1,20 +1,24 @@
-import config, {market} from './configuration.mjs'
-import Skyship from './Skyship.mjs'
-import gameEvents from './gameEvents.mjs'
+import config from './gameConfig.json' with {type: 'json'}
+import items from './items.json' with {type: 'json'}
+import gameEvents from './gameEvents.json' with {type: 'json'}
 
 class Game {
 	constructor(skyship, state = {}) {
 		this.skyship = skyship
-		this.modalVisible = state.modalVisible
-		this.status = state.status
-		this.message = state.message
-		this.encounter = state.encounter
+		this.odometer = state.odometer ?? 0
+		this.duration = state.duration ?? 0
+		this.modalVisible = state.modalVisible ?? false
+		this.status = state.status ?? null
+		this.message = state.message ?? ''
+		this.encounter = state.encounter ?? null
 		this.log = state.log
 	}
 
 	serialize() {
 		return {
 			...this.skyship.serialize(),
+			odometer: this.odometer,
+			duration: this.duration,
 			modalVisible: this.modalVisible,
 			status: this.status,
 			message: this.message,
@@ -65,13 +69,21 @@ class Game {
 	}
 
 	tradeSupplies(resource, buying) {
-		if (typeof resource !== 'string' || !Object.hasOwn(market, resource)) {
+		if (
+			typeof resource !== 'string' ||
+			!Object.hasOwn(items, resource) ||
+			typeof items[resource].basePrice !== 'number' ||
+			!items[resource].buyAmount ||
+			!items[resource].sellAmount
+		) {
 			this.message = 'Choose a supply sold at this dock.'
 			return this
 		}
 
-		const item = market[resource]
-		const price = buying ? item.buyPrice : item.sellPrice
+		const item = items[resource]
+		const buyPrice = item.basePrice
+		const sellPrice = Math.round(item.basePrice * item.sellRate)
+		const price = buying ? buyPrice : sellPrice
 		if (buying && this.skyship.gold < price) {
 			this.message = `Not enough gold to buy ${item.label.toLowerCase()}.`
 			return this
@@ -82,10 +94,10 @@ class Game {
 		}
 
 		this.skyship[resource] += buying ? item.buyAmount : -item.sellAmount
-		this.skyship.gold += buying ? -item.buyPrice : item.sellPrice
+		this.skyship.gold += buying ? -buyPrice : sellPrice
 		if (buying && this.skyship.weight > this.skyship.maxWeight) {
 			this.skyship[resource] -= item.buyAmount
-			this.skyship.gold += item.buyPrice
+			this.skyship.gold += buyPrice
 			this.message = `Not enough cargo capacity to buy ${item.label.toLowerCase()}.`
 			return this
 		}
@@ -114,12 +126,12 @@ class Game {
 			this.skyship.fuel,
 		].some((resource) => resource <= 0)
 			? false
-			: this.skyship.odometer >= config.finalMile
+			: this.odometer >= config.finalMile
 				? true
 				: null
 
 		const notEnoughFood =
-			this.skyship.food < (this.skyship.crew * this.skyship.eatRate) / config.food
+			this.skyship.food < (this.skyship.crew * this.skyship.eatRate) / items.food.weight
 		if (status === null && notEnoughFood) status = false
 		if (status === null) return this
 
@@ -161,7 +173,7 @@ class Game {
 			const stranded =
 				this.skyship.crew <= 0 ||
 				this.skyship.plating <= 0 ||
-				this.skyship.food < (this.skyship.crew * this.skyship.eatRate) / config.food ||
+				this.skyship.food < (this.skyship.crew * this.skyship.eatRate) / items.food.weight ||
 				this.skyship.fuel < 1 ||
 				this.skyship.weight > this.skyship.maxWeight
 			this.status = stranded ? false : this.status
@@ -171,6 +183,11 @@ class Game {
 		}
 
 		this.skyship.setSail()
+		this.duration += 1
+		this.odometer = Math.min(
+			config.finalMile,
+			this.odometer + this.skyship.speed,
+		)
 		this.modalVisible = false
 		this.message = ''
 		return this.applyEncounter(payload)
