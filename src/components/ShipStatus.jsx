@@ -1,7 +1,7 @@
 import config from '../game/configuration.mjs'
 
 // the primary object in the app
-const GameHUD = (props) => {
+const ShipStatus = (props) => {
 	return (
 		<section className='view'>
 			<h2 className='text'>
@@ -74,4 +74,4 @@ const GameHUD = (props) => {
 	)
 }
 
-export default GameHUD
+export default ShipStatus
