@@ -1,6 +1,9 @@
 import {Fragment, useLayoutEffect, useRef} from 'react'
 import {market} from '../game/configuration.mjs'
 
+
+
+
 const GameDialogue = ({game, dispatch}) => {
 	const dialogRef = useRef(null)
 	const resolveAttack = (choice) => {
