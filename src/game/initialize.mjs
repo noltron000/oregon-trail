@@ -1,4 +1,5 @@
-import {createGalleon} from './galleon.mjs'
+import Skyship from './Skyship.mjs'
+import config from './configuration.mjs'
 
 const boat = {
 	name: 'Salvation',
@@ -12,6 +13,12 @@ const boat = {
 	maxSpeed: 430,
 }
 
-const Salvation = createGalleon(boat)
+const Salvation = new Skyship({
+	...boat,
+	reactor: config.defaultReactor,
+	eatRate: config.hungerLvl,
+	odometer: 0,
+	duration: 0,
+}).snapshot()
 
 export default Salvation

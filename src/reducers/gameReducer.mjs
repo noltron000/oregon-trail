@@ -2,7 +2,7 @@ import Salvation from '../game/initialize.mjs'
 import Game from '../game/Game.mjs'
 
 const createInitialState = () => {
-	return {
+	const state = {
 		...Salvation,
 		modalVisible: false,
 		status: null,
@@ -10,6 +10,7 @@ const createInitialState = () => {
 		encounter: null,
 		log: [{day: 0, text: `${Salvation.name} begins its voyage.`}],
 	}
+	return new Game(state).snapshot()
 }
 
 const statesEqual = (left, right) => {
