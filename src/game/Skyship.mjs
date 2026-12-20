@@ -1,18 +1,23 @@
-import config from './configuration.mjs'
+import config from './gameConfig.json' with {type: 'json'}
+import items from './items.json' with {type: 'json'}
 
 class Skyship {
-	constructor({weight, speed, ...state} = {}) {
+	constructor({
+		weight,
+		speed,
+		...state
+	} = {}) {
 		Object.assign(this, state)
 	}
 
 	get weight() {
 		return (
-			this.crew * config.crew +
-			this.fuel * config.fuel +
-			this.food * config.food +
-			this.gold * config.gold +
-			this.cannons * config.cannons +
-			this.plating * config.plating
+			this.crew * items.crew.weight +
+			this.fuel * items.fuel.weight +
+			this.food * items.food.weight +
+			this.gold * items.gold.weight +
+			this.cannons * items.cannons.weight +
+			this.plating * items.plating.weight
 		)
 	}
 
@@ -27,7 +32,7 @@ class Skyship {
 		if (this.crew <= 0 || this.plating <= 0) {
 			return 'The ship needs a crew and hull plating to depart.'
 		}
-		if (this.food < (this.crew * this.eatRate) / config.food) {
+		if (this.food < (this.crew * this.eatRate) / items.food.weight) {
 			return 'Buy enough food to feed the crew before setting sail.'
 		}
 		if (this.fuel < this.reactor) {
@@ -43,10 +48,8 @@ class Skyship {
 		if (this.departureError) {
 			throw new RangeError(this.departureError)
 		}
-		this.food = Math.max(0, this.food - (this.crew * this.eatRate) / config.food)
+		this.food = Math.max(0, this.food - (this.crew * this.eatRate) / items.food.weight)
 		this.fuel -= this.reactor
-		this.duration += 1
-		this.odometer = Math.min(config.finalMile, this.odometer + this.speed)
 		return this
 	}
 

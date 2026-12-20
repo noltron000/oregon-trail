@@ -1,4 +1,4 @@
-import config from '../game/configuration.mjs'
+import config from '../game/gameConfig.json' with {type: 'json'}
 
 // the primary object in the app
 const ShipStatus = (props) => {

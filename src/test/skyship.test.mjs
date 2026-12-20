@@ -1,15 +1,31 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import config, {market} from '../game/configuration.mjs'
+import config from '../game/gameConfig.json' with {type: 'json'}
+import items from '../game/items.json' with {type: 'json'}
 import Game from '../game/Game.mjs'
 import Skyship from '../game/Skyship.mjs'
 import gameReducer from '../reducers/gameReducer.mjs'
 
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
 const Salvation = initialState()
+const setSail = (ship) => {
+	const skyship = new Skyship(ship)
+	skyship.setSail()
+	const game = new Game(skyship, {
+		duration: ship.duration,
+		odometer: ship.odometer,
+		status: null,
+	})
+	game.duration += 1
+	game.odometer = Math.min(config.finalMile, game.odometer + skyship.speed)
+	return game.serialize()
+}
 const objective = (ship) =>
-	new Game(new Skyship(ship), {status: null}).finishGame().status
-const setSail = (ship) => new Skyship(ship).setSail().serialize()
+	new Game(new Skyship(ship), {
+		duration: ship.duration,
+		odometer: ship.odometer,
+		status: null,
+	}).finishGame().status
 const getDepartureError = (ship) => new Skyship(ship).departureError
 const action = (type, payload) => (payload === undefined ? {type} : {type, payload})
 const attackChoice = (choice, roll) =>
@@ -42,6 +58,7 @@ test('Salvation advances one day using crew provisions and reactor fuel without 
 	assert.equal(fullPower.speed, 430)
 	assert.equal(fullPower.odometer, 430)
 	assert.equal(fullPower.fuel, 7)
+	assert.equal(fullPower.weight, 17679)
 })
 
 test('invalid reactor settings, insufficient supplies, and excessive cargo prevent departure', () => {
@@ -78,32 +95,34 @@ test('the original food trades and new dock inventory update resources, gold, an
 	const state = Object.freeze({
 		...starting,
 		gold: 100,
-		weight: starting.weight + (100 - starting.gold) * config.gold,
+		weight: starting.weight + (100 - starting.gold) * items.gold.weight,
 	})
 	const boughtFood = gameReducer(state, action('BUY_SUPPLIES', 'food'))
 	assert.equal(boughtFood.food, 50)
 	assert.equal(boughtFood.gold, 98)
 	assert.equal(
 		boughtFood.weight,
-		state.weight + 20 * config.food - market.food.buyPrice * config.gold,
+		state.weight + 20 * items.food.weight - items.food.basePrice * items.gold.weight,
 	)
 	const soldFood = gameReducer(state, action('SELL_SUPPLIES', 'food'))
 	assert.equal(soldFood.food, 0)
 	assert.equal(soldFood.gold, 101)
 	assert.equal(
 		soldFood.weight,
-		state.weight - 30 * config.food + market.food.sellPrice * config.gold,
+		state.weight -
+			30 * items.food.weight +
+			Math.round(items.food.basePrice * items.food.sellRate) * items.gold.weight,
 	)
 
-	for (const resource of Object.keys(market)) {
-		const item = market[resource]
-		assert.ok(item.buyPrice > item.sellPrice)
+	for (const [resource, item] of Object.entries(items).filter(([, item]) => item.buyAmount && item.sellAmount)) {
+		const sellPrice = Math.round(item.basePrice * item.sellRate)
+		assert.ok(item.basePrice > sellPrice)
 		const bought = gameReducer(state, action('BUY_SUPPLIES', resource))
 		assert.equal(bought[resource], state[resource] + item.buyAmount)
-		assert.equal(bought.gold, state.gold - item.buyPrice)
+		assert.equal(bought.gold, state.gold - item.basePrice)
 		const sold = gameReducer(bought, action('SELL_SUPPLIES', resource))
 		assert.equal(sold[resource], bought[resource] - item.sellAmount)
-		assert.equal(sold.gold, bought.gold + item.sellPrice)
+		assert.equal(sold.gold, bought.gold + sellPrice)
 	}
 	assert.equal(state.food, 30)
 	assert.equal(state.gold, 100)
@@ -132,7 +151,7 @@ test('random encounters change supplies or open a combat choice', () => {
 	const hired = gameReducer(shop, action('HIRE_CREW'))
 	assert.equal(hired.crew, shop.crew + 1)
 	assert.equal(hired.gold, shop.gold - 2)
-	assert.equal(hired.weight, shop.weight + config.crew - 2 * config.gold)
+	assert.equal(hired.weight, shop.weight + items.crew.weight - 2 * items.gold.weight)
 	assert.equal(hired.log.at(-1).text, hired.message)
 	assert.equal(gameReducer({...shop, gold: 0}, action('HIRE_CREW')).crew, shop.crew)
 	assert.equal(gameReducer({...shop, maxWeight: shop.weight}, action('HIRE_CREW')).crew, shop.crew)
@@ -158,7 +177,7 @@ test('random encounters change supplies or open a combat choice', () => {
 	const escape = gameReducer(pirates, attackChoice('runaway', 1))
 	assert.equal(escape.crew, pirates.crew - 5)
 	assert.equal(escape.gold, state.gold)
-	assert.equal(escape.weight, pirates.weight - 5 * config.crew)
+	assert.equal(escape.weight, pirates.weight - 5 * items.crew.weight)
 	assert.equal(escape.encounter, null)
 
 	const fatalEscape = gameReducer(
@@ -202,6 +221,8 @@ test('the turn and modal flow advances the ship simulation', () => {
 	state = advance(state)
 	assert.equal(state.duration, 2)
 	assert.equal(state.odometer, 860)
+	assert.equal(state.food, 14)
+	assert.equal(state.fuel, 1)
 
 	const stranded = {...initialState(), fuel: 1}
 	const blocked = advance(stranded)
@@ -263,7 +284,9 @@ test('a random dock encounter can resupply a run to the 1000-mile goal', () => {
 				const remainingTurns = Math.ceil(
 					(config.finalMile - state.odometer) / state.speed,
 				)
-				while (state.food <= state.crew * remainingTurns) {
+				const foodPerTurn =
+					state.crew * state.eatRate / items.food.weight
+				while (state.food <= foodPerTurn * remainingTurns) {
 					state = gameReducer(state, action('BUY_SUPPLIES', 'food'))
 				}
 				while (state.fuel <= state.reactor * remainingTurns) {

@@ -1,26 +1,10 @@
 import Game from '../game/Game.mjs'
-import config from '../game/configuration.mjs'
+import config from '../game/gameConfig.json' with {type: 'json'}
 import Skyship from '../game/Skyship.mjs'
 
 const createInitialState = () => {
 	const state = {
-		name: 'Salvation',
-		crew: 8,
-		food: 30,
-		fuel: 13,
-		gold: 7,
-		cannons: 3,
-		plating: 2,
-		maxWeight: 1000000,
-		maxSpeed: 430,
-		reactor: config.defaultReactor,
-		eatRate: config.hungerLvl,
-		odometer: 0,
-		duration: 0,
-		modalVisible: false,
-		status: null,
-		message: '',
-		encounter: null,
+		...config.initial,
 		log: [{day: 0, text: 'Salvation begins its voyage.'}],
 	}
 	const skyship = new Skyship(state)

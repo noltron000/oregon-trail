@@ -1,0 +1,48 @@
+{
+	"crew": {
+		"label": "Crew",
+		"weight": 200,
+		"basePrice": 2,
+		"sellRate": 0.5,
+		"buyAmount": 1,
+		"sellAmount": 1
+	},
+	"food": {
+		"label": "Food",
+		"weight": 15,
+		"basePrice": 2,
+		"sellRate": 0.5,
+		"buyAmount": 20,
+		"sellAmount": 30
+	},
+	"fuel": {
+		"label": "Fuel",
+		"weight": 100,
+		"basePrice": 2,
+		"sellRate": 0.5,
+		"buyAmount": 10,
+		"sellAmount": 10
+	},
+	"gold": {
+		"label": "Gold",
+		"weight": 7,
+		"basePrice": 1,
+		"sellRate": 1
+	},
+	"cannons": {
+		"label": "Cannons",
+		"weight": 3000,
+		"basePrice": 75,
+		"sellRate": 0.6666666666666666,
+		"buyAmount": 1,
+		"sellAmount": 1
+	},
+	"plating": {
+		"label": "Plating",
+		"weight": 3000,
+		"basePrice": 15,
+		"sellRate": 0.6666666666666666,
+		"buyAmount": 1,
+		"sellAmount": 1
+	}
+}
