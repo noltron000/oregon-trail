@@ -1,5 +1,5 @@
 class Crewmate {
-	#lost
+	#hp
 	#released
 
 	constructor({
@@ -10,17 +10,28 @@ class Crewmate {
 	} = {}) {
 		this.name = name
 		this.hpMax = hpMax
-		this.hp = hp
 		this.attack = attack
 
 		// Private properties, used for gated validators.
-		this.#lost = false
+		this.#hp = hp
 		this.#released = false
 	}
 
 	/* Getters & Setters: Active, Lost, Released */
+	get hp() {
+		return this.#hp
+	}
+
+	set hp(newHp) {
+		this.#hp = Math.max(0, newHp)
+	}
+
+	get dead() {
+		return this.hp === 0
+	}
+
 	get active() {
-		return !this.lost && !this.released
+		return !this.dead && !this.released
 	}
 
 	get released() {
@@ -28,24 +39,11 @@ class Crewmate {
 	}
 
 	set released(wasReleased) {
-		if (wasReleased && this.lost) {
-			throw new Error('A lost crewmate cannot be released.')
+		if (wasReleased && this.dead) {
+			throw new Error('A dead crewmate cannot be released.')
 		}
 		else {
 			this.#released = !!wasReleased
-		}
-	}
-
-	get lost() {
-		return this.#lost
-	}
-
-	set lost(wasLost) {
-		if (wasLost && this.released) {
-			throw new Error('A released crewmate cannot be lost.')
-		}
-		else {
-			this.#lost = !!wasLost
 		}
 	}
 }

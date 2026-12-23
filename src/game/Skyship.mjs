@@ -1,6 +1,6 @@
 class Skyship {
+	#hp
 	#sold
-	#destroyed
 
 	constructor({
 		name = '',
@@ -17,32 +17,30 @@ class Skyship {
 		this.turboSpeed = turboSpeed
 		this.maxTurbo = maxTurbo
 		this.hpMax = hpMax
-		this.hp = hp
 		this.cannons = cannons
 		this.crew = crew
 
 		// Private properties, used for gated validators.
-		this.#destroyed = false
+		this.#hp = hp
 		this.#sold = false
 	}
 
 
 	/* Getters & Setters: Active, Destroyed, and Sold */
-	get active() {
-		return !this.sold && !this.destroyed
+	get hp() {
+		return this.#hp
+	}
+
+	set hp(newHp) {
+		this.#hp = Math.max(0, newHp)
 	}
 
 	get destroyed() {
-		return this.#destroyed
+		return this.hp === 0
 	}
 
-	set destroyed(wasDestroyed) {
-		if (wasDestroyed && this.sold) {
-			throw new Error('A sold ship cannot be destroyed.')
-		}
-		else {
-			this.#destroyed = !!wasDestroyed
-		}
+	get active() {
+		return !this.sold && !this.destroyed
 	}
 
 	get sold() {
@@ -64,7 +62,7 @@ class Skyship {
 	}
 
 	get lostCrew() {
-		return this.crew.filter((crewmate) => (crewmate.lost))
+		return this.crew.filter((crewmate) => (crewmate.dead))
 	}
 
 	get releasedCrew() {

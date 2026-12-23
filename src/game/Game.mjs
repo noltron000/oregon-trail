@@ -115,10 +115,7 @@ class Game {
 
 		// Every living crewmate attacks before any damage is applied.
 		for (const [crewmate, amount] of damageRecord) {
-			crewmate.hp = Math.max(0, crewmate.hp - amount)
-			if (crewmate.hp === 0) {
-				crewmate.lost = true
-			}
+			crewmate.hp -= amount
 		}
 	}
 
@@ -155,7 +152,7 @@ class Game {
 
 		// No ship loses HP until both fleets have fired their full volleys.
 		for (const [ship, amount] of damageRecord) {
-			ship.hp = Math.max(0, ship.hp - amount)
+			ship.hp -= amount
 		}
 
 		// Adjust HP and retain destroyed ship/crewmate information.
@@ -165,10 +162,8 @@ class Game {
 
 				// Lose the ship and its active crew; released contractors are unaffected.
 				ship.hp = 0
-				ship.destroyed = true
 				for (const crewmate of ship.activeCrew) {
 					crewmate.hp = 0
-					crewmate.lost = true
 				}
 			}
 		}
