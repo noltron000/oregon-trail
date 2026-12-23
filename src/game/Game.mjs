@@ -96,6 +96,42 @@ class Game {
 	}
 
 	/*
+	 * Resolve one boarding round, applying all attacks simultaneously.
+	 * Retain casualties in their crews with HP clamped to zero.
+	 */
+	resolveBoardingEngagement(playerCrewmates, enemyCrewmates) {
+		const crews = [playerCrewmates, enemyCrewmates]
+		if (crews.some((crew) => (!Array.isArray(crew)))) {
+			throw new TypeError('Boarding combat requires two crew arrays.')
+		}
+		const combinedCrewSize = playerCrewmates.length + enemyCrewmates.length
+		if (new Set([...playerCrewmates, ...enemyCrewmates]).size !== combinedCrewSize) {
+			throw new Error('Each crewmate must appear in only one crew.')
+		}
+
+		crews[0] = playerCrewmates.filter((crewmate) => (crewmate.hp > 0))
+		crews[1] = enemyCrewmates.filter((crewmate) => (crewmate.hp > 0))
+		if (crews.some((crew) => (crew.length === 0))) {
+			throw new Error('Both crews must have at least one living crewmate to fight.')
+		}
+
+		const damageRecord = new Map()
+		for (const crew of crews) {
+			const targets = crews.find((otherCrew) => (otherCrew !== crew))
+			for (const crewmate of crew) {
+				const target = targets[Math.floor(Math.random() * targets.length)]
+				const damage = (damageRecord.get(target) ?? 0) + crewmate.attack
+				damageRecord.set(target, damage)
+			}
+		}
+
+		// Every living crewmate attacks before any damage is applied.
+		for (const [crewmate, amount] of damageRecord) {
+			crewmate.hp = Math.max(0, crewmate.hp - amount)
+		}
+	}
+
+	/*
 	 * Resolve one cannon round between the player and enemy fleets.
 	 * Each ship directs all its cannons at one random enemy ship.
 	 * Apply all damage together and set destroyed ships and their crew to 0 HP.
