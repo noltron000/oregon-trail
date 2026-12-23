@@ -17,8 +17,22 @@ class Caravan {
 		this.distance = distance
 	}
 
+	/* Party Getter: Obtains all crew members on all ships in this Caravan. */
 	get party() {
 		return this.fleet.flatMap((ship) => (ship.crew))
+	}
+
+	/* Ship Getters */
+	get lostShips() {
+		return this.fleet.filter((ship) => (ship.destroyed))
+	}
+
+	get soldShips() {
+		return this.fleet.filter((ship) => (ship.sold))
+	}
+
+	get activeShips() {
+		return this.fleet.filter((ship) => (ship.active))
 	}
 
 	calculateFoodConsumption() {

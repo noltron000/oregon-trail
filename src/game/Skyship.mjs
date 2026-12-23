@@ -1,4 +1,7 @@
 class Skyship {
+	#sold
+	#destroyed
+
 	constructor({
 		name = '',
 		baseSpeed = 0,
@@ -17,8 +20,58 @@ class Skyship {
 		this.hp = hp
 		this.cannons = cannons
 		this.crew = crew
+
+		// Private properties, used for gated validators.
+		this.#destroyed = false
+		this.#sold = false
 	}
 
+
+	/* Getters & Setters: Active, Destroyed, and Sold */
+	get active() {
+		return !this.sold && !this.destroyed
+	}
+
+	get destroyed() {
+		return this.#destroyed
+	}
+
+	set destroyed(wasDestroyed) {
+		if (wasDestroyed && this.sold) {
+			throw new Error('A sold ship cannot be destroyed.')
+		}
+		else {
+			this.#destroyed = !!wasDestroyed
+		}
+	}
+
+	get sold() {
+		return this.#sold
+	}
+
+	set sold(wasSold) {
+		if (wasSold && this.destroyed) {
+			throw new Error('A destroyed ship cannot be sold.')
+		}
+		else {
+			this.#sold = !!wasSold
+		}
+	}
+
+	/* Crew Getters */
+	get activeCrew() {
+		return this.crew.filter((crewmate) => (crewmate.active))
+	}
+
+	get lostCrew() {
+		return this.crew.filter((crewmate) => (crewmate.lost))
+	}
+
+	get releasedCrew() {
+		return this.crew.filter((crewmate) => (crewmate.released))
+	}
+
+	/* Logic */
 	calculateSpeed(fuel) {
 		if (fuel <= 0 || fuel > this.maxTurbo) {
 			throw new RangeError(`Fuel provided must be positive and nonzero, and be no greater than maxTurbo (${this.maxTurbo}).`)
