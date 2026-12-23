@@ -1,3 +1,5 @@
+const FOOD_RATE = 3
+
 class Caravan {
 	constructor({
 		fleet = [],
@@ -17,6 +19,10 @@ class Caravan {
 
 	get party() {
 		return this.fleet.flatMap((ship) => (ship.crew))
+	}
+
+	calculateFoodConsumption() {
+		return this.party.length * FOOD_RATE
 	}
 
 	/*
