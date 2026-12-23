@@ -12,22 +12,21 @@ class Game {
 	 * Retain casualties in the fleets for reporting and later cleanup.
 	 */
 	resolveShipCombat(playerFleet, enemyFleet, random = Math.random) {
-		playerFleet = playerFleet.filter((ship) => (ship.hp > 0))
-		enemyFleet = enemyFleet.filter((ship) => (ship.hp > 0))
-
 		const fleets = [playerFleet, enemyFleet]
 		if (fleets.some((fleet) => (!Array.isArray(fleet)))) {
 			throw new TypeError('Ship combat requires two fleet arrays.')
 		}
-		else if (playerFleet === enemyFleet) {
-			throw new Error('Ship combat requires two distinct fleets.')
+
+		const combinedFleetSize = playerFleet.length + enemyFleet.length
+		const numUniqueShips = new Set([...playerFleet, ...enemyFleet]).size
+		if (combinedFleetSize !== numUniqueShips) {
+			throw new Error('Each ship must appear in only one fleet.')
 		}
 
-		const canFight = fleets.every((fleet) => (
-			fleet.some((ship) => (ship.hp > 0))
-		))
-
-		if (!canFight) {
+		// Filter out destroyed ships from both fleets.
+		playerFleet = playerFleet.filter((ship) => (ship.hp > 0))
+		enemyFleet = enemyFleet.filter((ship) => (ship.hp > 0))
+		if (fleets.some((fleet) => (fleet.length === 0))) {
 			throw new Error('Both fleets must have at least one surviving ship to fight.')
 		}
 
