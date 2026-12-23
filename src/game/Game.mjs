@@ -6,31 +6,31 @@ class Game {
 	}
 
 	/*
-	 * Group living opposing crewmates into engagements without changing either crew.
+	 * Group living opposing crewmates into engagements without changing either party.
 	 * Each crewmate belongs to exactly one engagement.
 	 * Both parties must be supplied as active crewmate lists.
 	 */
-	squareOffGroundCombat(playerParty, enemyParty, engagements) {
+	squareOffGroundCombat(party01, party02, engagements) {
 		engagements ??= []
-		const parties = [playerParty, enemyParty]
-		const combinedPartySize = playerParty.length + enemyParty.length
-		const numUniqueCrewmates = new Set([...playerParty, ...enemyParty]).size
+		const parties = [party01, party02]
+		const combinedPartySize = party01.length + party02.length
+		const numUniqueCrewmates = new Set([...party01, ...party02]).size
 		if (combinedPartySize !== numUniqueCrewmates) {
 			throw new Error('Each crewmate must appear in only one party.')
 		}
 
-		if (parties.some((crew) => (crew.length === 0))) {
+		if (parties.some((party) => (party.length === 0))) {
 			throw new Error('Both parties must have at least one living crewmate to fight.')
 		}
 
 		// With initial setup done, set up pools and engagements.
-		const playerPool = [...playerParty]
-		const enemyPool = [...enemyParty]
-		const pools = [playerPool, enemyPool]
+		const partyPool01 = [...party01]
+		const partyPool02 = [...party02]
+		const pools = [partyPool01, partyPool02]
 		const assignedEngagements = new Map()
 
 		// We want at least this many 1:1 engagements as a starting point.
-		const minNumEngagements = Math.ceil(Math.min(playerPool.length, enemyPool.length) * 3 / 4)
+		const minNumEngagements = Math.ceil(Math.min(partyPool01.length, partyPool02.length) * 3 / 4)
 
 		// Rolls a random index, given a length of an array.
 		const randomIndex = (length) => {
@@ -40,30 +40,30 @@ class Game {
 
 		// Form the minimum number of distinct one-on-one engagements.
 		for (let index = 0; index < minNumEngagements; index++) {
-			const playerCrewmateIndex = randomIndex(pools[0].length)
-			const playerCrewmate = pools[0].splice(playerCrewmateIndex, 1)[0]
-			const enemyCrewmateIndex = randomIndex(pools[1].length)
-			const enemyCrewmate = pools[1].splice(enemyCrewmateIndex, 1)[0]
-			const engagement = [playerCrewmate, enemyCrewmate]
+			const crewmateIndex01 = randomIndex(pools[0].length)
+			const crewmate01 = pools[0].splice(crewmateIndex01, 1)[0]
+			const crewmateIndex02 = randomIndex(pools[1].length)
+			const crewmate02 = pools[1].splice(crewmateIndex02, 1)[0]
+			const engagement = [crewmate01, crewmate02]
 
 			// Assign engagement to both crewmates.
 			engagements.push(engagement)
-			assignedEngagements.set(playerCrewmate, engagement)
-			assignedEngagements.set(enemyCrewmate, engagement)
+			assignedEngagements.set(crewmate01, engagement)
+			assignedEngagements.set(crewmate02, engagement)
 		}
 
 		// Assign leftover crewmates to random opponents,
 		// joining an existing engagement or starting a new one.
 		for (const pool of pools) {
-			const rivalPool = pools.find((otherPool) => (otherPool !== pool)) ?? []
-			const rivalParty = parties.find((party, index) => (pools[index] === rivalPool)) ?? []
+			const opposingPool = pools.find((otherPool) => (otherPool !== pool)) ?? []
+			const opposingParty = parties.find((party, index) => (pools[index] === opposingPool)) ?? []
 
 			while (pool.length > 0) {
 				const crewmate = pool.pop()
-				const rivalCrewmateIndex = randomIndex(rivalParty.length)
-				const rivalCrewmate = rivalParty[rivalCrewmateIndex]
+				const opposingCrewmateIndex = randomIndex(opposingParty.length)
+				const opposingCrewmate = opposingParty[opposingCrewmateIndex]
 
-				let engagement = assignedEngagements.get(rivalCrewmate)
+				let engagement = assignedEngagements.get(opposingCrewmate)
 				if (engagement) {
 					// If the engagement exists, add the new crewmate to it.
 					engagement.push(crewmate)
@@ -71,14 +71,14 @@ class Game {
 				}
 				else {
 					// Otherwise, create a new engagement and assign both members.
-					engagement = [crewmate, rivalCrewmate]
+					engagement = [crewmate, opposingCrewmate]
 					engagements.push(engagement)
 					assignedEngagements.set(crewmate, engagement)
-					assignedEngagements.set(rivalCrewmate, engagement)
+					assignedEngagements.set(opposingCrewmate, engagement)
 
-					// Do not forget to remove the rival crewmate from the remaining pool!
-					const rivalCrewmateIndex = rivalPool.indexOf(rivalCrewmate)
-					rivalPool.splice(rivalCrewmateIndex, 1)
+					// Do not forget to remove the opposing crewmate from the remaining pool!
+					const opposingCrewmatePoolIndex = opposingPool.indexOf(opposingCrewmate)
+					opposingPool.splice(opposingCrewmatePoolIndex, 1)
 				}
 			}
 		}
@@ -91,21 +91,21 @@ class Game {
 	 * Retain casualties in their crews with HP clamped to zero.
 	 * Both crews must be supplied as active crewmate lists.
 	 */
-	resolveBoardingEngagement(playerCrewmates, enemyCrewmates) {
-		const parties = [playerCrewmates, enemyCrewmates]
-		const combinedPartySize = playerCrewmates.length + enemyCrewmates.length
-		const numUniqueCrewmembers = new Set([...playerCrewmates, ...enemyCrewmates]).size
-		if (combinedPartySize !== numUniqueCrewmembers) {
+	resolveBoardingEngagement(crew01, crew02) {
+		const crews = [crew01, crew02]
+		const combinedCrewSize = crew01.length + crew02.length
+		const numUniqueCrewmembers = new Set([...crew01, ...crew02]).size
+		if (combinedCrewSize !== numUniqueCrewmembers) {
 			throw new Error('Each crewmate must appear in only one crew.')
 		}
 
-		if (parties.some((crew) => (crew.length === 0))) {
+		if (crews.some((crew) => (crew.length === 0))) {
 			throw new Error('Both crews must have at least one living crewmate to fight.')
 		}
 
 		const damageRecord = new Map()
-		for (const crew of parties) {
-			const targets = parties.find((otherCrew) => (otherCrew !== crew))
+		for (const crew of crews) {
+			const targets = crews.find((otherCrew) => (otherCrew !== crew))
 			for (const crewmate of crew) {
 				const target = targets[Math.floor(Math.random() * targets.length)]
 				const damage = (damageRecord.get(target) ?? 0) + crewmate.attack
@@ -120,16 +120,16 @@ class Game {
 	}
 
 	/*
-	 * Resolve one cannon round between the player and enemy fleets.
+	 * Resolve one cannon round between two fleets.
 	 * Each ship directs all its cannons at one random enemy ship.
 	 * Apply all damage together and set destroyed ships and their crew to 0 HP.
 	 * Retain casualties in the fleets for reporting and later cleanup.
 	 * Both fleets must be supplied as active ship lists.
 	 */
-	resolveShipCombat(playerFleet, enemyFleet) {
-		const fleets = [playerFleet, enemyFleet]
-		const combinedFleetSize = playerFleet.length + enemyFleet.length
-		const numUniqueShips = new Set([...playerFleet, ...enemyFleet]).size
+	resolveShipCombat([fleet01, fleet02]) {
+		const fleets = [fleet01, fleet02]
+		const combinedFleetSize = fleet01.length + fleet02.length
+		const numUniqueShips = new Set([...fleet01, ...fleet02]).size
 		if (combinedFleetSize !== numUniqueShips) {
 			throw new Error('Each ship must appear in only one fleet.')
 		}
