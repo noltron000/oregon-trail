@@ -20,8 +20,8 @@ class Skyship {
 	}
 
 	calculateSpeed(fuel) {
-		if (fuel === 0 || fuel > this.maxTurbo) {
-			throw new RangeError(`Fuel provided must be nonzero and no greater than maxTurbo (${this.maxTurbo}).`)
+		if (fuel <= 0 || fuel > this.maxTurbo) {
+			throw new RangeError(`Fuel provided must be positive and nonzero, and be no greater than maxTurbo (${this.maxTurbo}).`)
 		}
 		return this.baseSpeed + this.turboSpeed * (fuel - 1)
 	}
