@@ -48,5 +48,18 @@ The voyage log keeps the 30 most recent encounter and dock updates. If too few
 provisions remain to feed the crew for another day, the expedition ends unless
 the ship can resupply at a dock.
 
+### Standalone game logic
+[Game](./src/game/Game.mjs) owns the voyage rules, not UI visibility or React
+actions. Construct it with a [Skyship](./src/game/Skyship.mjs), then call
+`advanceDay({chance, selection, variation})`, `leaveDock()`,
+`resolveAttack(choice, roll)`, `tradeSupplies(resource, buying)`, `hireCrew()`,
+or `setReactor(cores)` directly. These methods mutate the game and return it.
+Random rolls are supplied by the caller so voyages can be reproduced.
+An unresolved encounter pauses sailing; docks must be left and attacks resolved
+before another day can advance. Finished expeditions cannot resume.
+`serialize()` returns voyage and ship state without modal visibility.
+The React reducer translates actions into these methods, and the dialogue
+component derives its visibility from the encounter and expedition status.
+
 ## Blog Post
 Check out my blog post at [Medium](https://medium.com/p/b699ac212e9b/edit)

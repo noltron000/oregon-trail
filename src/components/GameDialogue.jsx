@@ -4,6 +4,7 @@ import items from '../game/items.json' with {type: 'json'}
 const GameDialogue = ({game, dispatch}) => {
 	const dialogRef = useRef(null)
 	const ship = game.skyship
+	const modalVisible = game.status === null && game.encounter !== null
 	const resolveAttack = (choice) => {
 		dispatch({
 			type: 'RESOLVE_ENCOUNTER',
@@ -13,12 +14,12 @@ const GameDialogue = ({game, dispatch}) => {
 
 	useLayoutEffect(() => {
 		const dialog = dialogRef.current
-		if (game.modalVisible && !dialog.open) {
+		if (modalVisible && !dialog.open) {
 			dialog.showModal()
-		} else if (!game.modalVisible && dialog.open) {
+		} else if (!modalVisible && dialog.open) {
 			dialog.close()
 		}
-	}, [game.modalVisible])
+	}, [modalVisible])
 
 	return (
 		<dialog

@@ -32,8 +32,35 @@ const gameReducer = (state = createInitialState(), action) => {
 	if (action.type === 'RESET_GAME') {
 		return createInitialState()
 	}
+	if (state.status !== null) return state
 	const game = new Game(new Skyship(state.skyship), state)
-	game.reduce(action)
+	switch (action.type) {
+		case 'ADVANCE_DAY':
+			game.advanceDay(action.payload)
+			break
+		case 'HIDE_MODAL':
+			game.leaveDock()
+			break
+		case 'BUY_SUPPLIES':
+			game.tradeSupplies(action.payload, true)
+			break
+		case 'SELL_SUPPLIES':
+			game.tradeSupplies(action.payload, false)
+			break
+		case 'HIRE_CREW':
+			game.hireCrew()
+			break
+		case 'SET_REACTOR':
+			game.setReactor(action.payload)
+			break
+		case 'RESOLVE_ENCOUNTER':
+			if (game.encounter?.type === 'ATTACK') {
+				game.resolveAttack(action.payload.choice, action.payload.roll)
+			}
+			break
+		default:
+			return state
+	}
 	const nextState = statesEqual(game.serialize(), state.serialize()) ? state : game
 	const logAction = [
 		'ADVANCE_DAY',

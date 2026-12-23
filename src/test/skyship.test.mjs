@@ -14,25 +14,13 @@ const gameReducer = (state, action) => {
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
 const Salvation = initialState()
 const setSail = (ship) => {
-	const skyship = new Skyship(ship)
-	const game = new Game(skyship, {
-		duration: ship.duration,
-		odometer: ship.odometer,
-		status: null,
-	})
+	const game = new Game(new Skyship(ship), ship)
 	const departureError = game.findDepartureError()
 	if (departureError) throw new RangeError(departureError)
-	skyship.setSail()
-	game.duration += 1
-	game.odometer = Math.min(config.finalMile, game.odometer + skyship.speed)
-	return game.serialize()
+	return game.advanceDay({chance: config.eventRate}).serialize()
 }
 const objective = (ship) =>
-	new Game(new Skyship(ship), {
-		duration: ship.duration,
-		odometer: ship.odometer,
-		status: null,
-	}).finishGame().status
+	new Game(new Skyship(ship), ship).finishGame().status
 const getDepartureError = (ship) => new Game(new Skyship(ship)).findDepartureError()
 const action = (type, payload) => (payload === undefined ? {type} : {type, payload})
 const attackChoice = (choice, roll) =>
@@ -54,6 +42,7 @@ test('game state derives departure errors without serializing them or mutating p
 	assert.notEqual(next, game)
 	assert.equal(next.findDepartureError(), null)
 	assert.equal(Object.hasOwn(next.serialize(), 'departureError'), false)
+	assert.equal(Object.hasOwn(next.serialize(), 'modalVisible'), false)
 	assert.equal(reduceGame(next, action('UNHANDLED')), next)
 	const lowFuel = new Game(new Skyship({...game.skyship.serialize(), fuel: 2}), game)
 	const highReactor = reduceGame(lowFuel, action('SET_REACTOR', 3))
@@ -155,11 +144,10 @@ test('random encounters change supplies or open a combat choice', () => {
 	const state = initialState()
 	const noEncounter = advance(state)
 	assert.equal(noEncounter.encounter, null)
-	assert.equal(noEncounter.modalVisible, false)
 
 	const provisions = advance(state, 0, 5 / 14)
 	assert.equal(provisions.food, setSail(state).food + 5)
-	assert.equal(provisions.modalVisible, false)
+	assert.equal(provisions.encounter, null)
 	assert.match(provisions.message, /floating garden/)
 	assert.equal(provisions.log.at(-1).text, provisions.message)
 
@@ -169,7 +157,6 @@ test('random encounters change supplies or open a combat choice', () => {
 
 	const shop = advance(state, 0, 9.5 / 14)
 	assert.equal(shop.encounter.type, 'SHOP')
-	assert.equal(shop.modalVisible, true)
 	assert.equal(gameReducer(shop, action('HIDE_MODAL')).encounter, null)
 	const hired = gameReducer(shop, action('HIRE_CREW'))
 	assert.equal(hired.crew, shop.crew)
@@ -180,14 +167,13 @@ test('random encounters change supplies or open a combat choice', () => {
 	assert.equal(gameReducer({...shop, maxWeight: shop.weight}, action('HIRE_CREW')).crew, shop.crew)
 	assert.equal(gameReducer(state, action('HIRE_CREW')).crew, state.crew)
 	const overloaded = gameReducer({...shop, maxWeight: shop.weight - 1}, action('HIDE_MODAL'))
-	assert.equal(overloaded.modalVisible, true)
+	assert.equal(overloaded.encounter.type, 'SHOP')
 	assert.match(overloaded.message, /over capacity/)
 
 	const pirates = advance(state, 0, 0.99)
 	assert.equal(pirates.encounter.type, 'ATTACK')
 	assert.equal(pirates.encounter.firepower, config.enemyFirepowerAvg)
 	assert.equal(pirates.encounter.gold, config.enemyGoldAvg)
-	assert.equal(pirates.modalVisible, true)
 	assert.equal(pirates.crew, state.crew)
 	assert.equal(advance(pirates), pirates)
 	assert.equal(gameReducer(pirates, action('HIDE_MODAL')), pirates)
@@ -195,7 +181,7 @@ test('random encounters change supplies or open a combat choice', () => {
 	const victory = gameReducer(pirates, attackChoice('fight', 0))
 	assert.equal(victory.crew, state.crew)
 	assert.equal(victory.gold, state.gold + pirates.encounter.gold)
-	assert.equal(victory.modalVisible, false)
+	assert.equal(victory.encounter, null)
 
 	const escape = gameReducer(pirates, attackChoice('runaway', 1))
 	assert.equal(escape.crew, pirates.crew - 5)
@@ -209,7 +195,6 @@ test('random encounters change supplies or open a combat choice', () => {
 	)
 	assert.equal(fatalEscape.crew, 0)
 	assert.equal(fatalEscape.status, false)
-	assert.equal(fatalEscape.modalVisible, false)
 })
 
 test('rejected trades and reactor changes report errors without spending resources', () => {
@@ -240,7 +225,7 @@ test('the turn and modal flow advances the ship simulation', () => {
 	assert.equal(state.food, 1880)
 	assert.equal(state.fuel, 34)
 	assert.equal(state.status, null)
-	assert.equal(state.modalVisible, false)
+	assert.equal(state.encounter, null)
 	state = advance(state)
 	assert.equal(state.duration, 2)
 	assert.equal(state.odometer, 860)
@@ -276,11 +261,10 @@ test('terminal turns close the dock, stop progression, and support a fresh exped
 	for (const fuel of [40, 2]) {
 		const state = advance({...initialState(), odometer: config.finalMile - 1, fuel})
 		assert.equal(state.status, fuel === 40)
-		assert.equal(state.modalVisible, false)
+		assert.equal(state.encounter, null)
 		assert.ok(state.message)
-		const stopped = advance(state)
-		assert.equal(stopped.odometer, state.odometer)
-		assert.equal(stopped.duration, state.duration)
+		const stopped = new Game(new Skyship(state), state).advanceDay().setReactor(1).tradeSupplies('food', true)
+		assert.deepEqual(stopped.serialize(), state)
 		assert.equal(gameReducer(state, action('SET_REACTOR', 1)), state)
 		assert.equal(gameReducer(state, action('BUY_SUPPLIES', 'food')), state)
 		assert.deepEqual(gameReducer(state, action('RESET_GAME')), initialState())
@@ -288,13 +272,24 @@ test('terminal turns close the dock, stop progression, and support a fresh exped
 })
 
 test('a route with insufficient supplies can lose', () => {
-	const state = advance(
-		{...initialState(), fuel: 1, food: 119},
-		0,
-		7 / 14,
-	)
-	assert.equal(state.status, false)
-	assert.ok(state.odometer < config.finalMile)
+	const game = new Game(new Skyship({...config.initial, fuel: 1, food: 119}))
+	game.advanceDay({chance: 0, selection: 7 / 14})
+	assert.equal(game.status, false)
+	assert.ok(game.odometer < config.finalMile)
+})
+
+test('Game pauses for encounters and resolves them without a UI or reducer', () => {
+	const game = new Game(new Skyship(config.initial))
+	game.advanceDay({chance: 0, selection: 9.5 / 14})
+	game.advanceDay({chance: config.eventRate})
+	assert.equal(game.duration, 1)
+	game.leaveDock().advanceDay({chance: 0, selection: 0.99, variation: 0.5})
+	assert.equal(game.encounter.type, 'ATTACK')
+	game.leaveDock().advanceDay({chance: config.eventRate})
+	assert.equal(game.duration, 2)
+	game.resolveAttack('fight', 0)
+	assert.equal(game.encounter, null)
+	assert.equal(game.skyship.gold, config.initial.gold + config.enemyGoldAvg)
 })
 
 test('a random dock encounter can resupply a run to the 1000-mile goal', () => {
@@ -314,7 +309,7 @@ test('a random dock encounter can resupply a run to the 1000-mile goal', () => {
 					state = gameReducer(state, action('BUY_SUPPLIES', 'food'))
 				}
 			}
-			if (state.modalVisible) {
+			if (state.encounter !== null) {
 				state = gameReducer(state, action('HIDE_MODAL'))
 			}
 		}

@@ -7,7 +7,6 @@ class Game {
 		this.skyship = skyship
 		this.odometer = state.odometer ?? 0
 		this.duration = state.duration ?? 0
-		this.modalVisible = state.modalVisible ?? false
 		this.status = state.status ?? null
 		this.message = state.message ?? ''
 		this.encounter = state.encounter ?? null
@@ -19,7 +18,6 @@ class Game {
 			...this.skyship.serialize(),
 			odometer: this.odometer,
 			duration: this.duration,
-			modalVisible: this.modalVisible,
 			status: this.status,
 			message: this.message,
 			encounter: this.encounter,
@@ -63,7 +61,13 @@ class Game {
 		}
 	}
 
-	resolveAttack(event, choice, roll) {
+	resolveAttack(choice, roll) {
+		if (this.status !== null || this.encounter?.type !== 'ATTACK') return this
+		if (!['fight', 'runaway'].includes(choice)) {
+			this.message = 'Choose to fight or run away.'
+			return this
+		}
+		const event = this.encounter
 		const damage =
 			choice === 'fight'
 				? Math.ceil(Math.max(0, event.firepower * 2 * roll - this.skyship.cannons))
@@ -76,7 +80,6 @@ class Game {
 				? this.skyship.gold + event.gold
 				: this.skyship.gold
 		this.encounter = null
-		this.modalVisible = false
 		this.message = survives
 			? choice === 'fight'
 				? `${damage} people were killed fighting. Found $${event.gold}.`
@@ -84,10 +87,11 @@ class Game {
 			: choice === 'fight'
 				? 'Everybody died in the fight.'
 				: 'Everybody died running away.'
-		return this
+		return this.finishGame()
 	}
 
 	tradeSupplies(resource, buying) {
+		if (this.status !== null) return this
 		if (
 			typeof resource !== 'string' ||
 			!Object.hasOwn(items, resource) ||
@@ -125,7 +129,8 @@ class Game {
 	}
 
 	hireCrew() {
-		if (!this.modalVisible || this.encounter?.type !== 'SHOP') {
+		if (this.status !== null) return this
+		if (this.encounter?.type !== 'SHOP') {
 			this.message = 'Crew can only be hired at a supply dock.'
 			return this
 		}
@@ -138,6 +143,7 @@ class Game {
 	}
 
 	finishGame() {
+		if (this.status !== null) return this
 		let status = [
 			this.skyship.plating,
 			this.skyship.crew,
@@ -161,7 +167,7 @@ class Game {
 				: 'The expedition ended: crew, food, fuel, or hull plating ran out.'
 		this.status = status
 		this.message = status || !this.message ? resultMessage : `${this.message} ${resultMessage}`
-		this.modalVisible = false
+		this.encounter = null
 		return this
 	}
 
@@ -173,7 +179,6 @@ class Game {
 
 		if (event.type === 'SHOP' || event.type === 'ATTACK') {
 			this.encounter = event
-			this.modalVisible = true
 			this.message = event.text
 			return this
 		}
@@ -185,7 +190,7 @@ class Game {
 	}
 
 	advanceDay(payload) {
-		if (this.status !== null || this.modalVisible) return this
+		if (this.status !== null || this.encounter !== null) return this
 
 		const error = this.findDepartureError()
 		if (error != null) {
@@ -197,7 +202,6 @@ class Game {
 				this.skyship.weight > this.skyship.maxWeight
 			this.status = stranded ? false : this.status
 			this.message = error
-			this.modalVisible = stranded ? false : this.modalVisible
 			return this
 		}
 
@@ -207,61 +211,29 @@ class Game {
 			config.finalMile,
 			this.odometer + this.skyship.speed,
 		)
-		this.modalVisible = false
 		this.message = ''
 		return this.applyEncounter(payload)
 	}
 
-	reduce(action) {
-		if (this.status !== null && action.type !== 'RESET_GAME') {
+	leaveDock() {
+		if (this.status !== null || this.encounter?.type === 'ATTACK') return this
+		if (this.skyship.weight > this.skyship.maxWeight) {
+			this.message = 'Cargo is over capacity. Sell supplies before leaving the dock.'
 			return this
 		}
-		switch (action.type) {
-			case 'ADVANCE_DAY':
-				return this.advanceDay(action.payload)
-			case 'HIDE_MODAL':
-				if (this.encounter?.type === 'ATTACK') {
-					return this
-				}
-				if (this.skyship.weight > this.skyship.maxWeight) {
-					this.message = 'Cargo is over capacity. Sell supplies before leaving the dock.'
-					return this
-				}
-				this.modalVisible = false
-				this.encounter = null
-				return this.finishGame()
-			case 'BUY_SUPPLIES':
-				return this.tradeSupplies(action.payload, true)
-			case 'SELL_SUPPLIES':
-				return this.tradeSupplies(action.payload, false)
-			case 'HIRE_CREW':
-				return this.hireCrew()
-			case 'SET_REACTOR':
-				if (
-					!Number.isSafeInteger(action.payload) ||
-					action.payload < 1 ||
-					action.payload > 6
-				) {
-					this.message = 'Choose a whole number of fuel cores from 1 to 6.'
-					return this
-				}
-				this.skyship.reactor = action.payload
-				this.message = ''
-				return this
-			case 'RESOLVE_ENCOUNTER': {
-				if (this.encounter?.type !== 'ATTACK') {
-					return this
-				}
-				if (!['fight', 'runaway'].includes(action.payload.choice)) {
-					this.message = 'Choose to fight or run away.'
-					return this
-				}
-				this.resolveAttack(this.encounter, action.payload.choice, action.payload.roll)
-				return this.finishGame()
-			}
-			default:
-				return this
+		this.encounter = null
+		return this.finishGame()
+	}
+
+	setReactor(reactor) {
+		if (this.status !== null) return this
+		if (!Number.isSafeInteger(reactor) || reactor < 1 || reactor > 6) {
+			this.message = 'Choose a whole number of fuel cores from 1 to 6.'
+			return this
 		}
+		this.skyship.reactor = reactor
+		this.message = ''
+		return this
 	}
 }
 
