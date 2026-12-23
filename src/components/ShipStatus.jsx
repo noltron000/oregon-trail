@@ -1,7 +1,8 @@
 import config from '../game/gameConfig.json' with {type: 'json'}
 
 // the primary object in the app
-const ShipStatus = (props) => {
+const ShipStatus = ({game}) => {
+	const ship = game.skyship
 	return (
 		<section className='view'>
 			<h2 className='text'>
@@ -11,16 +12,16 @@ const ShipStatus = (props) => {
 			<dl className='text ship-stats'>
 				<div>
 					<dt>Day:</dt>
-					<dd>{props.ship.duration}</dd>
+					<dd>{game.duration}</dd>
 				</div>
 
 				<div>
 					<dt>Distance:</dt>
 					<dd>
-						{props.ship.odometer.toLocaleString()} /{' '}
+						{game.odometer.toLocaleString()} /{' '}
 						{config.finalMile.toLocaleString()} miles
 						<progress
-							value={props.ship.odometer}
+							value={game.odometer}
 							max={config.finalMile}
 							aria-label='Distance traveled'
 						/>
@@ -29,44 +30,44 @@ const ShipStatus = (props) => {
 
 				<div>
 					<dt>Crew:</dt>
-					<dd>{props.ship.crew}</dd>
+					<dd>{ship.crew}</dd>
 				</div>
 
 				<div>
 					<dt>Food:</dt>
-					<dd>{props.ship.food}</dd>
+					<dd>{ship.food}</dd>
 				</div>
 
 				<div>
 					<dt>Gold:</dt>
-					<dd>{props.ship.gold}</dd>
+					<dd>{ship.gold}</dd>
 				</div>
 
 				<div>
 					<dt>Fuel:</dt>
-					<dd>{props.ship.fuel}</dd>
+					<dd>{ship.fuel}</dd>
 				</div>
 
 				<div>
 					<dt>Cannons:</dt>
-					<dd>{props.ship.cannons}</dd>
+					<dd>{ship.cannons}</dd>
 				</div>
 
 				<div>
 					<dt>Plating:</dt>
-					<dd>{props.ship.plating}</dd>
+					<dd>{ship.plating}</dd>
 				</div>
 
 				<div>
 					<dt>Speed:</dt>
-					<dd>{props.ship.speed} miles per day</dd>
+					<dd>{ship.speed} miles per day</dd>
 				</div>
 
 				<div>
 					<dt>Cargo:</dt>
 					<dd>
-						{props.ship.weight.toLocaleString()} /{' '}
-						{props.ship.maxWeight.toLocaleString()} lbs
+						{ship.weight.toLocaleString()} /{' '}
+						{ship.maxWeight.toLocaleString()} lbs
 					</dd>
 				</div>
 			</dl>

@@ -1,13 +1,18 @@
-import config from './gameConfig.json' with {type: 'json'}
 import items from './items.json' with {type: 'json'}
 
 class Skyship {
-	constructor({
-		weight,
-		speed,
-		...state
-	} = {}) {
-		Object.assign(this, state)
+	constructor(state = {}) {
+		this.name = state.name
+		this.crew = state.crew
+		this.food = state.food
+		this.fuel = state.fuel
+		this.gold = state.gold
+		this.cannons = state.cannons
+		this.plating = state.plating
+		this.maxWeight = state.maxWeight
+		this.maxSpeed = state.maxSpeed
+		this.reactor = state.reactor
+		this.eatRate = state.eatRate
 	}
 
 	get weight() {
@@ -25,29 +30,7 @@ class Skyship {
 		return Math.round((this.maxSpeed * this.reactor) / 6)
 	}
 
-	get departureError() {
-		if (!Number.isSafeInteger(this.reactor) || this.reactor < 1 || this.reactor > 6) {
-			return 'Choose a whole number of fuel cores from 1 to 6.'
-		}
-		if (this.crew <= 0 || this.plating <= 0) {
-			return 'The ship needs a crew and hull plating to depart.'
-		}
-		if (this.food < (this.crew * this.eatRate) / items.food.weight) {
-			return 'Buy enough food to feed the crew before setting sail.'
-		}
-		if (this.fuel < this.reactor) {
-			return 'Buy more fuel or lower the reactor output before setting sail.'
-		}
-		if (this.weight > this.maxWeight) {
-			return 'Cargo is over capacity. Sell supplies at the dock before setting sail.'
-		}
-		return null
-	}
-
 	setSail() {
-		if (this.departureError) {
-			throw new RangeError(this.departureError)
-		}
 		this.food = Math.max(0, this.food - (this.crew * this.eatRate) / items.food.weight)
 		this.fuel -= this.reactor
 		return this
@@ -55,7 +38,17 @@ class Skyship {
 
 	serialize() {
 		return {
-			...this,
+			name: this.name,
+			crew: this.crew,
+			food: this.food,
+			fuel: this.fuel,
+			gold: this.gold,
+			cannons: this.cannons,
+			plating: this.plating,
+			maxWeight: this.maxWeight,
+			maxSpeed: this.maxSpeed,
+			reactor: this.reactor,
+			eatRate: this.eatRate,
 			weight: this.weight,
 			speed: this.speed,
 		}
