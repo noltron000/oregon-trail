@@ -13,14 +13,12 @@ class Game {
 	squareOffGroundCombat(party01, party02, engagements) {
 		engagements ??= []
 		const parties = [party01, party02]
+		if (parties.some((party) => (party.length === 0))) return engagements
+
 		const combinedPartySize = party01.length + party02.length
 		const numUniqueCrewmates = new Set([...party01, ...party02]).size
 		if (combinedPartySize !== numUniqueCrewmates) {
 			throw new Error('Each crewmate must appear in only one party.')
-		}
-
-		if (parties.some((party) => (party.length === 0))) {
-			throw new Error('Both parties must have at least one living crewmate to fight.')
 		}
 
 		// With initial setup done, set up pools and engagements.
@@ -88,25 +86,23 @@ class Game {
 
 	/*
 	 * Resolve one boarding round, applying all attacks simultaneously.
-	 * Retain casualties in their crews with HP clamped to zero.
-	 * Both crews must be supplied as active crewmate lists.
+	 * Retain casualties in their groups with HP clamped to zero.
+	 * Both groups must be supplied as active crewmate lists.
 	 */
-	resolveBoardingEngagement(crew01, crew02) {
-		const crews = [crew01, crew02]
-		const combinedCrewSize = crew01.length + crew02.length
-		const numUniqueCrewmembers = new Set([...crew01, ...crew02]).size
-		if (combinedCrewSize !== numUniqueCrewmembers) {
-			throw new Error('Each crewmate must appear in only one crew.')
-		}
+	resolveBoardingGroup(group01, group02) {
+		const groups = [group01, group02]
+		if (groups.some((group) => (group.length === 0))) return
 
-		if (crews.some((crew) => (crew.length === 0))) {
-			throw new Error('Both crews must have at least one living crewmate to fight.')
+		const combinedGroupSize = group01.length + group02.length
+		const numUniqueCrewmates = new Set([...group01, ...group02]).size
+		if (combinedGroupSize !== numUniqueCrewmates) {
+			throw new Error('Each crewmate must appear in only one group.')
 		}
 
 		const damageRecord = new Map()
-		for (const crew of crews) {
-			const targets = crews.find((otherCrew) => (otherCrew !== crew))
-			for (const crewmate of crew) {
+		for (const group of groups) {
+			const targets = groups.find((otherGroup) => (otherGroup !== group))
+			for (const crewmate of group) {
 				const target = targets[Math.floor(Math.random() * targets.length)]
 				const damage = (damageRecord.get(target) ?? 0) + crewmate.attack
 				damageRecord.set(target, damage)
@@ -128,14 +124,12 @@ class Game {
 	 */
 	resolveShipCombat([fleet01, fleet02]) {
 		const fleets = [fleet01, fleet02]
+		if (fleets.some((fleet) => (fleet.length === 0))) return
+
 		const combinedFleetSize = fleet01.length + fleet02.length
 		const numUniqueShips = new Set([...fleet01, ...fleet02]).size
 		if (combinedFleetSize !== numUniqueShips) {
 			throw new Error('Each ship must appear in only one fleet.')
-		}
-
-		if (fleets.some((fleet) => (fleet.length === 0))) {
-			throw new Error('Both fleets must have at least one surviving ship to fight.')
 		}
 
 		// Choose each ship's target from enemies alive at the round's start.
@@ -155,15 +149,15 @@ class Game {
 			ship.hp -= amount
 		}
 
-		// Adjust HP and retain destroyed ship/crewmate information.
+		// Adjust HP and retain destroyed ship/crewmember information.
 		for (const fleet of fleets) {
 			for (const ship of fleet) {
 				if (ship.hp > 0) continue
 
 				// Lose the ship and its active crew; released contractors are unaffected.
 				ship.hp = 0
-				for (const crewmate of ship.activeCrew) {
-					crewmate.hp = 0
+				for (const crewmember of ship.activeCrew) {
+					crewmember.hp = 0
 				}
 			}
 		}
