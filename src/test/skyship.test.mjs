@@ -4,18 +4,25 @@ import config from '../game/gameConfig.json' with {type: 'json'}
 import items from '../game/items.json' with {type: 'json'}
 import Game from '../game/Game.mjs'
 import Skyship from '../game/Skyship.mjs'
-import gameReducer from '../reducers/gameReducer.mjs'
+import reduceGame from '../reducers/gameReducer.mjs'
 
+const gameReducer = (state, action) => {
+	const game = state === undefined ? undefined : new Game(new Skyship(state), state)
+	const next = reduceGame(game, action)
+	return next === game ? state : next.serialize()
+}
 const initialState = () => gameReducer(undefined, {type: '@@test/init'})
 const Salvation = initialState()
 const setSail = (ship) => {
 	const skyship = new Skyship(ship)
-	skyship.setSail()
 	const game = new Game(skyship, {
 		duration: ship.duration,
 		odometer: ship.odometer,
 		status: null,
 	})
+	const departureError = game.findDepartureError()
+	if (departureError) throw new RangeError(departureError)
+	skyship.setSail()
 	game.duration += 1
 	game.odometer = Math.min(config.finalMile, game.odometer + skyship.speed)
 	return game.serialize()
@@ -26,7 +33,7 @@ const objective = (ship) =>
 		odometer: ship.odometer,
 		status: null,
 	}).finishGame().status
-const getDepartureError = (ship) => new Skyship(ship).departureError
+const getDepartureError = (ship) => new Game(new Skyship(ship)).findDepartureError()
 const action = (type, payload) => (payload === undefined ? {type} : {type, payload})
 const attackChoice = (choice, roll) =>
 	action('RESOLVE_ENCOUNTER', {choice, roll})
@@ -37,6 +44,22 @@ const advance = (state, chance = config.eventRate, selection = 0) =>
 test('unhandled actions preserve the current state reference', () => {
 	const state = initialState()
 	assert.equal(gameReducer(state, action('UNHANDLED')), state)
+})
+
+test('game state derives departure errors without serializing them or mutating previous state', () => {
+	const game = reduceGame(undefined, action('@@test/init'))
+	const next = reduceGame(game, action('ADVANCE_DAY', {chance: config.eventRate}))
+	assert.equal(game.skyship.fuel, 40)
+	assert.equal(next.skyship.fuel, 38)
+	assert.notEqual(next, game)
+	assert.equal(next.findDepartureError(), null)
+	assert.equal(Object.hasOwn(next.serialize(), 'departureError'), false)
+	assert.equal(reduceGame(next, action('UNHANDLED')), next)
+	const lowFuel = new Game(new Skyship({...game.skyship.serialize(), fuel: 2}), game)
+	const highReactor = reduceGame(lowFuel, action('SET_REACTOR', 3))
+	assert.equal(lowFuel.findDepartureError(), null)
+	assert.match(highReactor.findDepartureError(), /fuel/)
+	assert.equal(Object.hasOwn(highReactor.serialize(), 'departureError'), false)
 })
 
 test('Salvation advances one day using crew provisions and reactor fuel without mutation', () => {

@@ -1,11 +1,9 @@
 import {Fragment, useLayoutEffect, useRef} from 'react'
 import items from '../game/items.json' with {type: 'json'}
 
-
-
-
 const GameDialogue = ({game, dispatch}) => {
 	const dialogRef = useRef(null)
+	const ship = game.skyship
 	const resolveAttack = (choice) => {
 		dispatch({
 			type: 'RESOLVE_ENCOUNTER',
@@ -65,8 +63,8 @@ const GameDialogue = ({game, dispatch}) => {
 				) : (
 					<>
 						<span className='text'>
-							Crew: {game.crew} | Food: {game.food} | Fuel: {game.fuel} | Gold: {game.gold}
-							{' | '}Cargo: {game.weight.toLocaleString()} / {game.maxWeight.toLocaleString()} lbs
+							Crew: {ship.crew} | Food: {ship.food} | Fuel: {ship.fuel} | Gold: {ship.gold}
+							{' | '}Cargo: {ship.weight.toLocaleString()} / {ship.maxWeight.toLocaleString()} lbs
 						</span>
 						{Object.entries(items).filter(([, item]) => item.buyAmount && item.sellAmount).map(([resource, item]) => {
 							const buyPrice = item.basePrice
@@ -76,7 +74,7 @@ const GameDialogue = ({game, dispatch}) => {
 									<button
 										className='game-button'
 										type='button'
-										disabled={game.gold < buyPrice}
+										disabled={ship.gold < buyPrice}
 										onClick={() => {
 											dispatch({
 												type: 'BUY_SUPPLIES',
@@ -89,7 +87,7 @@ const GameDialogue = ({game, dispatch}) => {
 									<button
 										className='game-button'
 										type='button'
-										disabled={game[resource] < item.sellAmount}
+										disabled={ship[resource] < item.sellAmount}
 										onClick={() => {
 											dispatch({
 												type: 'SELL_SUPPLIES',

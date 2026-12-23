@@ -8,7 +8,7 @@ const createInitialState = () => {
 		log: [{day: 0, text: 'Salvation begins its voyage.'}],
 	}
 	const skyship = new Skyship(state)
-	return new Game(skyship, state).serialize()
+	return new Game(skyship, state)
 }
 
 const statesEqual = (left, right) => {
@@ -32,9 +32,9 @@ const gameReducer = (state = createInitialState(), action) => {
 	if (action.type === 'RESET_GAME') {
 		return createInitialState()
 	}
-	const game = new Game(new Skyship(state), state)
+	const game = new Game(new Skyship(state.skyship), state)
 	game.reduce(action)
-	const nextState = statesEqual(game.serialize(), state) ? state : game.serialize()
+	const nextState = statesEqual(game.serialize(), state.serialize()) ? state : game
 	const logAction = [
 		'ADVANCE_DAY',
 		'RESOLVE_ENCOUNTER',
@@ -47,10 +47,7 @@ const gameReducer = (state = createInitialState(), action) => {
 		nextState.message &&
 		(logAction || (action.type === 'HIDE_MODAL' && nextState.status !== state.status))
 	) {
-		return {
-			...nextState,
-			log: [...state.log, {day: nextState.duration, text: nextState.message}].slice(-30),
-		}
+		nextState.log = [...state.log, {day: nextState.duration, text: nextState.message}].slice(-30)
 	}
 	return nextState
 }

@@ -27,6 +27,25 @@ class Game {
 		}
 	}
 
+	findDepartureError() {
+		if (!Number.isSafeInteger(this.skyship.reactor) || this.skyship.reactor < 1 || this.skyship.reactor > 6) {
+			return 'Choose a whole number of fuel cores from 1 to 6.'
+		}
+		if (this.skyship.crew <= 0 || this.skyship.plating <= 0) {
+			return 'The ship needs a crew and hull plating to depart.'
+		}
+		if (this.skyship.food < (this.skyship.crew * this.skyship.eatRate) / items.food.weight) {
+			return 'Buy enough food to feed the crew before setting sail.'
+		}
+		if (this.skyship.fuel < this.skyship.reactor) {
+			return 'Buy more fuel or lower the reactor output before setting sail.'
+		}
+		if (this.skyship.weight > this.skyship.maxWeight) {
+			return 'Cargo is over capacity. Sell supplies at the dock before setting sail.'
+		}
+		return null
+	}
+
 	generateEvent({chance, selection, variation}) {
 		if (chance >= config.eventRate) {
 			return null
@@ -168,8 +187,8 @@ class Game {
 	advanceDay(payload) {
 		if (this.status !== null || this.modalVisible) return this
 
-		const error = this.skyship.departureError
-		if (error) {
+		const error = this.findDepartureError()
+		if (error != null) {
 			const stranded =
 				this.skyship.crew <= 0 ||
 				this.skyship.plating <= 0 ||

@@ -1,5 +1,4 @@
 import {useReducer} from 'react'
-import Skyship from '../game/Skyship.mjs'
 import gameReducer, {createInitialState} from '../reducers/gameReducer.mjs'
 import GameDialogue from './GameDialogue.jsx'
 import ShipStatus from './ShipStatus.jsx'
@@ -7,17 +6,17 @@ import ShipStatus from './ShipStatus.jsx'
 // the primary object in the app
 const Game = () => {
 	const [game, dispatch] = useReducer(gameReducer, undefined, createInitialState)
-	const departureError = new Skyship(game).departureError
+	const departureError = game.findDepartureError()
 	return (
 		<main className='view game-screen'>
-			<span className='text'>{game.name}</span>
+			<span className='text'>{game.skyship.name}</span>
 
 			{/* these components are always drawn */}
-			<ShipStatus ship={game} />
+			<ShipStatus game={game} />
 			<label className='text'>
 				Reactor fuel cores per day{' '}
 				<select
-					value={game.reactor}
+					value={game.skyship.reactor}
 					disabled={game.status !== null}
 					onChange={(event) => {
 						dispatch({type: 'SET_REACTOR', payload: Number(event.target.value)})
