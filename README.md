@@ -53,7 +53,8 @@ the ship can resupply at a dock.
 actions. Construct it with a [Skyship](./src/game/Skyship.mjs), then call
 `advanceDay({chance, selection, variation})`, `leaveDock()`,
 `resolveAttack(choice, roll)`, `tradeSupplies(resource, buying)`, `hireCrew()`,
-or `setReactor(cores)` directly. These methods mutate the game and return it.
+or `setReactor(cores)` directly. These methods mutate the game without returning
+a value; inspect its properties or call `serialize()` afterward.
 Random rolls are supplied by the caller so voyages can be reproduced.
 An unresolved encounter pauses sailing; docks must be left and attacks resolved
 before another day can advance. Finished expeditions cannot resume.

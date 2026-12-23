@@ -18,10 +18,14 @@ const setSail = (ship) => {
 	const game = new Game(new Skyship(ship.skyship), ship)
 	const departureError = game.findDepartureError()
 	if (departureError) throw new RangeError(departureError)
-	return game.advanceDay({chance: config.eventRate}).serialize()
+	game.advanceDay({chance: config.eventRate})
+	return game.serialize()
 }
-const objective = (ship) =>
-	new Game(new Skyship(ship.skyship), ship).finishGame().status
+const objective = (ship) => {
+	const game = new Game(new Skyship(ship.skyship), ship)
+	game.finishGame()
+	return game.status
+}
 const getDepartureError = (ship) => new Game(new Skyship(ship.skyship)).findDepartureError()
 const action = (type, payload) => (payload === undefined ? {type} : {type, payload})
 const attackChoice = (choice, roll) =>
@@ -259,7 +263,10 @@ test('terminal turns close the dock, stop progression, and support a fresh exped
 		assert.equal(state.status, fuel === 40)
 		assert.equal(state.encounter, null)
 		assert.ok(state.message)
-		const stopped = new Game(new Skyship(state.skyship), state).advanceDay().setReactor(1).tradeSupplies('food', true)
+		const stopped = new Game(new Skyship(state.skyship), state)
+		stopped.advanceDay()
+		stopped.setReactor(1)
+		stopped.tradeSupplies('food', true)
 		assert.deepEqual(stopped.serialize(), state)
 		assert.equal(gameReducer(state, action('SET_REACTOR', 1)), state)
 		assert.equal(gameReducer(state, action('BUY_SUPPLIES', 'food')), state)
@@ -279,9 +286,11 @@ test('Game pauses for encounters and resolves them without a UI or reducer', () 
 	game.advanceDay({chance: 0, selection: 9.5 / 14})
 	game.advanceDay({chance: config.eventRate})
 	assert.equal(game.duration, 1)
-	game.leaveDock().advanceDay({chance: 0, selection: 0.99, variation: 0.5})
+	game.leaveDock()
+	game.advanceDay({chance: 0, selection: 0.99, variation: 0.5})
 	assert.equal(game.encounter.type, 'ATTACK')
-	game.leaveDock().advanceDay({chance: config.eventRate})
+	game.leaveDock()
+	game.advanceDay({chance: config.eventRate})
 	assert.equal(game.duration, 2)
 	game.resolveAttack('fight', 0)
 	assert.equal(game.encounter, null)
