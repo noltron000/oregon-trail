@@ -57,7 +57,8 @@ or `setReactor(cores)` directly. These methods mutate the game and return it.
 Random rolls are supplied by the caller so voyages can be reproduced.
 An unresolved encounter pauses sailing; docks must be left and attacks resolved
 before another day can advance. Finished expeditions cannot resume.
-`serialize()` returns voyage and ship state without modal visibility.
+`serialize()` returns voyage state with ship state nested under `skyship`, without
+modal visibility.
 The React reducer translates actions into these methods, and the dialogue
 component derives its visibility from the encounter and expedition status.
 

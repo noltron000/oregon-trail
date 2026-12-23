@@ -14,7 +14,9 @@ const createInitialState = () => {
 const statesEqual = (left, right) => {
 	const keys = new Set([...Object.keys(left), ...Object.keys(right)])
 	for (const key of keys) {
-		if (Array.isArray(left[key]) && Array.isArray(right[key])) {
+		if (key === 'skyship') {
+			if (!statesEqual(left.skyship, right.skyship)) return false
+		} else if (Array.isArray(left[key]) && Array.isArray(right[key])) {
 			if (
 				left[key].length !== right[key].length ||
 				left[key].some((value, index) => value !== right[key][index])

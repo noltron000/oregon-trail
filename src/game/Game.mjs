@@ -15,7 +15,7 @@ class Game {
 
 	serialize() {
 		return {
-			...this.skyship.serialize(),
+			skyship: this.skyship.serialize(),
 			odometer: this.odometer,
 			duration: this.duration,
 			status: this.status,
