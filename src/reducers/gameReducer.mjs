@@ -33,7 +33,9 @@ const copyCaravan = (caravan) => {
 			hpMax: ship.hpMax,
 			hp: ship.hp,
 			cannons: ship.cannons,
+			maxCannons: ship.maxCannons,
 			crew,
+			maxCrew: ship.maxCrew,
 		})
 		if (ship.sold) copy.sold = true
 		return copy

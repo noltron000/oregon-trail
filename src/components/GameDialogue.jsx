@@ -61,7 +61,7 @@ const GameDialogue = ({game, dispatch}) => {
 							>
 								{activeShips.map(({ship, index}) => (
 									<option key={index} value={index}>
-										{ship.name || `Ship ${index + 1}`} ({ship.hp}/{ship.hpMax} HP; {ship.cannons} cannons)
+										{ship.name || `Ship ${index + 1}`} ({ship.hp}/{ship.hpMax} HP; {ship.activeCrew.length}/{ship.maxCrew} crew; {ship.cannons}/{ship.maxCannons} cannons)
 									</option>
 								))}
 							</select>
@@ -99,7 +99,9 @@ const GameDialogue = ({game, dispatch}) => {
 							return (
 								<Fragment key={resource}>
 									<button className='game-button' type='button'
-										disabled={gold < item.basePrice || ((resource === 'crew' || resource === 'cannons') && !ship)}
+										disabled={gold < item.basePrice || ((resource === 'crew' || resource === 'cannons') && !ship) ||
+											(resource === 'cannons' && ship && ship.cannons + item.buyAmount > ship.maxCannons) ||
+											(resource === 'crew' && ship && activeCrew.length >= ship.maxCrew)}
 										onClick={() => {trade(true)}}
 									>
 										{resource === 'crew' ? 'Hire' : 'Buy'} {item.buyAmount} {label} (-{item.basePrice} Gold)

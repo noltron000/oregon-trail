@@ -6,9 +6,12 @@ import reducer, {createInitialState} from '../reducers/gameReducer.mjs'
 
 test('travel uses caravan supplies and preserves the previous state', () => {
 	const initial = createInitialState()
+	const ship = new Skyship()
 	const selected = reducer(initial, {type: 'SET_FUEL', payload: 3})
 	const next = reducer(selected, {type: 'ADVANCE_DAY', payload: {chance: 1, shopChance: 1}})
 
+	assert.deepEqual([ship.cannons, ship.maxCannons, ship.maxCrew], [2, 6, 12])
+	assert.deepEqual([initial.caravan.fleet[0].cannons, initial.caravan.fleet[0].maxCannons], [2, 6])
 	assert.equal(initial.caravan.days, 0)
 	assert.equal(initial.fuelUse, 2)
 	assert.equal(next.caravan.days, 1)
@@ -92,7 +95,10 @@ test('shop actions target the selected ship and active crewmate', () => {
 	const shop = reducer(createInitialState(), {type: 'ADVANCE_DAY', payload: {chance: 1, shopChance: 0}})
 	shop.caravan.gold = 200
 	shop.caravan.fleet[0].hp = 10
+	shop.caravan.fleet[0].maxCannons = 3
+	shop.caravan.fleet[0].maxCrew = 9
 	shop.caravan.fleet[0].crew[0].hp = 4
+	shop.caravan.fleet[0].crew.push(new Crewmate({hp: 0}))
 	shop.caravan.fleet.push(new Skyship({
 		hpMax: 10, hp: 2, crew: [new Crewmate({hpMax: 10, hp: 3})],
 	}))
@@ -100,10 +106,17 @@ test('shop actions target the selected ship and active crewmate', () => {
 		type: 'TRADE_SUPPLIES', payload: {resource, buying, shipIndex: 0, crewIndex},
 	})
 	let next = trade(shop, 'cannons', true)
-	assert.equal(next.caravan.fleet[0].cannons, 4)
+	assert.equal(next.caravan.fleet[0].cannons, 3)
+	assert.equal(next.caravan.fleet[0].maxCannons, 3)
+	assert.throws(() => trade(next, 'cannons', true), /cannon capacity/)
+	assert.equal(next.caravan.gold, 125)
 	next = trade(next, 'cannons', false)
 	next = trade(next, 'crew', true)
+	assert.equal(next.caravan.fleet[0].maxCrew, 9)
+	assert.throws(() => trade(next, 'crew', true), /crew capacity/)
+	assert.equal(next.caravan.gold, 172)
 	next = trade(next, 'crew', false, 1)
+	assert.equal(trade(next, 'crew', true).caravan.fleet[0].activeCrew.length, 9)
 	next = reducer(next, {type: 'REPAIR_HULL', payload: {shipIndex: 0}})
 	next = reducer(next, {type: 'HEAL_CREWMATE', payload: {shipIndex: 0, crewIndex: 0}})
 	assert.equal(next.caravan.gold, 148)

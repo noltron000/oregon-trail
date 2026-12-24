@@ -51,7 +51,7 @@ const ShipStatus = ({game}) => {
 					<div key={index}>
 						<dt>{ship.name}:</dt>
 						<dd>
-							{ship.hp} / {ship.hpMax} HP; {ship.cannons} cannons
+							{ship.hp} / {ship.hpMax} HP; {ship.activeCrew.length}/{ship.maxCrew} crew; {ship.cannons}/{ship.maxCannons} cannons
 						</dd>
 					</div>
 				))}

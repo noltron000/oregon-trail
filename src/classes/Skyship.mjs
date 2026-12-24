@@ -9,8 +9,10 @@ class Skyship {
 		maxTurbo = 1,
 		hpMax = 0,
 		hp = hpMax,
-		cannons = 0,
+		cannons = 2,
+		maxCannons = 6,
 		crew = [],
+		maxCrew = 12,
 	} = {}) {
 		this.name = name
 		this.baseSpeed = baseSpeed
@@ -18,7 +20,9 @@ class Skyship {
 		this.maxTurbo = maxTurbo
 		this.hpMax = hpMax
 		this.cannons = cannons
+		this.maxCannons = maxCannons
 		this.crew = crew
+		this.maxCrew = maxCrew
 
 		// Private properties, used for gated validators.
 		this.#hp = hp

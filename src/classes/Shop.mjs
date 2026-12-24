@@ -23,10 +23,12 @@ class Shop {
 		else {
 			const ship = this.#shopShip(shipIndex)
 			if (resource === 'cannons') {
+				if (buying && ship.cannons + item.buyAmount > ship.maxCannons) throw new RangeError('Not enough cannon capacity.')
 				if (!buying && ship.cannons < item.sellAmount) throw new RangeError('Not enough cannons.')
 				ship.cannons += buying ? item.buyAmount : -item.sellAmount
 			}
 			else if (buying) {
+				if (ship.activeCrew.length >= ship.maxCrew) throw new RangeError('Not enough crew capacity.')
 				ship.crew.push(new Crewmate())
 			}
 			else {
