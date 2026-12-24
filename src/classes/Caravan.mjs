@@ -48,7 +48,7 @@ class Caravan {
 	}
 
 	calculateFoodConsumption() {
-		return this.party.length * FOOD_RATE
+		return this.activePartyMembers.length * FOOD_RATE
 	}
 
 	/*
