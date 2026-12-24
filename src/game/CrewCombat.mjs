@@ -44,6 +44,15 @@ class CrewCombat {
 		))
 	}
 
+	resolveCombat() {
+		while (this.caravans.every((caravan) => (caravan.activePartyMembers.length > 0))) {
+			this.resolveRound()
+		}
+
+		const winner = this.caravans.find((caravan) => (caravan.activePartyMembers.length > 0))
+		return winner ?? null
+	}
+
 	resolveRound() {
 		this.prepareRound()
 		for (const meleeNode of this.meleeNodes) {
