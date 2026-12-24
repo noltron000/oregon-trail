@@ -43,6 +43,14 @@ class CrewCombat {
 		))
 	}
 
+	resolveRound() {
+		this.prepareRound()
+		for (const meleeNode of this.meleeNodes) {
+			this.resolveMeleeNodeStep(meleeNode)
+		}
+		this.roundCleanup()
+	}
+
 	prepareRound() {
 		// First thing's first: get idle crewmates.
 		let idleCrewmatePools = this.idleCrewmatePools
@@ -118,7 +126,7 @@ class CrewCombat {
 		return this.meleeNodes
 	}
 
-	resolveMelee([group01, group02]) {
+	resolveMeleeNodeStep([group01, group02]) {
 		const groups = [group01, group02]
 
 		// A melee without two opposing groups has no attacks to resolve.
@@ -148,9 +156,10 @@ class CrewCombat {
 		}
 	}
 
-	cleanup() {
+	roundCleanup() {
 		for (let index = this.meleeNodes.length - 1; index >= 0; index--) {
 			const melee = this.meleeNodes[index]
+			// Drop melees with an empty side; active survivors become idle once unassigned.
 			if (melee.every((group) => (group.length > 0))) continue
 			this.meleeNodes.splice(index, 1)
 		}
