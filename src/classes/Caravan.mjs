@@ -57,12 +57,13 @@ class Caravan {
 	 */
 	calculateFleetSpeedOptions() {
 		const speeds = {}
-		if (this.fleet.length === 0) {
+		const fleet = this.activeShips
+		if (fleet.length === 0) {
 			return speeds
 		}
 
 		// Start each ship at one fuel, tracking allocations without changing ship state.
-		const allocations = this.fleet.map((ship) => {
+		const allocations = fleet.map((ship) => {
 			return {
 				ship: ship,
 				fuel: 1,
