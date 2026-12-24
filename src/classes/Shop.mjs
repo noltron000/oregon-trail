@@ -1,6 +1,6 @@
 import Caravan from './Caravan.mjs'
 import Crewmate from './Crewmate.mjs'
-import items from '../data/items.json' with {type: 'json'}
+import items from '../data/items.json'
 
 class Shop {
 	constructor(caravan) {

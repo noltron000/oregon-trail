@@ -4,7 +4,7 @@ import CrewCombat from './CrewCombat.mjs'
 import ShipCombat from './ShipCombat.mjs'
 import Shop from './Shop.mjs'
 import Skyship from './Skyship.mjs'
-import config from '../data/gameConfig.json' with {type: 'json'}
+import config from '../data/gameConfig.json'
 
 class Game {
 	constructor(caravan) {
