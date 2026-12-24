@@ -2,9 +2,9 @@ import Caravan from './Caravan.mjs'
 import Crewmate from './Crewmate.mjs'
 import CrewCombat from './CrewCombat.mjs'
 import ShipCombat from './ShipCombat.mjs'
+import Shop from './Shop.mjs'
 import Skyship from './Skyship.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
-import items from '../data/items.json' with {type: 'json'}
 
 class Game {
 	constructor(caravan) {
@@ -79,59 +79,9 @@ class Game {
 		}
 	}
 
-	tradeSupplies(resource, buying, shipIndex, crewIndex) {
+	get shop() {
 		if (this.encounter?.type !== 'SHOP') throw new Error('The caravan is not at a shop.')
-		if (!['food', 'fuel', 'cannons', 'crew'].includes(resource) || typeof buying !== 'boolean') {
-			throw new RangeError('Invalid shop trade.')
-		}
-		const item = items[resource]
-		const price = buying ? item.basePrice : Math.round(item.basePrice * item.sellRate)
-		if (buying && this.caravan.gold < price) throw new RangeError('Not enough gold.')
-
-		if (resource === 'food' || resource === 'fuel') {
-			if (!buying && this.caravan[resource] < item.sellAmount) throw new RangeError('Not enough supplies.')
-			this.caravan[resource] += buying ? item.buyAmount : -item.sellAmount
-		}
-		else {
-			const ship = this.#shopShip(shipIndex)
-			if (resource === 'cannons') {
-				if (!buying && ship.cannons < item.sellAmount) throw new RangeError('Not enough cannons.')
-				ship.cannons += buying ? item.buyAmount : -item.sellAmount
-			}
-			else if (buying) {
-				ship.crew.push(new Crewmate())
-			}
-			else {
-				this.#shopCrewmate(ship, crewIndex).released = true
-			}
-		}
-		this.caravan.gold += buying ? -price : price
-		const message = resource === 'crew'
-			? (buying ? 'Hired a crewmate.' : 'Released a crewmate.')
-			: `${buying ? 'Bought' : 'Sold'} ${item.label.toLowerCase()}.`
-		this.recordMessage(message)
-	}
-
-	repairHull(shipIndex) {
-		if (this.encounter?.type !== 'SHOP') throw new Error('The caravan is not at a shop.')
-		const ship = this.#shopShip(shipIndex)
-		const item = items.hullRepair
-		if (ship.hp >= ship.hpMax) throw new RangeError('The ship does not need repairs.')
-		if (this.caravan.gold < item.basePrice) throw new RangeError('Not enough gold.')
-		ship.hp = Math.min(ship.hpMax, ship.hp + item.repairAmount)
-		this.caravan.gold -= item.basePrice
-		this.recordMessage('Repaired the ship hull.')
-	}
-
-	healCrewmate(shipIndex, crewIndex) {
-		if (this.encounter?.type !== 'SHOP') throw new Error('The caravan is not at a shop.')
-		const crewmate = this.#shopCrewmate(this.#shopShip(shipIndex), crewIndex)
-		const item = items.crewHealing
-		if (crewmate.hp >= crewmate.hpMax) throw new RangeError('The crewmate does not need healing.')
-		if (this.caravan.gold < item.basePrice) throw new RangeError('Not enough gold.')
-		crewmate.hp = Math.min(crewmate.hpMax, crewmate.hp + item.repairAmount)
-		this.caravan.gold -= item.basePrice
-		this.recordMessage('Healed a crewmate.')
+		return new Shop(this.caravan)
 	}
 
 	leaveShop() {
@@ -145,18 +95,6 @@ class Game {
 			this.recordMessage('The caravan left the supply dock.')
 			this.checkSupplies()
 		}
-	}
-
-	#shopShip(index) {
-		const ship = this.caravan.fleet[index]
-		if (!Number.isInteger(index) || !ship?.active) throw new RangeError('Select an active ship.')
-		return ship
-	}
-
-	#shopCrewmate(ship, index) {
-		const crewmate = ship.crew[index]
-		if (!Number.isInteger(index) || !crewmate?.active) throw new RangeError('Select an active crewmate.')
-		return crewmate
 	}
 
 	checkSupplies() {

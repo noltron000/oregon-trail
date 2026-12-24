@@ -79,13 +79,13 @@ const gameReducer = (state = createInitialState(), action) => {
 			game.resolveEncounter()
 			break
 		case 'TRADE_SUPPLIES':
-			game.tradeSupplies(action.payload.resource, action.payload.buying, action.payload.shipIndex, action.payload.crewIndex)
+			game.recordMessage(game.shop.tradeSupplies(action.payload.resource, action.payload.buying, action.payload.shipIndex, action.payload.crewIndex))
 			break
 		case 'REPAIR_HULL':
-			game.repairHull(action.payload.shipIndex)
+			game.recordMessage(game.shop.repairHull(action.payload.shipIndex))
 			break
 		case 'HEAL_CREWMATE':
-			game.healCrewmate(action.payload.shipIndex, action.payload.crewIndex)
+			game.recordMessage(game.shop.healCrewmate(action.payload.shipIndex, action.payload.crewIndex))
 			break
 		case 'LEAVE_SHOP':
 			game.leaveShop()

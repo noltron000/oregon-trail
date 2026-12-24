@@ -19,7 +19,8 @@ npm run build
 
 The app entry point is [src/App.jsx](./src/App.jsx).
 [Game](./src/classes/Game.mjs) coordinates travel and encounters using the
-caravan and combat classes. Starting values and encounter probabilities are in
+caravan and combat classes; [Shop](./src/classes/Shop.mjs) handles trades and
+repairs. Starting values and encounter probabilities are in
 [gameConfig.json](./src/data/gameConfig.json).
 
 ## Blog Post
