@@ -3,7 +3,9 @@
 		"label": "Crew",
 		"weight": 200,
 		"basePrice": 2,
-		"sellRate": 0.5
+		"sellRate": 0.5,
+		"buyAmount": 1,
+		"sellAmount": 1
 	},
 	"food": {
 		"label": "Food",
@@ -17,7 +19,9 @@
 		"label": "Fuel",
 		"weight": 100,
 		"basePrice": 2,
-		"sellRate": 0.5
+		"sellRate": 0.5,
+		"buyAmount": 10,
+		"sellAmount": 10
 	},
 	"gold": {
 		"label": "Gold",
@@ -29,12 +33,24 @@
 		"label": "Cannons",
 		"weight": 3000,
 		"basePrice": 75,
-		"sellRate": 0.65
+		"sellRate": 0.65,
+		"buyAmount": 1,
+		"sellAmount": 1
 	},
 	"plating": {
 		"label": "Plating",
 		"weight": 3000,
 		"basePrice": 15,
 		"sellRate": 0.65
+	},
+	"hullRepair": {
+		"label": "Hull repair",
+		"basePrice": 15,
+		"repairAmount": 5
+	},
+	"crewHealing": {
+		"label": "Crew healing",
+		"basePrice": 10,
+		"repairAmount": 5
 	}
 }

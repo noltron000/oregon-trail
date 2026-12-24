@@ -1,57 +1,48 @@
-import {useReducer} from 'react'
+import {useState} from 'react'
 import gameReducer, {createInitialState} from '../reducers/gameReducer.mjs'
 import GameDialogue from './GameDialogue.jsx'
 import ShipStatus from './ShipStatus.jsx'
 
-// the primary object in the app
 const Game = () => {
-	const [game, dispatch] = useReducer(gameReducer, undefined, createInitialState)
+	const [game, setGame] = useState(createInitialState)
+	const dispatch = (action) => {
+		setGame(gameReducer(game, action))
+	}
 	const departureError = game.findDepartureError()
+	const speedOptions = game.caravan.calculateFleetSpeedOptions()
+
 	return (
 		<main className='view game-screen'>
-			<span className='text'>{game.skyship.name}</span>
-
-			{/* these components are always drawn */}
 			<ShipStatus game={game} />
+
 			<label className='text'>
-				Reactor fuel cores per day{' '}
+				Fuel per day{' '}
 				<select
-					value={game.skyship.reactor}
-					disabled={game.status !== null}
+					value={game.fuelUse}
+					disabled={game.status !== null || game.encounter !== null}
 					onChange={(event) => {
-						dispatch({type: 'SET_REACTOR', payload: Number(event.target.value)})
+						dispatch({type: 'SET_FUEL', payload: Number(event.target.value)})
 					}}
 				>
-					{[1, 2, 3, 4, 5, 6].map((cores) => (
-						<option
-							key={cores}
-							value={cores}
-						>
-							{cores}
+					{Object.entries(speedOptions).map(([fuel, speed]) => (
+						<option key={fuel} value={fuel}>
+							{fuel} ({speed} miles per day)
 						</option>
 					))}
 				</select>
 			</label>
-			<span
-				className='text'
-				role='status'
-			>
-				{game.message || (game.status === null ? departureError : '')}
+
+			<span className='text' role='status'>
+				{game.status === null && departureError && !game.encounter ? departureError : game.message}
 			</span>
-			<GameDialogue
-				game={game}
-				dispatch={dispatch}
-			/>
-			<section
-				className='voyage-log'
-				aria-label='Voyage log'
-			>
+
+			<GameDialogue game={game} dispatch={dispatch} />
+
+			<section className='voyage-log' aria-label='Voyage log'>
 				<h2 className='text'>Voyage log</h2>
 				<ol reversed>
 					{game.log.slice().reverse().map((entry, index) => (
-						<li key={index}>
-							Day {entry.day}: {entry.text}
-						</li>
+						<li key={index}>Day {entry.day}: {entry.text}</li>
 					))}
 				</ol>
 			</section>
@@ -60,21 +51,15 @@ const Game = () => {
 				<button
 					className='game-button'
 					type='button'
-					disabled={game.status !== null || departureError !== null}
+					disabled={departureError !== null}
 					onClick={() => {
-						dispatch({
-							type: 'ADVANCE_DAY',
-							payload: {
-								chance: Math.random(),
-								selection: Math.random(),
-								variation: Math.random(),
-							},
-						})
+						dispatch({type: 'ADVANCE_DAY', payload: {chance: Math.random(), shopChance: Math.random()}})
 					}}
 				>
 					Set Sail
 				</button>
 			</div>
+
 			{game.status !== null && (
 				<div className='view game-control'>
 					<button

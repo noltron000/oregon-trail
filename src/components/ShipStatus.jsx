@@ -1,27 +1,26 @@
-import config from '../game/gameConfig.json' with {type: 'json'}
+import config from '../data/gameConfig.json' with {type: 'json'}
 
-// the primary object in the app
 const ShipStatus = ({game}) => {
-	const ship = game.skyship
+	const caravan = game.caravan
 	return (
 		<section className='view'>
 			<h2 className='text'>
-				Ship Status
+				Caravan Status
 			</h2>
 
 			<dl className='text ship-stats'>
 				<div>
 					<dt>Day:</dt>
-					<dd>{game.duration}</dd>
+					<dd>{caravan.days}</dd>
 				</div>
 
 				<div>
 					<dt>Distance:</dt>
 					<dd>
-						{game.odometer.toLocaleString()} /{' '}
+						{caravan.distance.toLocaleString()} /{' '}
 						{config.finalMile.toLocaleString()} miles
 						<progress
-							value={game.odometer}
+							value={caravan.distance}
 							max={config.finalMile}
 							aria-label='Distance traveled'
 						/>
@@ -30,46 +29,32 @@ const ShipStatus = ({game}) => {
 
 				<div>
 					<dt>Crew:</dt>
-					<dd>{ship.crew}</dd>
+					<dd>{caravan.activePartyMembers.length}</dd>
 				</div>
 
 				<div>
 					<dt>Food:</dt>
-					<dd>{ship.food}</dd>
-				</div>
-
-				<div>
-					<dt>Gold:</dt>
-					<dd>{ship.gold}</dd>
+					<dd>{caravan.food}</dd>
 				</div>
 
 				<div>
 					<dt>Fuel:</dt>
-					<dd>{ship.fuel}</dd>
+					<dd>{caravan.fuel}</dd>
 				</div>
 
 				<div>
-					<dt>Cannons:</dt>
-					<dd>{ship.cannons}</dd>
+					<dt>Gold:</dt>
+					<dd>{caravan.gold}</dd>
 				</div>
 
-				<div>
-					<dt>Plating:</dt>
-					<dd>{ship.plating}</dd>
-				</div>
-
-				<div>
-					<dt>Speed:</dt>
-					<dd>{ship.speed} miles per day</dd>
-				</div>
-
-				<div>
-					<dt>Cargo:</dt>
-					<dd>
-						{ship.weight.toLocaleString()} /{' '}
-						{ship.maxWeight.toLocaleString()} lbs
-					</dd>
-				</div>
+				{caravan.fleet.map((ship, index) => (
+					<div key={index}>
+						<dt>{ship.name}:</dt>
+						<dd>
+							{ship.hp} / {ship.hpMax} HP; {ship.cannons} cannons
+						</dd>
+					</div>
+				))}
 			</dl>
 		</section>
 	)
