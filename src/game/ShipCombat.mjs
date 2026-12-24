@@ -1,12 +1,15 @@
+import Caravan from './Caravan.mjs'
+
 class ShipCombat {
 	/**
-	 * @param {[any[], any[]]} [rivalFleets=[[], []]]
+	 * @param {[Caravan, Caravan]} [rivalCaravans]
 	 */
-	constructor(rivalFleets = [[], []]) {
-		if (!Array.isArray(rivalFleets) || rivalFleets.length !== 2 || rivalFleets.some((fleet) => (!Array.isArray(fleet)))) {
-			throw new TypeError('Ship combat requires two fleet lists.')
+	constructor(rivalCaravans = [new Caravan(), new Caravan()]) {
+		if (!Array.isArray(rivalCaravans) || rivalCaravans.length !== 2 || rivalCaravans.some((caravan) => (!(caravan instanceof Caravan)))) {
+			throw new TypeError('Ship combat requires two caravans.')
 		}
 
+		const rivalFleets = rivalCaravans.map((caravan) => (caravan.fleet))
 		const [fleet01, fleet02] = rivalFleets
 		// Ensure that fleets only have unique ships.
 		const combinedFleetSize = fleet01.length + fleet02.length
@@ -15,25 +18,18 @@ class ShipCombat {
 			throw new Error('Each ship must appear only once in either fleet.')
 		}
 
-		this.fleets = rivalFleets
-	}
-
-	getOtherFleet(fleet) {
-		const fleetIndex = this.fleets.indexOf(fleet)
-		if (fleetIndex === -1) {
-			throw new Error('Fleet must belong to this ship combat.')
-		}
-		return this.fleets[1 - fleetIndex]
+		this.caravans = rivalCaravans
 	}
 
 	resolveRound() {
+		const fleets = this.caravans.map((caravan) => (caravan.activeShips))
 		// If one or both fleets have no ships, we can return early.
-		if (this.fleets.some((fleet) => (fleet.length === 0))) return
+		if (fleets.some((fleet) => (fleet.length === 0))) return
 
 		// Calculate how much damage each ship takes.
 		const damageRecord = new Map()
-		for (const fleet of this.fleets) {
-			const targets = this.getOtherFleet(fleet)
+		for (const [index, fleet] of fleets.entries()) {
+			const targets = fleets[1 - index]
 			for (const ship of fleet) {
 				if (ship.cannons <= 0) continue
 				const target = targets[Math.floor(Math.random() * targets.length)]
@@ -48,7 +44,7 @@ class ShipCombat {
 		}
 
 		// Deal relevant damage to each crewmate as well.
-		for (const fleet of this.fleets) {
+		for (const fleet of fleets) {
 			for (const ship of fleet) {
 				// If the ship still has hp, then its crew is safe.
 				if (ship.hp > 0) continue

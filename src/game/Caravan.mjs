@@ -22,6 +22,18 @@ class Caravan {
 		return this.fleet.flatMap((ship) => (ship.crew))
 	}
 
+	get lostPartyMembers() {
+		return this.party.filter((crewmate) => (crewmate.dead))
+	}
+
+	get releasedPartyMembers() {
+		return this.party.filter((crewmate) => (crewmate.released))
+	}
+
+	get activePartyMembers() {
+		return this.party.filter((crewmate) => (crewmate.active))
+	}
+
 	/* Ship Getters */
 	get lostShips() {
 		return this.fleet.filter((ship) => (ship.destroyed))

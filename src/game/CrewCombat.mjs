@@ -1,14 +1,17 @@
+import Caravan from './Caravan.mjs'
+
 const randomIndex = (length) => (Math.floor(Math.random() * length))
 
 class CrewCombat {
 	/**
-	 * @param {[any[], any[]]} [rivalParties=[[], []]]
+	 * @param {[Caravan, Caravan]} [rivalCaravans]
 	 */
-	constructor(rivalParties = [[], []]) {
-		if (!Array.isArray(rivalParties) || rivalParties.length !== 2 || rivalParties.some((party) => (!Array.isArray(party)))) {
-			throw new TypeError('Crew combat requires two party lists.')
+	constructor(rivalCaravans = [new Caravan(), new Caravan()]) {
+		if (!Array.isArray(rivalCaravans) || rivalCaravans.length !== 2 || rivalCaravans.some((caravan) => (!(caravan instanceof Caravan)))) {
+			throw new TypeError('Crew combat requires two caravans.')
 		}
 
+		const rivalParties = rivalCaravans.map((caravan) => (caravan.party))
 		const [party01, party02] = rivalParties
 		// Ensure that parties only have unique crewmates.
 		const combinedCrewmateCount = party01.length + party02.length
@@ -17,7 +20,7 @@ class CrewCombat {
 			throw new Error('Each crewmate must appear only once in either party.')
 		}
 
-		this.rivalParties = rivalParties
+		this.caravans = rivalCaravans
 		this.meleeNodes = []
 	}
 
@@ -36,10 +39,8 @@ class CrewCombat {
 		// Get all crewmates that are assigned to melee nodes.
 		const assignedCrewmates = new Set(this.meleeNodes.flat(2))
 		// Return all crewmates that are not assigned to any melee nodes.
-		return this.rivalParties.map((party) => (
-			party.filter((crewmate) => (
-				crewmate.active && !assignedCrewmates.has(crewmate)
-			))
+		return this.caravans.map((caravan) => (
+			caravan.activePartyMembers.filter((crewmate) => (!assignedCrewmates.has(crewmate)))
 		))
 	}
 
@@ -97,8 +98,7 @@ class CrewCombat {
 		for (const teamIndex of this.idleCrewmatePools.keys()) {
 			// Find information about the opposing team.
 			const opposingTeamIndex = 1 - teamIndex
-			const opposingParty = this.rivalParties[opposingTeamIndex]
-				.filter((crewmate) => (crewmate.active))
+			const opposingParty = this.caravans[opposingTeamIndex].activePartyMembers
 
 			// Pair up remaining idle members with random rivals.
 			while (this.idleCrewmatePools[teamIndex].length > 0) {
