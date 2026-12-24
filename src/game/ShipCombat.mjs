@@ -1,21 +1,21 @@
 class ShipCombat {
 	/**
-	 * @param {[any[], any[]]} [fleets=[[], []]]
+	 * @param {[any[], any[]]} [rivalFleets=[[], []]]
 	 */
-	constructor(fleets = [[], []]) {
-		const [fleet01, fleet02] = fleets
-
-		if (!Array.isArray(fleets) || fleets.length !== 2 || fleets.some((fleet) => (!Array.isArray(fleet)))) {
+	constructor(rivalFleets = [[], []]) {
+		if (!Array.isArray(rivalFleets) || rivalFleets.length !== 2 || rivalFleets.some((fleet) => (!Array.isArray(fleet)))) {
 			throw new TypeError('Ship combat requires two fleet lists.')
 		}
 
+		const [fleet01, fleet02] = rivalFleets
+		// Ensure that fleets only have unique ships.
 		const combinedFleetSize = fleet01.length + fleet02.length
 		const numUniqueShips = new Set([...fleet01, ...fleet02]).size
 		if (combinedFleetSize !== numUniqueShips) {
-			throw new Error('Each ship must appear in only one fleet.')
+			throw new Error('Each ship must appear only once in either fleet.')
 		}
 
-		this.fleets = fleets
+		this.fleets = rivalFleets
 	}
 
 	getOtherFleet(fleet) {
