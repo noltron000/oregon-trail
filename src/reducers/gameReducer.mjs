@@ -1,84 +1,97 @@
-import Game from '../game/Game.mjs'
-import config from '../game/gameConfig.json' with {type: 'json'}
-import Skyship from '../game/Skyship.mjs'
+import Caravan from '../classes/Caravan.mjs'
+import Crewmate from '../classes/Crewmate.mjs'
+import Game from '../classes/Game.mjs'
+import Skyship from '../classes/Skyship.mjs'
+import config from '../data/gameConfig.json' with {type: 'json'}
 
 const createInitialState = () => {
-	const state = {
-		...config.initial,
-		log: [{day: 0, text: 'Salvation begins its voyage.'}],
-	}
-	const skyship = new Skyship(state)
-	return new Game(skyship, state)
+	const {crew, food, fuel, gold, ...shipStats} = config.initial
+	const ship = new Skyship({
+		...shipStats,
+		crew: Array.from({length: crew}, () => new Crewmate()),
+	})
+	return new Game(new Caravan({fleet: [ship], food, fuel, gold}))
 }
 
-const statesEqual = (left, right) => {
-	const keys = new Set([...Object.keys(left), ...Object.keys(right)])
-	for (const key of keys) {
-		if (key === 'skyship') {
-			if (!statesEqual(left.skyship, right.skyship)) return false
-		} else if (Array.isArray(left[key]) && Array.isArray(right[key])) {
-			if (
-				left[key].length !== right[key].length ||
-				left[key].some((value, index) => value !== right[key][index])
-			) {
-				return false
-			}
-		} else if (left[key] !== right[key]) {
-			return false
-		}
-	}
-	return true
+const copyCaravan = (caravan) => {
+	const fleet = caravan.fleet.map((ship) => {
+		const crew = ship.crew.map((crewmate) => {
+			const copy = new Crewmate({
+				name: crewmate.name,
+				hpMax: crewmate.hpMax,
+				hp: crewmate.hp,
+				attack: crewmate.attack,
+			})
+			copy.released = crewmate.released
+			return copy
+		})
+		const copy = new Skyship({
+			name: ship.name,
+			baseSpeed: ship.baseSpeed,
+			turboSpeed: ship.turboSpeed,
+			maxTurbo: ship.maxTurbo,
+			hpMax: ship.hpMax,
+			hp: ship.hp,
+			cannons: ship.cannons,
+			crew,
+		})
+		if (ship.sold) copy.sold = true
+		return copy
+	})
+	return new Caravan({
+		fleet,
+		food: caravan.food,
+		fuel: caravan.fuel,
+		gold: caravan.gold,
+		days: caravan.days,
+		distance: caravan.distance,
+	})
+}
+
+const copyGame = (game) => {
+	const copy = new Game(copyCaravan(game.caravan))
+	copy.fuelUse = game.fuelUse
+	copy.status = game.status
+	copy.message = game.message
+	copy.log = game.log.map((entry) => ({...entry}))
+	copy.encounter = game.encounter ? {...game.encounter} : null
+	if (copy.encounter?.enemy) copy.encounter.enemy = copyCaravan(copy.encounter.enemy)
+	return copy
 }
 
 const gameReducer = (state = createInitialState(), action) => {
-	if (action.type === 'RESET_GAME') {
-		return createInitialState()
-	}
+	if (action.type === 'RESET_GAME') return createInitialState()
 	if (state.status !== null) return state
-	const game = new Game(new Skyship(state.skyship), state)
+	if (!['SET_FUEL', 'ADVANCE_DAY', 'RESOLVE_ENCOUNTER', 'TRADE_SUPPLIES', 'REPAIR_HULL', 'HEAL_CREWMATE', 'LEAVE_SHOP'].includes(action.type)) return state
+
+	const game = copyGame(state)
 	switch (action.type) {
+		case 'SET_FUEL':
+			if (!Object.hasOwn(game.caravan.calculateFleetSpeedOptions(), action.payload)) {
+				throw new RangeError('Select a valid fuel allocation.')
+			}
+			game.fuelUse = action.payload
+			break
 		case 'ADVANCE_DAY':
-			game.advanceDay(action.payload)
-			break
-		case 'HIDE_MODAL':
-			game.leaveDock()
-			break
-		case 'BUY_SUPPLIES':
-			game.tradeSupplies(action.payload, true)
-			break
-		case 'SELL_SUPPLIES':
-			game.tradeSupplies(action.payload, false)
-			break
-		case 'HIRE_CREW':
-			game.hireCrew()
-			break
-		case 'SET_REACTOR':
-			game.setReactor(action.payload)
+			game.advanceDay(action.payload.chance, action.payload.shopChance)
 			break
 		case 'RESOLVE_ENCOUNTER':
-			if (game.encounter?.type === 'ATTACK') {
-				game.resolveAttack(action.payload.choice, action.payload.roll)
-			}
+			game.resolveEncounter()
 			break
-		default:
-			return state
+		case 'TRADE_SUPPLIES':
+			game.tradeSupplies(action.payload.resource, action.payload.buying, action.payload.shipIndex, action.payload.crewIndex)
+			break
+		case 'REPAIR_HULL':
+			game.repairHull(action.payload.shipIndex)
+			break
+		case 'HEAL_CREWMATE':
+			game.healCrewmate(action.payload.shipIndex, action.payload.crewIndex)
+			break
+		case 'LEAVE_SHOP':
+			game.leaveShop()
+			break
 	}
-	const nextState = statesEqual(game.serialize(), state.serialize()) ? state : game
-	const logAction = [
-		'ADVANCE_DAY',
-		'RESOLVE_ENCOUNTER',
-		'BUY_SUPPLIES',
-		'SELL_SUPPLIES',
-		'HIRE_CREW',
-	].includes(action.type)
-	if (
-		nextState !== state &&
-		nextState.message &&
-		(logAction || (action.type === 'HIDE_MODAL' && nextState.status !== state.status))
-	) {
-		nextState.log = [...state.log, {day: nextState.duration, text: nextState.message}].slice(-30)
-	}
-	return nextState
+	return game
 }
 
 export {createInitialState}

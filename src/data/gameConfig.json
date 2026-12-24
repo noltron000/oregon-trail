@@ -1,7 +1,8 @@
 {
 	"hungerLvl": 15,
 	"defaultReactor": 2,
-	"eventRate": 1,
+	"eventRate": 0.2,
+	"shopRate": 0.2,
 	"enemyFirepowerAvg": 9,
 	"enemyGoldAvg": 5,
 	"finalMile": 1000,
@@ -12,10 +13,20 @@
 		"fuel": 40,
 		"gold": 7,
 		"cannons": 3,
+		"hpMax": 20,
+		"baseSpeed": 100,
+		"turboSpeed": 50,
+		"maxTurbo": 6,
 		"plating": 2,
 		"maxWeight": 1000000,
 		"maxSpeed": 430,
 		"reactor": 2,
 		"eatRate": 15
+	},
+	"enemy": {
+		"name": "Sky bandits",
+		"crew": 3,
+		"hpMax": 10,
+		"cannons": 2
 	}
 }
