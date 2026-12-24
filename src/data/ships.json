@@ -1,0 +1,130 @@
+{
+	"common": [
+		{
+			"name": "Courier",
+			"basePrice": 350,
+			"sellRate": 0.65,
+			"baseSpeed": 100,
+			"turboSpeed": 50,
+			"maxTurbo": 6,
+			"hpMax": 20,
+			"cannons": 3,
+			"maxCannons": 5,
+			"maxCrew": 12
+		},
+		{
+			"name": "Brig",
+			"basePrice": 475,
+			"sellRate": 0.65,
+			"baseSpeed": 90,
+			"turboSpeed": 45,
+			"maxTurbo": 6,
+			"hpMax": 26,
+			"cannons": 4,
+			"maxCannons": 6,
+			"maxCrew": 12
+		}
+	],
+	"strong": [
+		{
+			"name": "Galleon",
+			"basePrice": 750,
+			"sellRate": 0.65,
+			"baseSpeed": 85,
+			"turboSpeed": 40,
+			"maxTurbo": 6,
+			"hpMax": 40,
+			"cannons": 6,
+			"maxCannons": 10,
+			"maxCrew": 20
+		},
+		{
+			"name": "Dreadnought",
+			"basePrice": 1050,
+			"sellRate": 0.65,
+			"baseSpeed": 75,
+			"turboSpeed": 35,
+			"maxTurbo": 6,
+			"hpMax": 50,
+			"cannons": 8,
+			"maxCannons": 12,
+			"maxCrew": 30
+		}
+	],
+	"efficient": [
+		{
+			"name": "Swiftwing",
+			"basePrice": 300,
+			"sellRate": 0.65,
+			"baseSpeed": 130,
+			"turboSpeed": 65,
+			"maxTurbo": 5,
+			"hpMax": 16,
+			"cannons": 2,
+			"maxCannons": 4,
+			"maxCrew": 6
+		},
+		{
+			"name": "Windrunner",
+			"basePrice": 330,
+			"sellRate": 0.65,
+			"baseSpeed": 115,
+			"turboSpeed": 75,
+			"maxTurbo": 5,
+			"hpMax": 18,
+			"cannons": 2,
+			"maxCannons": 4,
+			"maxCrew": 8
+		}
+	],
+	"light": [
+		{
+			"name": "Skiff",
+			"basePrice": 90,
+			"sellRate": 0.5,
+			"baseSpeed": 90,
+			"turboSpeed": 40,
+			"maxTurbo": 4,
+			"hpMax": 3,
+			"cannons": 2,
+			"maxCannons": 3,
+			"maxCrew": 8
+		},
+		{
+			"name": "Cutter",
+			"basePrice": 100,
+			"sellRate": 0.35,
+			"baseSpeed": 85,
+			"turboSpeed": 8,
+			"maxTurbo": 16,
+			"hpMax": 10,
+			"cannons": 2,
+			"maxCannons": 3,
+			"maxCrew": 8
+		},
+		{
+			"name": "Sloop",
+			"basePrice": 70,
+			"sellRate": 0.75,
+			"baseSpeed": 80,
+			"turboSpeed": 45,
+			"maxTurbo": 4,
+			"hpMax": 10,
+			"cannons": 1,
+			"maxCannons": 1,
+			"maxCrew": 8
+		},
+		{
+			"name": "Schooner",
+			"basePrice": 105,
+			"sellRate": 0.4,
+			"baseSpeed": 75,
+			"turboSpeed": 35,
+			"maxTurbo": 4,
+			"hpMax": 12,
+			"cannons": 2,
+			"maxCannons": 3,
+			"maxCrew": 4
+		}
+	]
+}
