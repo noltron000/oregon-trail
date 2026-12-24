@@ -4,9 +4,9 @@ class Crewmate {
 
 	constructor({
 		name = '',
-		hpMax = 0,
+		hpMax = 10,
 		hp = hpMax,
-		attack = 0,
+		attack = 6,
 	} = {}) {
 		this.name = name
 		this.hpMax = hpMax
@@ -45,6 +45,10 @@ class Crewmate {
 		else {
 			this.#released = !!wasReleased
 		}
+	}
+
+	rollDamage() {
+		return Math.ceil((Math.random() * this.attack))
 	}
 }
 

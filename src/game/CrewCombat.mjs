@@ -147,7 +147,7 @@ class CrewCombat {
 			const targets = groups.find((otherGroup) => (otherGroup !== group))
 			for (const crewmate of group) {
 				const target = targets[Math.floor(Math.random() * targets.length)]
-				const damage = (damageRecord.get(target) ?? 0) + crewmate.attack
+				const damage = (damageRecord.get(target) ?? 0) + crewmate.rollDamage()
 				damageRecord.set(target, damage)
 			}
 		}
