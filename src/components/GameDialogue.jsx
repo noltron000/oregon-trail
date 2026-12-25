@@ -1,11 +1,11 @@
 import {useLayoutEffect, useRef} from 'react'
 import items from '../data/items.json' with {type: 'json'}
 import FleetManagement from './FleetManagement.jsx'
-import {confirmAction} from './gameUi.mjs'
 
-const GameDialogue = ({game, dispatch}) => {
+const GameDialogue = ({game, dispatch, shopVisible, onCloseShop}) => {
 	const dialogRef = useRef(null)
-	const modalVisible = game.status === null && game.encounter !== null
+	const modalVisible = game.status === null && game.encounter !== null &&
+		(game.encounter.type !== 'SHOP' || shopVisible)
 	const gold = game.caravan.gold
 	const enemy = game.encounter?.type === 'ATTACK' ? game.encounter.enemy : null
 
@@ -26,6 +26,7 @@ const GameDialogue = ({game, dispatch}) => {
 			aria-labelledby='encounter-description'
 			onCancel={(event) => {
 				event.preventDefault()
+				if (game.encounter?.type === 'SHOP') onCloseShop()
 			}}
 		>
 			<div className='view game-popup'>
@@ -69,19 +70,8 @@ const GameDialogue = ({game, dispatch}) => {
 						<FleetManagement game={game} dispatch={dispatch} />
 						<div className='dialogue-footer'>
 							<span className='muted' role='status'>{game.message}</span>
-							<button className='game-button' type='button'
-								onClick={() => {
-									if (game.caravan.activePartyMembers.length > 0) {
-										dispatch({type: 'LEAVE_SHOP'})
-									}
-									else {
-										confirmAction('There are no active crewmates. Leaving will end the expedition. Leave anyway?', () => {
-											dispatch({type: 'LEAVE_SHOP'})
-										})
-									}
-								}}
-							>
-								Leave shop
+							<button className='game-button' type='button' onClick={onCloseShop}>
+								Close
 							</button>
 						</div>
 					</>

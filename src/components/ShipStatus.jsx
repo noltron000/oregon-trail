@@ -4,16 +4,22 @@ const ShipStatus = ({game}) => {
 	const caravan = game.caravan
 	return (
 		<>
-			<section className='panel' aria-labelledby='progress-heading'>
-				<div className='panel-heading'>
+			<section className='panel journey-panel' aria-labelledby='progress-heading'>
+				<header className='panel-heading'>
 					<h2 className='section-title' id='progress-heading'>Your journey</h2>
 					<span className='muted'>The road ahead</span>
-				</div>
-				<div className='route-summary'>
+				</header>
+				<p className='route-summary'>
 					<strong>{caravan.distance.toLocaleString()} miles</strong>
 					<span className='muted'>of {config.finalMile.toLocaleString()} miles</span>
-				</div>
+				</p>
 				<progress value={caravan.distance} max={config.finalMile} aria-label='Distance traveled' />
+			</section>
+			<section className='panel caravan-panel' aria-labelledby='caravan-heading'>
+				<header className='panel-heading'>
+					<h2 className='section-title' id='caravan-heading'>Your caravan</h2>
+					<span className='muted'>{caravan.activeShips.length} active ships</span>
+				</header>
 				<dl className='resource-grid'>
 					<div><dt>Active crew</dt><dd>{caravan.activePartyMembers.length}</dd></div>
 					<div><dt>Food</dt><dd>{caravan.food.toLocaleString()}</dd></div>

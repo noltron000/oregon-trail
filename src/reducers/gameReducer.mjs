@@ -12,7 +12,7 @@ const createInitialState = () => {
 const gameReducer = (state = createInitialState(), action) => {
 	if (action.type === 'RESET_GAME') return createInitialState()
 	if (state.status !== null) return state
-	if (!['SET_FUEL', 'ADVANCE_DAY', 'RESOLVE_ENCOUNTER', 'TRADE_SUPPLIES', 'REPAIR_HULL', 'HEAL_CREWMATE', 'LEAVE_SHOP',
+	if (!['SET_FUEL', 'ADVANCE_DAY', 'RESOLVE_ENCOUNTER', 'TRADE_SUPPLIES', 'REPAIR_HULL', 'HEAL_CREWMATE',
 		'MOVE_CREW', 'MOVE_CANNON', 'ABANDON_CREW', 'ABANDON_SHIP', 'SELL_SHIP'].includes(action.type)) return state
 
 	const game = state.copy()
@@ -60,9 +60,6 @@ const gameReducer = (state = createInitialState(), action) => {
 			break
 		case 'HEAL_CREWMATE':
 			game.recordMessage(game.shop.healCrewmate(action.payload.shipIndex, action.payload.crewIndex))
-			break
-		case 'LEAVE_SHOP':
-			game.leaveShop()
 			break
 	}
 	if (action.type === 'ABANDON_SHIP' || action.type === 'SELL_SHIP') {

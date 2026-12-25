@@ -101,19 +101,6 @@ class Game {
 		return new Shop(this.caravan)
 	}
 
-	leaveShop() {
-		if (this.encounter?.type !== 'SHOP') throw new Error('The caravan is not at a shop.')
-		this.encounter = null
-		if (this.caravan.activePartyMembers.length === 0) {
-			this.status = false
-			this.recordMessage('No active crewmates remain.')
-		}
-		else {
-			this.recordMessage('The caravan left the supply dock.')
-			this.checkSupplies()
-		}
-	}
-
 	checkDockSupplies() {
 		if (this.encounter?.type === 'SHOP' && this.caravan.activeShips.length === 1 &&
 			this.caravan.activePartyMembers.length === 1 && !this.shop.canObtainDepartureSupplies()) {
