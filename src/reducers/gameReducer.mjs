@@ -25,6 +25,8 @@ const copyCaravan = (caravan) => {
 		})
 		const copy = new Skyship({
 			name: ship.name,
+			basePrice: ship.basePrice,
+			sellRate: ship.sellRate,
 			baseSpeed: ship.baseSpeed,
 			turboSpeed: ship.turboSpeed,
 			maxTurbo: ship.maxTurbo,
@@ -62,10 +64,34 @@ const copyGame = (game) => {
 const gameReducer = (state = createInitialState(), action) => {
 	if (action.type === 'RESET_GAME') return createInitialState()
 	if (state.status !== null) return state
-	if (!['SET_FUEL', 'ADVANCE_DAY', 'RESOLVE_ENCOUNTER', 'TRADE_SUPPLIES', 'REPAIR_HULL', 'HEAL_CREWMATE', 'LEAVE_SHOP'].includes(action.type)) return state
+	if (!['SET_FUEL', 'ADVANCE_DAY', 'RESOLVE_ENCOUNTER', 'TRADE_SUPPLIES', 'REPAIR_HULL', 'HEAL_CREWMATE', 'LEAVE_SHOP',
+		'MOVE_CREW', 'MOVE_CANNON', 'ABANDON_CREW', 'ABANDON_SHIP', 'SELL_SHIP'].includes(action.type)) return state
 
 	const game = copyGame(state)
+	if (['MOVE_CREW', 'MOVE_CANNON', 'ABANDON_CREW', 'ABANDON_SHIP'].includes(action.type) &&
+		game.encounter && game.encounter.type !== 'SHOP') {
+		throw new Error('Cannot manage the fleet during an attack.')
+	}
 	switch (action.type) {
+		case 'MOVE_CREW':
+			game.caravan.moveCrewmate(action.payload.shipIndex, action.payload.crewIndex, action.payload.targetShipIndex)
+			game.recordMessage('Moved a crewmate.')
+			break
+		case 'MOVE_CANNON':
+			game.caravan.moveCannon(action.payload.shipIndex, action.payload.targetShipIndex)
+			game.recordMessage('Moved a cannon.')
+			break
+		case 'ABANDON_CREW':
+			game.caravan.abandonCrewmate(action.payload.shipIndex, action.payload.crewIndex)
+			game.recordMessage('Abandoned a crewmate.')
+			break
+		case 'ABANDON_SHIP':
+			game.caravan.abandonShip(action.payload.shipIndex)
+			game.recordMessage('Abandoned a ship.')
+			break
+		case 'SELL_SHIP':
+			game.recordMessage(game.shop.sellShip(action.payload.shipIndex))
+			break
 		case 'SET_FUEL':
 			if (!Object.hasOwn(game.caravan.calculateFleetSpeedOptions(), action.payload)) {
 				throw new RangeError('Select a valid fuel allocation.')
@@ -90,6 +116,12 @@ const gameReducer = (state = createInitialState(), action) => {
 		case 'LEAVE_SHOP':
 			game.leaveShop()
 			break
+	}
+	if (action.type === 'ABANDON_SHIP' || action.type === 'SELL_SHIP') {
+		const speedOptions = game.caravan.calculateFleetSpeedOptions()
+		if (Object.keys(speedOptions).length > 0 && !Object.hasOwn(speedOptions, game.fuelUse)) {
+			game.fuelUse = Number(Object.keys(speedOptions)[0])
+		}
 	}
 	return game
 }

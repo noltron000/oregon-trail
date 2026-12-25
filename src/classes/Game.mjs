@@ -19,6 +19,7 @@ class Game {
 		if (this.encounter) return 'Resolve the encounter before sailing.'
 		if (this.caravan.activeShips.length === 0) return 'No active ships remain.'
 		if (this.caravan.activePartyMembers.length === 0) return 'No active crewmates remain.'
+		if (this.caravan.activeShips.some((ship) => (ship.activeCrew.length === 0))) return 'Crew or abandon ships without active crew before sailing.'
 		const speedOptions = this.caravan.calculateFleetSpeedOptions()
 		if (!Object.hasOwn(speedOptions, this.fuelUse)) return 'Select a valid fuel allocation.'
 		if (this.caravan.fuel < this.fuelUse) return 'Not enough fuel for this speed.'

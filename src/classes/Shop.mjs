@@ -37,7 +37,7 @@ class Shop {
 		}
 		this.caravan.gold += buying ? -price : price
 		return resource === 'crew'
-			? (buying ? 'Hired a crewmate.' : 'Released a crewmate.')
+			? (buying ? 'Hired a crewmate.' : 'Sold a crewmate.')
 			: `${buying ? 'Bought' : 'Sold'} ${item.label.toLowerCase()}.`
 	}
 
@@ -49,6 +49,19 @@ class Shop {
 		ship.hp = Math.min(ship.hpMax, ship.hp + item.repairAmount)
 		this.caravan.gold -= item.basePrice
 		return 'Repaired the ship hull.'
+	}
+
+	sellShip(shipIndex) {
+		const ship = this.#shopShip(shipIndex)
+		if (ship.activeCrew.length > 0) throw new RangeError("Move or release the ship's crew first.")
+		if (!Number.isFinite(ship.basePrice) || ship.basePrice <= 0 ||
+			!Number.isFinite(ship.sellRate) || ship.sellRate <= 0 || ship.sellRate > 1) {
+			throw new RangeError('This ship cannot be sold.')
+		}
+		const price = Math.round(ship.basePrice * ship.sellRate)
+		ship.sold = true
+		this.caravan.gold += price
+		return `Sold the ship for ${price} gold.`
 	}
 
 	healCrewmate(shipIndex, crewIndex) {

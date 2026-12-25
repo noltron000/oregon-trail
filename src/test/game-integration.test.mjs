@@ -199,6 +199,55 @@ test('shop actions target the selected ship and active crewmate', () => {
 	assert.throws(() => reducer(next, {type: 'HEAL_CREWMATE', payload: {shipIndex: 0, crewIndex: 1}}), /active crewmate/)
 })
 
+test('crew and cannons can move between ships without mutating earlier states', () => {
+	const initial = createFixture()
+	initial.caravan.fleet.push(new Skyship({name: 'Skiff', hpMax: 10, maxCrew: 2, maxCannons: 3, cannons: 1, crew: [new Crewmate()]}))
+	const move = (state, type, shipIndex, targetShipIndex, crewIndex = 0) => reducer(state, {
+		type, payload: {shipIndex, targetShipIndex, crewIndex},
+	})
+	const crewMoved = move(initial, 'MOVE_CREW', 0, 1)
+	const cannonMoved = move(crewMoved, 'MOVE_CANNON', 0, 1)
+	assert.deepEqual(cannonMoved.caravan.fleet.map((ship) => ship.activeCrew.length), [7, 2])
+	assert.deepEqual(cannonMoved.caravan.fleet.map((ship) => ship.cannons), [1, 2])
+	assert.deepEqual(initial.caravan.fleet.map((ship) => ship.activeCrew.length), [8, 1])
+	assert.throws(() => move(cannonMoved, 'MOVE_CREW', 0, 1), /crew capacity/)
+	assert.throws(() => move(cannonMoved, 'MOVE_CANNON', 0, 0), /different destination/)
+	assert.throws(() => move(cannonMoved, 'MOVE_CREW', 0, 1, 99), /active crewmate/)
+	assert.throws(() => move(move(cannonMoved, 'MOVE_CANNON', 0, 1), 'MOVE_CANNON', 0, 1), /cannons|capacity/)
+	initial.encounter = {type: 'ATTACK', enemy: new Caravan()}
+	assert.throws(() => move(initial, 'MOVE_CREW', 0, 1), /during an attack/)
+})
+
+test('empty ships block departure and can be abandoned after moving or abandoning crew', () => {
+	const initial = createFixture()
+	initial.caravan.fleet.push(new Skyship({hpMax: 10, crew: [new Crewmate()]}))
+	assert.throws(() => reducer(initial, {type: 'ABANDON_SHIP', payload: {shipIndex: 1}}), /crew first/)
+	const empty = reducer(initial, {type: 'ABANDON_CREW', payload: {shipIndex: 1, crewIndex: 0}})
+	assert.match(empty.findDepartureError(), /ships without active crew/)
+	assert.throws(() => empty.advanceDay(1, 1), /ships without active crew/)
+	const next = reducer(empty, {type: 'ABANDON_SHIP', payload: {shipIndex: 1}})
+	assert.equal(next.caravan.fleet[1].destroyed, true)
+	assert.equal(next.caravan.activeShips.length, 1)
+	assert.equal(next.findDepartureError(), null)
+	assert.equal(initial.caravan.fleet[1].active, true)
+	assert.equal(empty.caravan.fleet[1].destroyed, false)
+	assert.equal(reducer(next, {type: 'SET_FUEL', payload: 2}).caravan.fleet[1].destroyed, true)
+})
+
+test('empty ships can be sold at a shop for their preset value', () => {
+	const initial = createFixture()
+	initial.caravan.fleet.push(new Skyship({name: 'Skiff', hpMax: 10, basePrice: 90, sellRate: 0.5}))
+	const sell = (state, shipIndex) => reducer(state, {type: 'SELL_SHIP', payload: {shipIndex}})
+	assert.throws(() => sell(initial, 1), /not at a shop/)
+	initial.encounter = {type: 'SHOP'}
+	assert.throws(() => sell(initial, 0), /crew first/)
+	const next = sell(initial, 1)
+	assert.equal(next.caravan.gold, initial.caravan.gold + 45)
+	assert.equal(next.caravan.fleet[1].sold, true)
+	assert.equal(initial.caravan.fleet[1].sold, false)
+	assert.equal(reducer(next, {type: 'LEAVE_SHOP'}).caravan.fleet[1].sold, true)
+})
+
 test('invalid actions and insufficient supplies are rejected without mutation', () => {
 	const initial = createFixture()
 	for (const fuel of [0, 7]) {
