@@ -2,8 +2,26 @@ class Skyship {
 	#hp
 	#sold
 
+	/**
+	 * @param {object} [options]
+	 * ---
+	 * @param {string} [options.name]
+	 * @param {number} [options.basePrice]
+	 * @param {number} [options.sellRate]
+	 * @param {number} [options.baseSpeed]
+	 * @param {number} [options.turboSpeed]
+	 * @param {number} [options.maxTurbo]
+	 * @param {number} [options.hpMax]
+	 * @param {number} [options.hp]
+	 * @param {number} [options.cannons]
+	 * @param {number} [options.maxCannons]
+	 * @param {any[]} [options.crew]
+	 * @param {number} [options.maxCrew]
+	 */
 	constructor({
 		name = '',
+		basePrice = 0,
+		sellRate = 0,
 		baseSpeed = 0,
 		turboSpeed = 0,
 		maxTurbo = 1,
@@ -15,6 +33,8 @@ class Skyship {
 		maxCrew = 12,
 	} = {}) {
 		this.name = name
+		this.basePrice = basePrice
+		this.sellRate = sellRate
 		this.baseSpeed = baseSpeed
 		this.turboSpeed = turboSpeed
 		this.maxTurbo = maxTurbo

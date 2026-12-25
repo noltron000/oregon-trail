@@ -21,7 +21,11 @@ The app entry point is [src/App.jsx](./src/App.jsx).
 [Game](./src/classes/Game.mjs) coordinates travel and encounters using the
 caravan and combat classes; [Shop](./src/classes/Shop.mjs) handles trades and
 repairs. Starting values and encounter probabilities are in
-[gameConfig.json](./src/data/gameConfig.json).
+[gameConfig.json](./src/data/gameConfig.json); ship presets are in
+[ships.json](./src/data/ships.json).
+Each expedition starts with random ship presets worth up to 500 gold, two crew
+per ship plus two shared crew, and 10 fuel per ship. Unused fleet budget is
+discarded.
 
 ## Blog Post
 Check out my blog post at [Medium](https://medium.com/p/b699ac212e9b/edit)

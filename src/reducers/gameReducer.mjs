@@ -5,12 +5,10 @@ import Skyship from '../classes/Skyship.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 
 const createInitialState = () => {
-	const {crew, food, fuel, gold, ...shipStats} = config.initial
-	const ship = new Skyship({
-		...shipStats,
-		crew: Array.from({length: crew}, () => new Crewmate()),
-	})
-	return new Game(new Caravan({fleet: [ship], food, fuel, gold}))
+	const game = new Game(Caravan.generateNewCaravan(config.initial.fleetBudget))
+	const speedOptions = game.caravan.calculateFleetSpeedOptions()
+	if (!Object.hasOwn(speedOptions, game.fuelUse)) game.fuelUse = Number(Object.keys(speedOptions)[0])
+	return game
 }
 
 const copyCaravan = (caravan) => {

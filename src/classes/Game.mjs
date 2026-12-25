@@ -1,9 +1,7 @@
 import Caravan from './Caravan.mjs'
-import Crewmate from './Crewmate.mjs'
 import CrewCombat from './CrewCombat.mjs'
 import ShipCombat from './ShipCombat.mjs'
 import Shop from './Shop.mjs'
-import Skyship from './Skyship.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 
 class Game {
@@ -12,7 +10,7 @@ class Game {
 		this.fuelUse = config.defaultReactor
 		this.status = null
 		this.encounter = null
-		this.message = 'Salvation begins its voyage.'
+		this.message = 'The caravan begins its voyage.'
 		this.log = [{day: this.caravan.days, text: this.message}]
 	}
 
@@ -43,12 +41,7 @@ class Game {
 			this.recordMessage('The caravan reached its destination!')
 		}
 		else if (chance < config.eventRate) {
-			const {crew, ...shipStats} = config.enemy
-			const enemyShip = new Skyship({
-				...shipStats,
-				crew: Array.from({length: crew}, () => new Crewmate()),
-			})
-			this.encounter = {type: 'ATTACK', enemy: new Caravan({fleet: [enemyShip]})}
+			this.encounter = {type: 'ATTACK', enemy: Caravan.generateNewCaravan(config.enemy.fleetBudget)}
 			this.recordMessage('Sky bandits are attacking the caravan.')
 		}
 		else if (shopChance < config.shopRate) {

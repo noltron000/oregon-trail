@@ -1,6 +1,21 @@
+import Crewmate from './Crewmate.mjs'
+import Skyship from './Skyship.mjs'
+import config from '../data/gameConfig.json' with {type: 'json'}
+import ships from '../data/ships.json' with {type: 'json'}
+
 const FOOD_RATE = 3
 
 class Caravan {
+	/**
+	 * @param {object} [options]
+	 * ---
+	 * @param {Skyship[]} [options.fleet]
+	 * @param {number} [options.gold]
+	 * @param {number} [options.food]
+	 * @param {number} [options.fuel]
+	 * @param {number} [options.days]
+	 * @param {number} [options.distance]
+	 */
 	constructor({
 		fleet = [],
 		gold = 0,
@@ -15,6 +30,59 @@ class Caravan {
 		this.fuel = fuel
 		this.days = days
 		this.distance = distance
+	}
+
+	static generateNewCaravan(gold = 500) {
+		if (!Number.isFinite(gold) || gold < 0) {
+			throw new RangeError('Fleet budget must be a nonnegative finite number.')
+		}
+
+		const {
+			crew,
+			food,
+			crewPerShip,
+			fuelPerShip,
+			gold: startingGold,
+		} = config.initial
+
+		const shipOptions = Object.values(ships).flat()
+		const fleet = []
+		let budget = gold
+		while (true) {
+			// Determine which ships are affordable...
+			const affordableOptions = shipOptions.filter(({basePrice}) => (basePrice <= budget))
+			if (affordableOptions.length === 0) break
+
+			// Chose a random affordable ship.
+			const chosenShip = affordableOptions[Math.floor(Math.random() * affordableOptions.length)]
+			const crew = Array.from({length: crewPerShip}, () => new Crewmate())
+
+			// Create a new ship based on the chosen preset.
+			const ship = new Skyship({
+				...chosenShip,
+				crew: crew,
+			})
+
+			fleet.push(ship)
+			budget -= chosenShip.basePrice
+		}
+
+		if (fleet.length === 0) throw new RangeError('The caravan budget cannot afford a single ship.')
+
+		for (let index = 0; index < crew; index++) {
+			const available = fleet.filter((ship) => (ship.crew.length < ship.maxCrew))
+			if (available.length === 0) throw new RangeError('Fleet does not have enough crew capacity.')
+			available[index % available.length].crew.push(new Crewmate())
+		}
+
+		const startingFuel = fuelPerShip * fleet.length + 10
+
+		return new Caravan({
+			fleet,
+			food,
+			fuel: startingFuel,
+			gold: startingGold
+		})
 	}
 
 	/* Party Getter: Obtains all crew members on all ships in this Caravan. */
