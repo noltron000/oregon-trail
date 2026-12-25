@@ -6,6 +6,7 @@ import Game from '../classes/Game.mjs'
 import Skyship from '../classes/Skyship.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 import ships from '../data/ships.json' with {type: 'json'}
+import {confirmAction, getCombatReport, getVoyageEstimates} from '../components/gameUi.mjs'
 import reducer, {createInitialState} from '../reducers/gameReducer.mjs'
 
 const createFixture = () => new Game(new Caravan({
@@ -15,6 +16,43 @@ const createFixture = () => new Game(new Caravan({
 	})],
 	food: 2000, fuel: 40, gold: 7,
 }))
+
+test('voyage estimates use current speed and supplies and handle unavailable travel', () => {
+	const game = createFixture()
+	assert.deepEqual(getVoyageEstimates(game, game.caravan.calculateFleetSpeedOptions()), {
+		speed: 150, foodPerDay: 24, daysToDestination: 7, foodDays: 83, fuelDays: 20,
+	})
+	game.caravan.fleet = []
+	game.fuelUse = 0
+	assert.deepEqual(getVoyageEstimates(game, game.caravan.calculateFleetSpeedOptions()), {
+		speed: undefined, foodPerDay: 0, daysToDestination: null, foodDays: null, fuelDays: null,
+	})
+})
+
+test('combat summaries report hull, crew, and ship losses', () => {
+	const before = createFixture()
+	const after = createFixture()
+	for (const game of [before, after]) {
+		game.caravan.fleet.push(new Skyship({hpMax: 10, crew: [new Crewmate()]}))
+	}
+	after.caravan.fleet[0].hp = 16
+	after.caravan.fleet[0].crew[0].hp = 0
+	after.caravan.fleet[1].hp = 0
+	after.caravan.fleet[1].crew[0].hp = 0
+	assert.deepEqual(getCombatReport(before, after), {hullDamage: 14, crewLost: 2, shipsLost: 1})
+})
+
+test('confirmations execute irreversible actions only when accepted', () => {
+	const initial = createFixture()
+	let next = initial
+	const action = () => {next = reducer(initial, {type: 'ABANDON_CREW', payload: {shipIndex: 0, crewIndex: 0}})}
+	const prompt = 'Abandon this crewmate?'
+	confirmAction(prompt, action, (message) => {assert.equal(message, prompt); return false})
+	assert.equal(next, initial)
+	confirmAction(prompt, action, () => true)
+	assert.equal(next.caravan.fleet[0].crew[0].released, true)
+	assert.equal(initial.caravan.fleet[0].crew[0].released, false)
+})
 
 test('starting fleets use the budget and provide crew and fuel', (context) => {
 	const random = context.mock.method(Math, 'random', () => 0)

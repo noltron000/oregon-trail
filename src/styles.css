@@ -1,150 +1,632 @@
-.view {
-	align-items: stretch;
-	display: flex;
-	flex-basis: auto;
-	flex-direction: column;
-	flex-shrink: 0;
-	min-width: 0;
-	position: relative;
+:root {
+	color: #17323a;
+	background: #e9eee9;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	font-synthesis: none;
 }
 
-.view,
-.text,
-.game-button,
-.game-dialogue {
+* {
 	box-sizing: border-box;
 }
 
-.text,
-.game-button {
-	font:
-		14px -apple-system,
-		BlinkMacSystemFont,
-		'Segoe UI',
-		Roboto,
-		Helvetica,
-		Arial,
-		sans-serif;
+body {
+	background: #e9eee9;
+}
+
+button, select {
+	font: inherit;
+}
+
+button:focus-visible, select:focus-visible, summary:focus-visible {
+	outline: 3px solid #d7853c;
+	outline-offset: 3px;
+}
+
+.view {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
 }
 
 .text {
-	color: #000;
-	flex-shrink: 0;
 	margin: 0;
-	min-width: 0;
-	overflow-wrap: break-word;
-	position: relative;
-	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
-.ship-stats > div {
+.game-screen {
+	background: radial-gradient(ellipse at 80% 0%, #d2e3dc, transparent 48%), #e9eee9;
+	flex: 1;
+	min-height: 100%;
+}
+
+.title-screen {
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	text-align: center;
+}
+
+.title-card {
+	background: #fffdf7;
+	border: 1px solid #d8dfd8;
+	border-radius: 20px;
+	box-shadow: 0 18px 48px #17323a1c;
+	max-width: 480px;
+	padding: clamp(32px, 7vw, 64px);
+	width: 100%;
+}
+
+.eyebrow {
+	color: #638077;
+	font-size: 0.72rem;
+	font-weight: 750;
+	letter-spacing: 0.14em;
+	margin: 0 0 8px;
+	text-transform: uppercase;
+}
+
+.game-title {
+	font-family: Georgia, serif;
+	font-size: clamp(2.2rem, 5vw, 3.2rem);
+	font-weight: 400;
+	letter-spacing: -0.035em;
+	line-height: 1.05;
+	margin: 0;
+}
+
+.title-description, .muted {
+	color: #56716f;
+	line-height: 1.5;
+}
+
+.title-description {
+	margin: 18px 0 28px;
+}
+
+.voyage-screen {
+	padding: clamp(16px, 3vw, 36px);
+}
+
+.dashboard {
+	margin: 0 auto;
+	max-width: 1300px;
+	width: 100%;
+}
+
+.voyage-header {
+	align-items: end;
+	display: flex;
+	gap: 20px;
+	justify-content: space-between;
+	margin-bottom: 24px;
+}
+
+.voyage-header .game-title {
+	font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+.voyage-header .header-day {
+	color: #4a6864;
+	font-size: 0.85rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.dashboard-grid {
+	align-items: start;
+	display: grid;
+	gap: 18px;
+	grid-template-columns: minmax(0, 1fr) minmax(300px, 370px);
+}
+
+.dashboard-main, .dashboard-side {
+	display: grid;
+	gap: 18px;
+	min-width: 0;
+}
+
+.panel {
+	background: #fffdf7;
+	border: 1px solid #d8dfd8;
+	border-radius: 14px;
+	box-shadow: 0 5px 20px #17323a0b;
+	min-width: 0;
+	padding: clamp(18px, 2.2vw, 26px);
+}
+
+.panel-heading {
+	align-items: baseline;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0 0.25em;
+	gap: 8px 16px;
+	justify-content: space-between;
+	margin-bottom: 18px;
 }
 
-.ship-stats dd {
+.section-title {
+	color: #1a373b;
+	font-family: Georgia, serif;
+	font-size: 1.35rem;
+	font-weight: 400;
+	line-height: 1.2;
 	margin: 0;
 }
 
-.ship-stats progress {
+.panel-heading .muted, .helper-text {
+	font-size: 0.83rem;
+	margin: 0;
+}
+
+.route-summary {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: space-between;
+	margin-bottom: 10px;
+}
+
+.route-summary strong {
+	font-size: 1.4rem;
+}
+
+progress {
+	accent-color: #347d72;
 	display: block;
+	height: 12px;
+	width: 100%;
+}
+
+.resource-grid {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin: 22px 0 0;
+}
+
+.resource-grid > div {
+	background: #f0f5ef;
+	border-radius: 9px;
+	min-width: 0;
+	padding: 13px;
+}
+
+.resource-grid dt {
+	color: #56716f;
+	font-size: 0.74rem;
+	font-weight: 700;
+	letter-spacing: 0.035em;
+	text-transform: uppercase;
+}
+
+.resource-grid dd {
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 4px 0 0;
+	overflow-wrap: anywhere;
+}
+
+.fleet-list {
+	display: grid;
+	gap: 12px;
+}
+
+.ship-card {
+	border: 1px solid #dfe7df;
+	border-radius: 10px;
+	min-width: 0;
+	padding: 15px;
+}
+
+.ship-card header {
+	align-items: baseline;
+	display: flex;
+	gap: 10px;
+	justify-content: space-between;
+}
+
+.ship-card h3 {
+	font-size: 1rem;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.ship-state {
+	color: #397162;
+	font-size: 0.72rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.ship-state.inactive, .ship-state.warning {
+	color: #a44c32;
+}
+
+.ship-card p {
+	color: #56716f;
+	font-size: 0.83rem;
+	line-height: 1.55;
+	margin: 8px 0 0;
+}
+
+.manage-ship-button {
+	margin-top: 12px;
+}
+
+.ship-dialogue-heading {
+	align-items: center;
+	background: #fffdf7;
+	display: flex;
+	gap: 12px;
+	justify-content: space-between;
+	padding: 8px 0;
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+
+.ship-dialogue-heading h2 {
+	overflow-wrap: anywhere;
+}
+
+.ship-dialogue .game-popup > p {
+	margin: 0;
+}
+
+.ship-actions, .ship-disposal {
+	margin-top: 14px;
+}
+
+.crew-list {
+	border-top: 1px solid #dfe7df;
+	display: grid;
+	gap: 8px;
+	margin-top: 14px;
+	padding-top: 14px;
+}
+
+.crew-list h4 {
+	font-size: 0.88rem;
+	margin: 0;
+}
+
+.crew-card, .transfer-choices {
+	background: #f3f6f0;
+	border-radius: 8px;
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	padding: 10px;
+}
+
+.crew-heading {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.83rem;
+	gap: 6px 12px;
+	justify-content: space-between;
+}
+
+.crew-heading span {
+	color: #56716f;
+}
+
+.transfer-choices {
+	border: 1px solid #a8c0b5;
+	font-size: 0.83rem;
+	margin-top: 10px;
+}
+
+.transfer-choices p {
+	margin: 0;
 }
 
 .game-button {
 	appearance: none;
-	background-color: #2196f3;
-	border: 0;
-	border-radius: 2px;
+	background: #246c60;
+	border: 1px solid #246c60;
+	border-radius: 8px;
 	color: #fff;
 	cursor: pointer;
-	display: block;
-	font-weight: 500;
-	padding: 8px;
+	display: inline-flex;
+	font-size: 0.88rem;
+	font-weight: 700;
+	justify-content: center;
+	line-height: 1.3;
+	min-height: 44px;
+	padding: 11px 16px;
 	text-align: center;
-	text-transform: uppercase;
 	touch-action: manipulation;
-	width: 100%;
 }
 
-.game-button:active:not(:disabled) {
-	opacity: 0.2;
+.game-button:hover:not(:disabled) {
+	background: #19564e;
 }
 
 .game-button:disabled {
-	background-color: #dfdfdf;
-	color: #a1a1a1;
-	cursor: default;
+	background: #e7ece7;
+	border-color: #e7ece7;
+	color: #637a75;
+	cursor: not-allowed;
 }
 
-.game-dialogue {
-	background: transparent;
-	border: 0;
-	height: 100%;
-	inset: 0;
-	margin: 0;
-	max-height: none;
-	max-width: none;
-	padding: 0;
-	position: fixed;
+.secondary-button {
+	background: #fffdf7;
+	border-color: #a8c0b5;
+	color: #20594e;
+}
+
+.secondary-button:hover:not(:disabled) {
+	background: #e7f1ea;
+}
+
+.danger-button {
+	background: #fffdf7;
+	border-color: #d7b6a8;
+	color: #913f2d;
+}
+
+.danger-button:hover:not(:disabled) {
+	background: #f9ece6;
+}
+
+select {
+	background: #fff;
+	border: 1px solid #abc0b8;
+	border-radius: 7px;
+	color: #17323a;
+	max-width: 100%;
+	min-height: 42px;
+	padding: 8px 10px;
 	width: 100%;
 }
 
-.game-dialogue[open] {
+select:disabled {
+	background: #edf0eb;
+	color: #627772;
+}
+
+.field {
+	color: #355a54;
+	display: grid;
+	font-size: 0.8rem;
+	font-weight: 700;
+	gap: 6px;
+	min-width: 0;
+}
+
+.field select {
+	font-weight: 400;
+}
+
+.voyage-estimates summary {
+	color: #20594e;
+	cursor: pointer;
+	font-weight: 700;
+}
+
+.shop-grid {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shop-trade {
+	align-content: start;
+	background: #f3f6f0;
+	border-radius: 9px;
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+	padding: 14px;
+}
+
+.shop-trade h3 {
+	font-size: 0.88rem;
+	margin: 0;
+}
+
+.action-row {
 	display: flex;
-	flex-direction: column;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
-.game-dialogue::backdrop {
-	background: transparent;
+.action-row .game-button {
+	flex: 1 1 auto;
 }
 
-.game-screen {
-	align-items: center;
-	background-color: #fff;
-	flex: 1;
-	justify-content: center;
+.voyage-plan {
+	background: #173f42;
+	border-color: #173f42;
+	color: #fffdf7;
 }
 
-.game-control {
-	margin-top: 10px;
-	width: 200px;
+.voyage-plan .section-title, .voyage-plan .field, .voyage-plan .text {
+	color: #fffdf7;
 }
 
-.game-popup {
-	align-items: center;
-	background-color: #000c;
-	flex: 1;
-	justify-content: safe center;
-	overflow-y: auto;
-	padding: 16px;
+.voyage-plan .muted, .voyage-plan .helper-text {
+	color: #c3dad2;
 }
 
-.game-popup .text {
-	color: #fff;
+.voyage-plan .field {
+	margin-bottom: 16px;
 }
 
-.game-popup > .game-button {
-	flex-shrink: 0;
-	margin-top: 10px;
-	width: 200px;
+.voyage-plan .game-button {
+	background: #e1ab68;
+	border-color: #e1ab68;
+	color: #243d35;
+	width: 100%;
 }
 
-.voyage-log {
-	font: 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	margin-top: 16px;
-	max-height: 120px;
-	overflow-y: auto;
-	width: min(90%, 400px);
+.voyage-plan .game-button:hover:not(:disabled) {
+	background: #f0c186;
+}
+
+.voyage-plan .game-button:disabled {
+	background: #52716a;
+	border-color: #52716a;
+	color: #dce8df;
+}
+
+.next-day {
+	border-bottom: 1px solid #ffffff35;
+	border-top: 1px solid #ffffff35;
+	font-size: 0.88rem;
+	line-height: 1.5;
+	margin: 0 0 16px;
+	padding: 14px 0;
+}
+
+.voyage-estimates {
+	font-size: 0.83rem;
+	margin-bottom: 16px;
+}
+
+.voyage-estimates summary {
+	color: #e9c18e;
+}
+
+.voyage-estimates p {
+	color: #dbe9df;
+	line-height: 1.45;
+	margin: 8px 0 0;
+}
+
+.voyage-message {
+	background: #ffffff14;
+	border-radius: 8px;
+	font-size: 0.85rem;
+	line-height: 1.45;
+	margin: 0 0 14px;
+	padding: 12px;
+}
+
+.voyage-message.warning {
+	background: #6f4531;
 }
 
 .voyage-log ol {
-	margin: 4px 0;
-	padding-left: 24px;
+	color: #4c6863;
+	font-size: 0.84rem;
+	line-height: 1.5;
+	margin: 0;
+	max-height: 210px;
+	overflow-y: auto;
+	padding-left: 22px;
 }
 
-.game-title {
-	font-size: 24px;
-	font-weight: bold;
-	text-align: center;
+.voyage-log li + li {
+	margin-top: 7px;
+}
+
+.game-dialogue {
+	background: #fffdf7;
+	border: 1px solid #d8dfd8;
+	border-radius: 16px;
+	box-shadow: 0 24px 80px #102d2d55;
+	color: #17323a;
+	inset: 0;
+	margin: auto;
+	max-height: min(90vh, 900px);
+	max-width: min(92vw, 760px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 0;
+	width: 100%;
+}
+
+.game-dialogue::backdrop {
+	background: #102e32bb;
+}
+
+.game-popup {
+	gap: 16px;
+	padding: clamp(20px, 4vw, 32px);
+}
+
+.game-popup .fleet-management {
+	border: 1px solid #dce5dc;
+	border-radius: 9px;
+	padding: 14px;
+}
+
+.shop-resources {
+	background: #eaf2eb;
+	border-radius: 8px;
+	color: #355a54;
+	font-size: 0.86rem;
+	font-weight: 700;
+	line-height: 1.5;
+	padding: 12px;
+}
+
+.shop-trade .game-button {
+	width: 100%;
+}
+
+.dialogue-footer {
+	align-items: center;
+	background: #fffdf7;
+	border-top: 1px solid #dce5dc;
+	bottom: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: space-between;
+	padding-top: 16px;
+	position: sticky;
+	z-index: 1;
+}
+
+.dialogue-footer .game-button {
+	min-width: 150px;
+}
+
+.encounter-summary {
+	background: #f3f6f0;
+	border-radius: 10px;
+	display: grid;
+	gap: 8px;
+	padding: 16px;
+}
+
+.encounter-summary p {
+	line-height: 1.5;
+	margin: 0;
+}
+
+@media (max-width: 760px) {
+	.dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.dashboard-side {
+		grid-row: 1;
+	}
+
+	.voyage-header {
+		align-items: start;
+	}
+}
+
+@media (max-width: 460px) {
+	.resource-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.shop-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.voyage-header {
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.dialogue-footer .game-button {
+		width: 100%;
+	}
 }

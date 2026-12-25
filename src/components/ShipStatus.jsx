@@ -3,60 +3,25 @@ import config from '../data/gameConfig.json' with {type: 'json'}
 const ShipStatus = ({game}) => {
 	const caravan = game.caravan
 	return (
-		<section className='view'>
-			<h2 className='text'>
-				Caravan Status
-			</h2>
-
-			<dl className='text ship-stats'>
-				<div>
-					<dt>Day:</dt>
-					<dd>{caravan.days}</dd>
+		<>
+			<section className='panel' aria-labelledby='progress-heading'>
+				<div className='panel-heading'>
+					<h2 className='section-title' id='progress-heading'>Your journey</h2>
+					<span className='muted'>The road ahead</span>
 				</div>
-
-				<div>
-					<dt>Distance:</dt>
-					<dd>
-						{caravan.distance.toLocaleString()} /{' '}
-						{config.finalMile.toLocaleString()} miles
-						<progress
-							value={caravan.distance}
-							max={config.finalMile}
-							aria-label='Distance traveled'
-						/>
-					</dd>
+				<div className='route-summary'>
+					<strong>{caravan.distance.toLocaleString()} miles</strong>
+					<span className='muted'>of {config.finalMile.toLocaleString()} miles</span>
 				</div>
-
-				<div>
-					<dt>Crew:</dt>
-					<dd>{caravan.activePartyMembers.length}</dd>
-				</div>
-
-				<div>
-					<dt>Food:</dt>
-					<dd>{caravan.food}</dd>
-				</div>
-
-				<div>
-					<dt>Fuel:</dt>
-					<dd>{caravan.fuel}</dd>
-				</div>
-
-				<div>
-					<dt>Gold:</dt>
-					<dd>{caravan.gold}</dd>
-				</div>
-
-				{caravan.fleet.map((ship, index) => (
-					<div key={index}>
-						<dt>{ship.name}:</dt>
-						<dd>
-							{ship.hp} / {ship.hpMax} HP; {ship.activeCrew.length}/{ship.maxCrew} crew; {ship.cannons}/{ship.maxCannons} cannons
-						</dd>
-					</div>
-				))}
-			</dl>
-		</section>
+				<progress value={caravan.distance} max={config.finalMile} aria-label='Distance traveled' />
+				<dl className='resource-grid'>
+					<div><dt>Active crew</dt><dd>{caravan.activePartyMembers.length}</dd></div>
+					<div><dt>Food</dt><dd>{caravan.food.toLocaleString()}</dd></div>
+					<div><dt>Fuel</dt><dd>{caravan.fuel.toLocaleString()}</dd></div>
+					<div><dt>Gold</dt><dd>{caravan.gold.toLocaleString()}</dd></div>
+				</dl>
+			</section>
+		</>
 	)
 }
 
