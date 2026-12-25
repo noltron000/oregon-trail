@@ -2,6 +2,7 @@ import Caravan from './Caravan.mjs'
 import CrewCombat from './CrewCombat.mjs'
 import ShipCombat from './ShipCombat.mjs'
 import Shop from './Shop.mjs'
+import VoyageLog from './VoyageLog.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 
 class Game {
@@ -10,8 +11,26 @@ class Game {
 		this.fuelUse = config.defaultReactor
 		this.status = null
 		this.encounter = null
-		this.message = 'The caravan begins its voyage.'
-		this.log = [{day: this.caravan.days, text: this.message}]
+		this.voyageLog = new VoyageLog()
+		this.recordMessage('The caravan begins its voyage.')
+	}
+
+	copy() {
+		const copy = new Game(this.caravan.copy())
+		copy.fuelUse = this.fuelUse
+		copy.status = this.status
+		copy.voyageLog = this.voyageLog.copy()
+		copy.encounter = this.encounter ? {...this.encounter} : null
+		if (copy.encounter?.enemy) copy.encounter.enemy = copy.encounter.enemy.copy()
+		return copy
+	}
+
+	get message() {
+		return this.voyageLog.message
+	}
+
+	get log() {
+		return this.voyageLog.entries
 	}
 
 	findDepartureError() {
@@ -101,9 +120,7 @@ class Game {
 	}
 
 	recordMessage(message) {
-		this.message = message
-		this.log.push({day: this.caravan.days, text: message})
-		this.log = this.log.slice(-30)
+		this.voyageLog.record(this.caravan.days, message)
 	}
 }
 
