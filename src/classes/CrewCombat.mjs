@@ -84,7 +84,7 @@ class CrewCombat {
 		const [idleGroup01, idleGroup02] = idleCrewmatePools
 
 		// Determine the minimum number of new melees to create.
-		const minNumMelees = Math.ceil(Math.min(idleGroup01.length, idleGroup02.length) * 3 / 4)
+		const minNumMelees = Math.floor(Math.min(idleGroup01.length, idleGroup02.length) * 3 / 4)
 
 		/* SET UP MINIMUM NUMBER OF NEW MELEE NODES */
 
