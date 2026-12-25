@@ -23,7 +23,7 @@ class Crewmate {
 	}
 
 	set hp(newHp) {
-		this.#hp = Math.max(0, newHp)
+		this.#hp = Math.min(Math.max(0, newHp), this.hpMax)
 	}
 
 	get dead() {
