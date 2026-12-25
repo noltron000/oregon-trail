@@ -1,8 +1,9 @@
+import {useLayoutEffect, useRef} from 'react'
 import {crewLabel, shipLabel} from './gameUi.mjs'
+import ShipChoice from './ShipChoice.jsx'
 
-const TransferChoices = ({game, shipIndex, type, crewIndex, transfer, onMove, onCancel}) => {
-	if (!transfer || transfer.game !== game || transfer.type !== type || transfer.crewIndex !== crewIndex) return null
-
+const TransferDialog = ({game, shipIndex, type, crewIndex, onMove, onCancel}) => {
+	const dialogRef = useRef(null)
 	const fleet = game.caravan.fleet
 	const source = fleet[shipIndex]
 	const targets = fleet.map((ship, index) => ({ship, index})).filter(({ship, index}) => (
@@ -12,28 +13,46 @@ const TransferChoices = ({game, shipIndex, type, crewIndex, transfer, onMove, on
 	))
 	const subject = type === 'crew' ? crewLabel(source.crew[crewIndex], crewIndex) : 'a cannon'
 
+	useLayoutEffect(() => {
+		const dialog = dialogRef.current
+		dialog.showModal()
+		return () => {dialog.close()}
+	}, [])
+
 	return (
-		<div className='transfer-choices' role='group' aria-label={`Choose a destination for ${subject} from ${shipLabel(source, shipIndex)}`}>
-			<strong>Choose a destination</strong>
-			{targets.length === 0 && <p>No other active ships have {type === 'crew' ? 'crew' : 'cannon'} space.</p>}
-			<div className='action-row'>
-				{targets.map(({ship, index}) => (
-					<button className='game-button secondary-button' type='button' key={index}
-						onClick={() => {
-							const payload = {shipIndex, targetShipIndex: index}
-							if (type === 'crew') payload.crewIndex = crewIndex
-							onMove({type: type === 'crew' ? 'MOVE_CREW' : 'MOVE_CANNON', payload})
-						}}
-					>
-						{shipLabel(ship, index)} ({type === 'crew'
-							? `${ship.activeCrew.length}/${ship.maxCrew} crew`
-							: `${ship.cannons}/${ship.maxCannons} cannons`})
-					</button>
-				))}
+		<dialog ref={dialogRef} className='game-dialogue' aria-label={`Choose a destination for ${subject} from ${shipLabel(source, shipIndex)}`}
+			onKeyDown={(event) => {
+				if (event.key === 'Escape') event.stopPropagation()
+			}}
+			onCancel={(event) => {
+				event.preventDefault()
+				event.stopPropagation()
+				onCancel()
+			}}
+		>
+			<section className='view game-popup'>
+				<h2 className='section-title'>Choose a destination</h2>
+				{targets.length === 0 && <p>No other active ships have {type === 'crew' ? 'crew' : 'cannon'} space.</p>}
+				<ul className='fleet-list'>
+					{targets.map(({ship, index}) => (
+						<ShipChoice key={index} ship={ship} shipIndex={index}
+							onSelect={() => {
+								const payload = {shipIndex, targetShipIndex: index}
+								if (type === 'crew') payload.crewIndex = crewIndex
+								onMove({type: type === 'crew' ? 'MOVE_CREW' : 'MOVE_CANNON', payload})
+							}}
+						/>
+					))}
+				</ul>
 				<button className='game-button secondary-button' type='button' onClick={onCancel}>Cancel</button>
-			</div>
-		</div>
+			</section>
+		</dialog>
 	)
+}
+
+const TransferChoices = ({transfer, ...props}) => {
+	if (!transfer || transfer.game !== props.game || transfer.type !== props.type || transfer.crewIndex !== props.crewIndex) return null
+	return <TransferDialog {...props} />
 }
 
 export default TransferChoices

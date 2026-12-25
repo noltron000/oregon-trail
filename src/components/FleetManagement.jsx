@@ -1,43 +1,22 @@
-import {useLayoutEffect, useRef, useState} from 'react'
+import {useId, useLayoutEffect, useRef, useState} from 'react'
 import ShipManagement from './ShipManagement.jsx'
-import {shipLabel} from './gameUi.mjs'
-
-const ShipCard = ({ship, shipIndex, enabled, onManage, children}) => {
-	const name = shipLabel(ship, shipIndex)
-	const state = ship.sold ? 'Sold' : ship.destroyed ? 'Destroyed' : ship.activeCrew.length === 0 ? 'Needs crew' : 'Ready'
-	const stateClass = !ship.active ? 'inactive' : ship.activeCrew.length === 0 ? 'warning' : ''
-
-	return (
-		<article className='ship-card'>
-			<header>
-				<h3>{name}</h3>
-				<span className={`ship-state ${stateClass}`}>{state}</span>
-			</header>
-			<p>{ship.hp} / {ship.hpMax} hull HP &middot; {ship.activeCrew.length} / {ship.maxCrew} crew &middot; {ship.cannons} / {ship.maxCannons} cannons</p>
-			{ship.active && (
-				<>
-					<button className='game-button secondary-button manage-ship-button' type='button'
-						disabled={!enabled}
-						aria-label={`Manage ${name}`}
-						onClick={onManage}
-					>
-						Manage ship
-					</button>
-					{children}
-				</>
-			)}
-		</article>
-	)
-}
+import ShipChoice from './ShipChoice.jsx'
 
 const FleetManagement = ({game, dispatch}) => {
+	const [open, setOpen] = useState(false)
 	const [selectedShipIndex, setSelectedShipIndex] = useState(null)
+	const headingId = useId()
+	const dialogRef = useRef(null)
 	const headingRef = useRef(null)
 	const focusHeading = useRef(false)
 	const enabled = game.status === null && (!game.encounter || game.encounter.type === 'SHOP')
-	const atShop = game.encounter?.type === 'SHOP'
 	const fleet = game.caravan.fleet
-	const ships = fleet.map((ship, index) => ({ship, index})).filter(({ship}) => !atShop || ship.active)
+
+	useLayoutEffect(() => {
+		const dialog = dialogRef.current
+		if (open && enabled && !dialog.open) dialog.showModal()
+		if ((!open || !enabled) && dialog.open) dialog.close()
+	}, [open, enabled])
 
 	useLayoutEffect(() => {
 		if (focusHeading.current && selectedShipIndex === null) {
@@ -55,26 +34,51 @@ const FleetManagement = ({game, dispatch}) => {
 	}
 
 	return (
-		<section className={`fleet-management${atShop ? '' : ' panel'}`} aria-label={atShop ? 'Manage fleet at the supply dock' : 'Your fleet'}>
-			<div className='panel-heading'>
-				<h2 ref={headingRef} className='section-title' tabIndex={-1}>{atShop ? 'Manage your fleet' : 'Your fleet'}</h2>
+		<section className='fleet-management panel' aria-label='Your fleet'>
+			<header className='panel-heading'>
+				<h2 className='section-title'>Your fleet</h2>
 				<span className='muted'>{game.caravan.activeShips.length} active ships</span>
-			</div>
-			{ships.length === 0 && <p className='muted'>No active ships available.</p>}
-			<div className='fleet-list'>
-				{ships.map(({ship, index}) => (
-					<ShipCard key={index} ship={ship} shipIndex={index} enabled={enabled}
-						onManage={() => {setSelectedShipIndex(index)}}
-					>
-						{enabled && selectedShipIndex === index && (
-							<ShipManagement game={game} dispatch={dispatch} shipIndex={index}
-								onClose={() => {setSelectedShipIndex(null)}}
-								onShipRemoved={removeShip}
+			</header>
+			<button className='game-button secondary-button' type='button' disabled={!enabled} onClick={() => {setOpen(true)}}>
+				Manage fleet
+			</button>
+			<dialog ref={dialogRef} className='game-dialogue' aria-labelledby={headingId}
+				onKeyDown={(event) => {
+					if (event.key === 'Escape') {
+						event.preventDefault()
+						event.stopPropagation()
+						setOpen(false)
+					}
+				}}
+				onCancel={(event) => {
+					event.preventDefault()
+					event.stopPropagation()
+					setOpen(false)
+				}}
+			>
+				<section className='view game-popup'>
+					<header className='ship-dialogue-heading'>
+						<h2 ref={headingRef} id={headingId} className='section-title' tabIndex={-1}>Manage your fleet</h2>
+						<button className='game-button secondary-button' type='button' onClick={() => {setOpen(false)}}>
+							Close
+						</button>
+					</header>
+					{fleet.length === 0 && <p className='muted'>No ships available.</p>}
+					<ul className='fleet-list'>
+						{fleet.map((ship, index) => (
+							<ShipChoice key={index} ship={ship} shipIndex={index} disabled={!enabled || !ship.active}
+								onSelect={() => {setSelectedShipIndex(index)}}
 							/>
-						)}
-					</ShipCard>
-				))}
-			</div>
+						))}
+					</ul>
+					{enabled && selectedShipIndex !== null && fleet[selectedShipIndex]?.active && (
+						<ShipManagement game={game} dispatch={dispatch} shipIndex={selectedShipIndex}
+							onClose={() => {setSelectedShipIndex(null)}}
+							onShipRemoved={removeShip}
+						/>
+					)}
+				</section>
+			</dialog>
 		</section>
 	)
 }

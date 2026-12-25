@@ -3,6 +3,22 @@ import config from '../data/gameConfig.json' with {type: 'json'}
 const shipLabel = (ship, index) => `${ship.name || 'Ship'} (${index + 1})`
 const crewLabel = (crewmate, index) => `${crewmate.name || 'Crewmate'} (${index + 1})`
 
+const shipSaleConfirmation = (game, shipIndex, sale) => {
+	const ship = game.caravan.fleet[shipIndex]
+	const name = shipLabel(ship, shipIndex)
+	if (!sale.soldCrew.length && !sale.soldCannons) return `Sell ${name} for ${sale.price} gold?`
+	const crewMoves = sale.crewMoves.map(({crewmate, target}) => {
+		return `${crewLabel(crewmate, ship.crew.indexOf(crewmate))} to ${shipLabel(target, game.caravan.fleet.indexOf(target))}`
+	})
+	const cannonMoves = sale.cannonMoves.map(({target, amount}) => {
+		return `${amount} to ${shipLabel(target, game.caravan.fleet.indexOf(target))}`
+	})
+	const soldCrew = sale.soldCrew.map((crewmate) => crewLabel(crewmate, ship.crew.indexOf(crewmate)))
+	return `Sell ${name} for ${sale.price} gold?\nCrew moved: ${crewMoves.join(', ') || 'none'}.\n` +
+		`Cannons moved: ${cannonMoves.join(', ') || 'none'}.\n` +
+		`Crew sold: ${soldCrew.join(', ') || 'none'}.\nCannons sold: ${sale.soldCannons}.`
+}
+
 const getVoyageEstimates = (game, speedOptions) => {
 	const speed = speedOptions[game.fuelUse]
 	const foodPerDay = game.caravan.calculateFoodConsumption()
@@ -27,4 +43,4 @@ const confirmAction = (message, action, confirm = (prompt) => window.confirm(pro
 	if (confirm(message)) action()
 }
 
-export {getVoyageEstimates, getCombatReport, confirmAction, shipLabel, crewLabel}
+export {getVoyageEstimates, getCombatReport, confirmAction, shipLabel, crewLabel, shipSaleConfirmation}

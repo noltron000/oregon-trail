@@ -6,7 +6,7 @@ import Game from '../classes/Game.mjs'
 import Skyship from '../classes/Skyship.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 import ships from '../data/ships.json' with {type: 'json'}
-import {confirmAction, getCombatReport, getVoyageEstimates} from '../components/gameUi.mjs'
+import {confirmAction, getCombatReport, getVoyageEstimates, shipSaleConfirmation} from '../components/gameUi.mjs'
 import reducer, {createInitialState} from '../reducers/gameReducer.mjs'
 
 const createFixture = () => new Game(new Caravan({
@@ -280,6 +280,7 @@ test('empty ships can be sold at a shop for their preset value', () => {
 	const sell = (state, shipIndex) => reducer(state, {type: 'SELL_SHIP', payload: {shipIndex}})
 	assert.throws(() => sell(initial, 1), /not at a shop/)
 	initial.encounter = {type: 'SHOP'}
+	assert.doesNotMatch(shipSaleConfirmation(initial, 1, initial.shop.previewShipSale(1)), /Crew moved:/)
 	const next = sell(initial, 1)
 	assert.equal(next.caravan.gold, initial.caravan.gold + 45)
 	assert.equal(next.caravan.fleet[1].sold, true)
@@ -328,6 +329,10 @@ test('ship sales retain preferred crew, reallocate cannons and pay for excess', 
 	const low = new Skyship({hpMax: 10, maxCrew: 1, maxCannons: 1, cannons: 0, crew: [new Crewmate()]})
 	const initial = new Game(new Caravan({fleet: [source, high, low], gold: 7}))
 	initial.encounter = {type: 'SHOP'}
+	const confirmation = shipSaleConfirmation(initial, 0, initial.shop.previewShipSale(0))
+	assert.match(confirmation, /Crew moved:.*High/)
+	assert.match(confirmation, /Crew sold:.*Middle.*Low/)
+	assert.match(confirmation, /Cannons sold: 1/)
 	const next = reducer(initial, {type: 'SELL_SHIP', payload: {shipIndex: 0}})
 	assert.equal(next.caravan.fleet[1].activeCrew[0].name, 'High')
 	assert.deepEqual(next.caravan.fleet.map((ship) => ship.cannons), [0, 3, 1])
