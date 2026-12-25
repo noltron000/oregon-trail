@@ -71,6 +71,7 @@ const gameReducer = (state = createInitialState(), action) => {
 			game.fuelUse = Number(Object.keys(speedOptions)[0])
 		}
 	}
+	game.checkDockSupplies()
 	return game
 }
 

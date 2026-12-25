@@ -140,6 +140,23 @@ class Shop {
 		return 'Healed a crewmate.'
 	}
 
+	canObtainDepartureSupplies() {
+		const speeds = Object.keys(this.caravan.calculateFleetSpeedOptions()).map(Number)
+		const requirements = {food: this.caravan.calculateFoodConsumption(), fuel: Math.min(...speeds)}
+		let gold = this.caravan.gold + this.caravan.activeShips.reduce((total, ship) => {
+			return total + Math.floor(ship.cannons / items.cannons.sellAmount) * sellPrice(items.cannons)
+		}, 0)
+		for (const resource of ['food', 'fuel']) {
+			const item = items[resource]
+			const amount = this.caravan[resource]
+			const needed = requirements[resource]
+			const surplus = Math.max(0, amount - needed)
+			gold += Math.floor(surplus / item.sellAmount) * sellPrice(item)
+			gold -= Math.ceil(Math.max(0, needed - amount) / item.buyAmount) * item.basePrice
+		}
+		return gold >= 0
+	}
+
 	#shopShip(index) {
 		const ship = this.caravan.fleet[index]
 		if (!Number.isInteger(index) || !ship?.active) throw new RangeError('Select an active ship.')

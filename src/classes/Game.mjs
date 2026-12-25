@@ -33,9 +33,9 @@ class Game {
 		return this.voyageLog.entries
 	}
 
-	findDepartureError() {
+	findDepartureError({leavingShop = false} = {}) {
 		if (this.status !== null) return 'The expedition has ended.'
-		if (this.encounter) return 'Resolve the encounter before sailing.'
+		if (this.encounter && !(leavingShop && this.encounter.type === 'SHOP')) return 'Resolve the encounter before sailing.'
 		if (this.caravan.activeShips.length === 0) return 'No active ships remain.'
 		if (this.caravan.activePartyMembers.length === 0) return 'No active crewmates remain.'
 		if (this.caravan.activeShips.some((ship) => (ship.activeCrew.length === 0))) return 'Crew or abandon ships without active crew before sailing.'
@@ -47,9 +47,13 @@ class Game {
 	}
 
 	advanceDay(chance = Math.random(), shopChance = Math.random()) {
-		const error = this.findDepartureError()
+		const error = this.findDepartureError({leavingShop: true})
 		if (error) throw new RangeError(error)
 
+		if (this.encounter?.type === 'SHOP') {
+			this.encounter = null
+			this.recordMessage('The caravan left the supply dock.')
+		}
 		const speed = this.caravan.calculateFleetSpeedOptions()[this.fuelUse]
 		this.caravan.food -= this.caravan.calculateFoodConsumption()
 		this.caravan.fuel -= this.fuelUse
@@ -107,6 +111,15 @@ class Game {
 		else {
 			this.recordMessage('The caravan left the supply dock.')
 			this.checkSupplies()
+		}
+	}
+
+	checkDockSupplies() {
+		if (this.encounter?.type === 'SHOP' && this.caravan.activeShips.length === 1 &&
+			this.caravan.activePartyMembers.length === 1 && !this.shop.canObtainDepartureSupplies()) {
+			this.status = false
+			this.encounter = null
+			this.recordMessage('The caravan ran out of supplies.')
 		}
 	}
 

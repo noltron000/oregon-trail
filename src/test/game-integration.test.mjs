@@ -190,7 +190,9 @@ test('a shop trades supplies and preserves previous caravan states', () => {
 	assert.equal(sold.caravan.gold, 5)
 	assert.equal(shop.caravan.food, 1976)
 	assert.equal(shop.caravan.gold, 7)
-	assert.equal(reducer(sold, {type: 'LEAVE_SHOP'}).encounter, null)
+	const departed = reducer(sold, {type: 'ADVANCE_DAY', payload: {chance: 1, shopChance: 1}})
+	assert.equal(departed.encounter, null)
+	assert.equal(departed.caravan.days, sold.caravan.days + 1)
 	assert.throws(() => trade(createFixture(), 'food', true), /not at a shop/)
 })
 
@@ -283,7 +285,37 @@ test('empty ships can be sold at a shop for their preset value', () => {
 	assert.equal(next.caravan.fleet[1].sold, true)
 	assert.throws(() => sell(next, 0), /last active ship/)
 	assert.equal(initial.caravan.fleet[1].sold, false)
-	assert.equal(reducer(next, {type: 'LEAVE_SHOP'}).caravan.fleet[1].sold, true)
+	assert.equal(reducer(next, {type: 'ADVANCE_DAY', payload: {chance: 1, shopChance: 1}}).caravan.fleet[1].sold, true)
+})
+
+test('dock departure validates before leaving and protects the last crewmate', () => {
+	const game = createFixture()
+	game.caravan.fleet[0].crew = [new Crewmate()]
+	game.encounter = {type: 'SHOP'}
+	game.caravan.food = 0
+	assert.throws(() => game.advanceDay(1, 1), /Not enough food/)
+	assert.equal(game.encounter.type, 'SHOP')
+	assert.equal(game.caravan.days, 0)
+	assert.throws(() => game.caravan.abandonCrewmate(0, 0), /last active crewmate/)
+	game.caravan.food = 3
+	game.advanceDay(1, 1)
+	assert.equal(game.caravan.days, 1)
+	assert.equal(game.encounter, null)
+})
+
+test('dock shortage considers saleable supplies and cannons before ending the expedition', () => {
+	const game = createFixture()
+	game.caravan.fleet[0].crew = [new Crewmate()]
+	game.caravan.food = 0
+	game.caravan.fuel = 1
+	game.caravan.gold = 0
+	game.encounter = {type: 'SHOP'}
+	game.checkDockSupplies()
+	assert.equal(game.status, null)
+	game.caravan.fleet[0].cannons = 0
+	game.checkDockSupplies()
+	assert.equal(game.status, false)
+	assert.equal(game.encounter, null)
 })
 
 test('ship sales retain preferred crew, reallocate cannons and pay for excess', () => {

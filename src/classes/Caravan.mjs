@@ -152,7 +152,9 @@ class Caravan {
 	}
 
 	abandonCrewmate(shipIndex, crewIndex) {
-		this.#activeCrewmate(this.#activeShip(shipIndex), crewIndex).released = true
+		const crewmate = this.#activeCrewmate(this.#activeShip(shipIndex), crewIndex)
+		if (this.activePartyMembers.length <= 1) throw new RangeError('Cannot abandon the last active crewmate.')
+		crewmate.released = true
 	}
 
 	abandonShip(shipIndex) {
