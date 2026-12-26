@@ -1,10 +1,10 @@
-import Caravan from './Caravan.mjs'
+import Caravan from '../Caravan.mjs'
 
 class ShipCombat {
 	/**
 	 * @param {[Caravan, Caravan]} [rivalCaravans]
 	 */
-	constructor(rivalCaravans = [new Caravan(), new Caravan()]) {
+	constructor(rivalCaravans) {
 		if (!Array.isArray(rivalCaravans) || rivalCaravans.length !== 2 || rivalCaravans.some((caravan) => (!(caravan instanceof Caravan)))) {
 			throw new TypeError('Ship combat requires two caravans.')
 		}

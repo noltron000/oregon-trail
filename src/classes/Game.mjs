@@ -1,6 +1,6 @@
 import Caravan from './Caravan.mjs'
-import CrewCombat from './CrewCombat.mjs'
-import ShipCombat from './ShipCombat.mjs'
+import CrewCombat from './CombatLogic/CrewCombat.mjs'
+import ShipCombat from './CombatLogic/ShipCombat.mjs'
 import Shop from './Shop.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 

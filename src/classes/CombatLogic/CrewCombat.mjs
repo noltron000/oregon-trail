@@ -1,4 +1,4 @@
-import Caravan from './Caravan.mjs'
+import Caravan from '../Caravan.mjs'
 
 const randomIndex = (length) => (Math.floor(Math.random() * length))
 
@@ -6,7 +6,7 @@ class CrewCombat {
 	/**
 	 * @param {[Caravan, Caravan]} [rivalCaravans]
 	 */
-	constructor(rivalCaravans = [new Caravan(), new Caravan()]) {
+	constructor(rivalCaravans) {
 		if (!Array.isArray(rivalCaravans) || rivalCaravans.length !== 2 || rivalCaravans.some((caravan) => (!(caravan instanceof Caravan)))) {
 			throw new TypeError('Crew combat requires two caravans.')
 		}
