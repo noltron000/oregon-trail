@@ -53,14 +53,19 @@ const ShipActions = ({game, shipIndex, onTransfer}) => {
 const ShipDisposal = ({game, shipIndex, runAction}) => {
 	const ship = game.caravan.fleet[shipIndex]
 	const name = shipLabel(ship, shipIndex)
+	const {crewMoves, cannonMoves, remainingCrew, remainingCannons} = game.caravan.vacateShip(ship)
+	const cannotAbandon = remainingCrew.length > 0 && remainingCrew.length >= game.caravan.activePartyMembers.length
+	const movedCannons = cannonMoves.reduce((total, move) => total + move.amount, 0)
 
 	return (
 		<>
 			<p className='action-row ship-disposal'>
-				<button className='game-button danger-button' type='button' disabled={ship.activeCrew.length !== 0}
+				<button className='game-button danger-button' type='button' disabled={cannotAbandon}
 					aria-label={`Abandon ship ${name}`}
 					onClick={() => {
-						confirmAction(`Abandon ${name}? The ship and its ${ship.cannons} cannons will be lost.`, () => {
+						const message = `Abandon ${name}? ${crewMoves.length} crew and ${movedCannons} cannons will move. ` +
+							`${remainingCrew.length} crew and ${remainingCannons} cannons will be left behind.`
+						confirmAction(message, () => {
 							runAction({type: 'ABANDON_SHIP', payload: {shipIndex}})
 						})
 					}}
@@ -68,7 +73,7 @@ const ShipDisposal = ({game, shipIndex, runAction}) => {
 					Abandon ship
 				</button>
 			</p>
-			<p className='helper-text'>Only ships without active crew can be abandoned.</p>
+			<p className='helper-text'>{cannotAbandon ? 'Cannot abandon the last active crewmate.' : 'Crew and cannons will move where space permits.'}</p>
 		</>
 	)
 }

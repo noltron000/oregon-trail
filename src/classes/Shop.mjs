@@ -3,11 +3,6 @@ import Crewmate from './Crewmate.mjs'
 import items from '../data/items.json' with {type: 'json'}
 
 const sellPrice = (item) => Math.round(item.basePrice * item.sellRate)
-const sortPreferredShips = (ships) => ships.slice().sort((a, b) => b.hp - a.hp)
-const sortPreferredCrewmates = (crew) => crew.slice().sort((a, b) => {
-	const score = (crewmate) => crewmate.attack * crewmate.hp * (crewmate.hp / crewmate.maxHp)
-	return score(b) - score(a)
-})
 
 class Shop {
 	constructor(caravan) {
@@ -63,7 +58,7 @@ class Shop {
 	shipSaleError(shipIndex) {
 		const ship = this.caravan.fleet[shipIndex]
 		if (!Number.isInteger(shipIndex) || !ship?.active) return 'Select an active ship.'
-		const destinations = sortPreferredShips(this.caravan.activeShips.filter((other) => other !== ship))
+		const destinations = this.caravan.activeShips.filter((other) => other !== ship)
 		if (destinations.length === 0) return 'Cannot sell the last active ship.'
 		if (!Number.isFinite(ship.basePrice) || ship.basePrice <= 0 ||
 			!Number.isFinite(ship.sellRate) || ship.sellRate <= 0 || ship.sellRate > 1) {
@@ -81,49 +76,21 @@ class Shop {
 		const error = this.shipSaleError(shipIndex)
 		if (error) throw new RangeError(error)
 		const ship = this.caravan.fleet[shipIndex]
-		const destinations = sortPreferredShips(this.caravan.activeShips.filter((other) => other !== ship))
-		const capacity = destinations.reduce((total, target) => total + Math.max(0, target.maxCrew - target.activeCrew.length), 0)
-		const crew = sortPreferredCrewmates(ship.activeCrew)
-		const retained = crew.slice(0, capacity)
-		const soldCrew = crew.slice(capacity)
-
-		const crewMoves = []
-		const remainingCapacity = new Map(destinations.map((target) => [target, Math.max(0, target.maxCrew - target.activeCrew.length)]))
-		const assign = (target) => {
-			crewMoves.push({crewmate: retained.shift(), target})
-			remainingCapacity.set(target, remainingCapacity.get(target) - 1)
-		}
-		for (const target of destinations) {
-			if (retained.length && target.activeCrew.length === 0 && remainingCapacity.get(target) > 0) assign(target)
-		}
-		for (const target of destinations) {
-			while (retained.length && remainingCapacity.get(target) > 0) assign(target)
-		}
-
-		let cannons = ship.cannons
-		const cannonMoves = destinations.map((target) => {
-			const amount = Math.min(cannons, Math.max(0, target.maxCannons - target.cannons))
-			cannons -= amount
-			return {target, amount}
-		}).filter(({amount}) => amount > 0)
+		const {crewMoves, cannonMoves, remainingCrew: soldCrew, remainingCannons: soldCannons} = this.caravan.vacateShip(ship)
 		return {
 			ship,
 			crewMoves,
 			cannonMoves,
 			soldCrew,
-			soldCannons: cannons,
-			price: sellPrice(ship) + soldCrew.length * sellPrice(items.crew) + cannons * sellPrice(items.cannons),
+			soldCannons,
+			price: sellPrice(ship) + soldCrew.length * sellPrice(items.crew) + soldCannons * sellPrice(items.cannons),
 		}
 	}
 
 	sellShip(shipIndex) {
-		const {ship, crewMoves, cannonMoves, soldCrew, price} = this.previewShipSale(shipIndex)
-		for (const {crewmate, target} of crewMoves) {
-			ship.crew.splice(ship.crew.indexOf(crewmate), 1)
-			target.crew.push(crewmate)
-		}
-		for (const {target, amount} of cannonMoves) target.cannons += amount
-		for (const crewmate of soldCrew) crewmate.sold = true
+		const {ship, price} = this.previewShipSale(shipIndex)
+		const {remainingCrew} = this.caravan.vacateShip(ship, false)
+		for (const crewmate of remainingCrew) crewmate.sold = true
 		ship.cannons = 0
 		ship.sold = true
 		this.caravan.gold += price

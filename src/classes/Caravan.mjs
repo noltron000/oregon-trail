@@ -5,6 +5,12 @@ import ships from '../data/ships.json' with {type: 'json'}
 
 const FOOD_RATE = 3
 
+const sortPreferredShips = (ships) => ships.slice().sort((a, b) => b.hp - a.hp)
+const sortPreferredCrewmates = (crew) => crew.slice().sort((a, b) => {
+	const score = (crewmate) => crewmate.attack * crewmate.hp * (crewmate.hp / crewmate.maxHp)
+	return score(b) - score(a)
+})
+
 class Caravan {
 	/**
 	 * @param {object} [options]
@@ -155,11 +161,52 @@ class Caravan {
 		target.crew.push(crewmate)
 	}
 
-	abandonShip(ship) {
+	vacateShip(ship, preview = true) {
 		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
-		if (ship.activeCrew.length > 0) throw new RangeError("Move or abandon the ship's crew first.")
+		const destinations = sortPreferredShips(this.activeShips.filter((other) => other !== ship))
+		const capacity = destinations.reduce((total, target) => total + Math.max(0, target.maxCrew - target.activeCrew.length), 0)
+		const crew = sortPreferredCrewmates(ship.activeCrew)
+		const retained = crew.slice(0, capacity)
+		const remainingCrew = crew.slice(capacity)
 
-		// Abandon ship.
+		const crewMoves = []
+		const remainingCapacity = new Map(destinations.map((target) => [target, Math.max(0, target.maxCrew - target.activeCrew.length)]))
+		const assign = (target) => {
+			crewMoves.push({crewmate: retained.shift(), target})
+			remainingCapacity.set(target, remainingCapacity.get(target) - 1)
+		}
+		for (const target of destinations) {
+			if (retained.length && target.activeCrew.length === 0 && remainingCapacity.get(target) > 0) assign(target)
+		}
+		for (const target of destinations) {
+			while (retained.length && remainingCapacity.get(target) > 0) assign(target)
+		}
+
+		let remainingCannons = ship.cannons
+		const cannonMoves = destinations.map((target) => {
+			const amount = Math.min(remainingCannons, Math.max(0, target.maxCannons - target.cannons))
+			remainingCannons -= amount
+			return {target, amount}
+		}).filter(({amount}) => amount > 0)
+		if (!preview) {
+			for (const {crewmate, target} of crewMoves) {
+				this.moveCrewmate(ship, crewmate, target)
+			}
+			for (const {target, amount} of cannonMoves) {
+				ship.cannons -= amount
+				target.cannons += amount
+			}
+		}
+		return {crewMoves, cannonMoves, remainingCrew, remainingCannons}
+	}
+
+	abandonShip(ship) {
+		const {remainingCrew} = this.vacateShip(ship)
+		if (remainingCrew.length > 0 && remainingCrew.length >= this.activePartyMembers.length) {
+			throw new RangeError('Cannot abandon the last active crewmate.')
+		}
+		this.vacateShip(ship, false)
+		for (const crewmate of remainingCrew) ship.abandonCrewmate(crewmate)
 		ship.abandoned = true
 	}
 

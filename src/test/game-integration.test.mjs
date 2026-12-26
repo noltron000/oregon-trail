@@ -264,7 +264,11 @@ test('crew and cannons can move between ships without mutating earlier states', 
 test('empty ships block departure and can be abandoned after moving or abandoning crew', () => {
 	const initial = createFixture()
 	initial.caravan.fleet.push(new Skyship({maxHp: 10, crew: [new Crewmate()]}))
-	assert.throws(() => reducer(initial, {type: 'ABANDON_SHIP', payload: {shipIndex: 1}}), /crew first/)
+	const evacuated = reducer(initial, {type: 'ABANDON_SHIP', payload: {shipIndex: 1}})
+	assert.equal(evacuated.caravan.fleet[1].abandoned, true)
+	assert.equal(evacuated.caravan.fleet[1].activeCrew.length, 0)
+	assert.equal(evacuated.caravan.fleet[0].activeCrew.length, 9)
+	assert.deepEqual(evacuated.caravan.fleet.map((ship) => ship.cannons), [4, 0])
 	const empty = reducer(initial, {type: 'ABANDON_CREW', payload: {shipIndex: 1, crewIndex: 0}})
 	assert.match(empty.findDepartureError(), /ships without active crew/)
 	assert.throws(() => empty.advanceDay(1, 1), /ships without active crew/)
@@ -276,6 +280,28 @@ test('empty ships block departure and can be abandoned after moving or abandonin
 	assert.equal(initial.caravan.fleet[1].active, true)
 	assert.equal(empty.caravan.fleet[1].destroyed, false)
 	assert.equal(reducer(next, {type: 'SET_FUEL', payload: 2}).caravan.fleet[1].abandoned, true)
+})
+
+test('abandoning a ship leaves behind excess crew and cannons without abandoning the last crewmate', () => {
+	const source = new Skyship({maxHp: 10, cannons: 4, crew: [
+		new Crewmate({name: 'Low', hp: 5}),
+		new Crewmate({name: 'High', hp: 10}),
+		new Crewmate({name: 'Middle', hp: 8}),
+	]})
+	const target = new Skyship({maxHp: 10, maxCrew: 2, maxCannons: 3, cannons: 1, crew: [new Crewmate()]})
+	const game = new Game(new Caravan({fleet: [source, target]}))
+	const next = reducer(game, {type: 'ABANDON_SHIP', payload: {shipIndex: 0}})
+	assert.equal(next.caravan.fleet[0].abandoned, true)
+	assert.deepEqual(next.caravan.fleet[0].crew.map((crew) => crew.abandoned), [true, true])
+	assert.equal(next.caravan.fleet[1].activeCrew[1].name, 'High')
+	assert.deepEqual(next.caravan.fleet.map((ship) => ship.cannons), [2, 3])
+	assert.equal(source.activeCrew.length, 3)
+	assert.equal(source.cannons, 4)
+
+	const isolated = new Caravan({fleet: [source, new Skyship({maxHp: 10, maxCrew: 0})]})
+	assert.throws(() => isolated.abandonShip(source), /last active crewmate/)
+	assert.equal(source.activeCrew.length, 3)
+	assert.equal(source.cannons, 4)
 })
 
 test('empty ships can be sold at a shop for their preset value', () => {
@@ -337,6 +363,19 @@ test('ship sales retain preferred crew, reallocate cannons and pay for excess', 
 	assert.match(confirmation, /Crew moved:.*High/)
 	assert.match(confirmation, /Crew sold:.*Middle.*Low/)
 	assert.match(confirmation, /Cannons sold: 1/)
+	const caravan = initial.caravan.copy()
+	const ship = caravan.fleet[0]
+	const plan = caravan.vacateShip(ship)
+	assert.deepEqual(plan.remainingCrew.map((crew) => crew.name), ['Middle', 'Low'])
+	assert.equal(plan.remainingCannons, 1)
+	assert.equal(ship.activeCrew.length, 3)
+	assert.deepEqual(caravan.vacateShip(ship, true), plan)
+	assert.deepEqual(caravan.fleet.map((vessel) => vessel.cannons), [4, 1, 0])
+	assert.deepEqual(caravan.vacateShip(ship, false), plan)
+	assert.deepEqual(ship.activeCrew.map((crew) => crew.name), ['Low', 'Middle'])
+	assert.equal(caravan.fleet[1].activeCrew[0].name, 'High')
+	assert.deepEqual(caravan.fleet.map((vessel) => vessel.cannons), [1, 3, 1])
+	assert.throws(() => caravan.vacateShip(source), /active ship/)
 	const next = reducer(initial, {type: 'SELL_SHIP', payload: {shipIndex: 0}})
 	assert.equal(next.caravan.fleet[1].activeCrew[0].name, 'High')
 	assert.deepEqual(next.caravan.fleet.map((ship) => ship.cannons), [0, 3, 1])
@@ -347,6 +386,10 @@ test('ship sales retain preferred crew, reallocate cannons and pay for excess', 
 
 test('sales cannot remove the last active crewmate', () => {
 	const source = new Skyship({maxHp: 10, basePrice: 100, sellRate: 0.5, crew: [new Crewmate()]})
+	const lone = new Caravan({fleet: [source]})
+	const remaining = lone.vacateShip(source)
+	assert.equal(remaining.remainingCrew.length, 1)
+	assert.equal(remaining.remainingCannons, source.cannons)
 	const full = new Skyship({maxHp: 10, maxCrew: 0, crew: []})
 	const game = new Game(new Caravan({fleet: [source, full]}))
 	game.encounter = {type: 'SHOP'}
@@ -362,6 +405,10 @@ test('ship sales staff uncrewed ships before filling higher-HP ships', () => {
 	const uncrewed = new Skyship({maxHp: 5, maxCrew: 1, crew: []})
 	const game = new Game(new Caravan({fleet: [source, high, uncrewed]}))
 	game.encounter = {type: 'SHOP'}
+	const caravan = game.caravan.copy()
+	caravan.vacateShip(caravan.fleet[0], false)
+	assert.equal(caravan.fleet[0].activeCrew.length, 0)
+	assert.equal(caravan.fleet[0].cannons, 0)
 	game.shop.sellShip(0)
 	assert.deepEqual([high.activeCrew.length, uncrewed.activeCrew.length], [2, 1])
 })
