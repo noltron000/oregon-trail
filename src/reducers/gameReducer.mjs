@@ -22,19 +22,30 @@ const gameReducer = (state = createInitialState(), action) => {
 	}
 	switch (action.type) {
 		case 'MOVE_CREW':
-			game.caravan.moveCrewmate(action.payload.shipIndex, action.payload.crewIndex, action.payload.targetShipIndex)
+		{
+			const ship = game.caravan.fleet[action.payload.shipIndex]
+			const targetShip = game.caravan.fleet[action.payload.targetShipIndex]
+			const crewmate = ship?.crew[action.payload.crewIndex]
+			game.caravan.moveCrewmate(ship, crewmate, targetShip)
+		}
 			game.recordMessage('Moved a crewmate.')
 			break
 		case 'MOVE_CANNON':
-			game.caravan.moveCannon(action.payload.shipIndex, action.payload.targetShipIndex)
+		game.caravan.moveCannon(
+			game.caravan.fleet[action.payload.shipIndex],
+			game.caravan.fleet[action.payload.targetShipIndex],
+		)
 			game.recordMessage('Moved a cannon.')
 			break
 		case 'ABANDON_CREW':
-			game.caravan.abandonCrewmate(action.payload.shipIndex, action.payload.crewIndex)
+		{
+			const ship = game.caravan.fleet[action.payload.shipIndex]
+			game.caravan.abandonCrewmate(ship, ship?.crew[action.payload.crewIndex])
+		}
 			game.recordMessage('Abandoned a crewmate.')
 			break
 		case 'ABANDON_SHIP':
-			game.caravan.abandonShip(action.payload.shipIndex)
+			game.caravan.abandonShip(game.caravan.fleet[action.payload.shipIndex])
 			game.recordMessage('Abandoned a ship.')
 			break
 		case 'SELL_SHIP':

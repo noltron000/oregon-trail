@@ -297,7 +297,7 @@ test('dock departure validates before leaving and protects the last crewmate', (
 	assert.throws(() => game.advanceDay(1, 1), /Not enough food/)
 	assert.equal(game.encounter.type, 'SHOP')
 	assert.equal(game.caravan.days, 0)
-	assert.throws(() => game.caravan.abandonCrewmate(0, 0), /last active crewmate/)
+	assert.throws(() => game.caravan.abandonCrewmate(game.caravan.fleet[0], game.caravan.fleet[0].crew[0]), /last active crewmate/)
 	game.caravan.food = 3
 	game.advanceDay(1, 1)
 	assert.equal(game.caravan.days, 1)

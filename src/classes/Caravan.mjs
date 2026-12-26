@@ -110,6 +110,7 @@ class Caravan {
 	}
 
 	/* Party Getter: Obtains all crew members on all ships in this Caravan. */
+
 	get party() {
 		return this.fleet.flatMap((ship) => (ship.crew))
 	}
@@ -127,6 +128,7 @@ class Caravan {
 	}
 
 	/* Ship Getters */
+
 	get lostShips() {
 		return this.fleet.filter((ship) => (ship.destroyed))
 	}
@@ -139,49 +141,46 @@ class Caravan {
 		return this.fleet.filter((ship) => (ship.active))
 	}
 
-	#activeShip(index) {
-		const ship = this.fleet[index]
-		if (!Number.isInteger(index) || !ship?.active) throw new RangeError('Select an active ship.')
-		return ship
+	/* Management Methods */
+
+	moveCannon(ship, targetShip) {
+		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
+		if (!this.activeShips.includes(targetShip)) throw new TypeError('Select an active ship.')
+		if (ship === targetShip) throw new RangeError('Select a different destination ship.')
+		if (ship.cannons < 1) throw new RangeError('Not enough cannons.')
+		if (targetShip.cannons >= targetShip.maxCannons) throw new RangeError('Not enough cannon capacity.')
+
+		ship.cannons -= 1
+		targetShip.cannons += 1
 	}
 
-	#activeCrewmate(ship, index) {
-		const crewmate = ship.crew[index]
-		if (!Number.isInteger(index) || !crewmate?.active) throw new RangeError('Select an active crewmate.')
-		return crewmate
-	}
-
-	moveCrewmate(shipIndex, crewIndex, targetShipIndex) {
-		const ship = this.#activeShip(shipIndex)
-		const target = this.#activeShip(targetShipIndex)
-		const crewmate = this.#activeCrewmate(ship, crewIndex)
+	moveCrewmate(ship, crewmate, target) {
+		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
+		if (!this.activeShips.includes(target)) throw new TypeError('Select an active ship.')
+		if (!ship.crew.includes(crewmate) || !crewmate.active) throw new TypeError('Select an active crewmate.')
 		if (ship === target) throw new RangeError('Select a different destination ship.')
 		if (target.activeCrew.length >= target.maxCrew) throw new RangeError('Not enough crew capacity.')
-		ship.crew.splice(crewIndex, 1)
+
+		ship.crew.splice(ship.crew.indexOf(crewmate), 1)
 		target.crew.push(crewmate)
 	}
 
-	moveCannon(shipIndex, targetShipIndex) {
-		const ship = this.#activeShip(shipIndex)
-		const target = this.#activeShip(targetShipIndex)
-		if (ship === target) throw new RangeError('Select a different destination ship.')
-		if (ship.cannons < 1) throw new RangeError('Not enough cannons.')
-		if (target.cannons >= target.maxCannons) throw new RangeError('Not enough cannon capacity.')
-		ship.cannons -= 1
-		target.cannons += 1
-	}
-
-	abandonCrewmate(shipIndex, crewIndex) {
-		const crewmate = this.#activeCrewmate(this.#activeShip(shipIndex), crewIndex)
+	abandonCrewmate(ship, crewmate) {
+		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
+		if (!ship.crew.includes(crewmate) || !crewmate.active) throw new TypeError('Select an active crewmate.')
 		if (this.activePartyMembers.length <= 1) throw new RangeError('Cannot abandon the last active crewmate.')
+
 		crewmate.released = true
 	}
 
-	abandonShip(shipIndex) {
-		const ship = this.#activeShip(shipIndex)
+	abandonShip(ship) {
+		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
 		if (ship.activeCrew.length > 0) throw new RangeError("Move or abandon the ship's crew first.")
+
 		ship.hp = 0
 	}
+
+	/* Game Algorithm Methods */
 
 	calculateFoodConsumption() {
 		return this.activePartyMembers.length * FOOD_RATE
