@@ -94,7 +94,7 @@ const ShipManagement = ({game, dispatch, shipIndex, onClose, onShipRemoved}) => 
 
 	return (
 		<ShipDialog name={shipLabel(ship, shipIndex)} closeButtonRef={closeButtonRef} onClose={onClose}>
-			<p className='muted'>{ship.hp} / {ship.hpMax} hull HP &middot; {ship.activeCrew.length} / {ship.maxCrew} crew &middot; {ship.cannons} / {ship.maxCannons} cannons</p>
+			<p className='muted'>{ship.hp} / {ship.maxHp} hull HP &middot; {ship.activeCrew.length} / {ship.maxCrew} crew &middot; {ship.cannons} / {ship.maxCannons} cannons</p>
 			<ShipActions game={game} shipIndex={shipIndex} onTransfer={startTransfer} />
 			<TransferChoices game={game} shipIndex={shipIndex} type='cannon'
 				transfer={transfer} onMove={runAction} onCancel={cancelTransfer}

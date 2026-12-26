@@ -11,7 +11,7 @@ class CrewCombat {
 			throw new TypeError('Crew combat requires two caravans.')
 		}
 
-		const rivalParties = rivalCaravans.map((caravan) => (caravan.party))
+		const rivalParties = rivalCaravans.map((caravan) => (caravan.partyMembers))
 		const [party01, party02] = rivalParties
 		// Ensure that parties only have unique crewmates.
 		const combinedCrewmateCount = party01.length + party02.length

@@ -1,69 +1,84 @@
 class Crewmate {
 	#hp
-	#released
+	#abandoned
+	#sold
 
+	/**
+	 * @param {object} [options]
+	 * ---
+	 * @param {string} [options.name]
+	 * @param {boolean} [options.abandoned]
+	 * @param {boolean} [options.sold]
+	 *
+	 * @param {number} [options.maxHp]
+	 * @param {number} [options.hp]
+	 *
+	 * @param {number} [options.attack]
+	 */
 	constructor({
 		name = '',
+		abandoned = false,
+		sold = false,
 
-		hpMax = 10,
-		hp = hpMax,
+		maxHp = 10,
+		hp = maxHp,
 
 		attack = 6,
 	} = {}) {
 		this.name = name
+		this.abandoned = abandoned
+		this.sold = sold
 
-		this.#hp = hp
-		this.hpMax = hpMax
+		this.maxHp = maxHp
+		this.hp = hp
 
 		this.attack = attack
-		this.#released = false
 	}
 
 	serialize() {
 		return {
 			name: this.name,
+			abandoned: this.abandoned,
+			sold: this.sold,
 
+			maxHp: this.maxHp,
 			hp: this.hp,
-			hpMax: this.hpMax,
 
 			attack: this.attack,
-			released: this.released,
 		}
 	}
 
 	copy() {
-		const copy = new Crewmate(this.serialize())
-		if (this.released) copy.released = true
-		return copy
+		return new Crewmate(this.serialize())
 	}
 
-	/* Getters & Setters: Active, Lost, Released */
-	get hp() {
-		return this.#hp
-	}
+	/* Getters & Setters: HP, Active, Dead, Sold, and Abandoned */
 
+	get dead() {return this.hp === 0}
+	get active() {return !(this.dead || this.abandoned || this.sold)}
+
+	get hp() {return this.#hp}
 	set hp(newHp) {
-		this.#hp = Math.min(Math.max(0, newHp), this.hpMax)
+		this.#hp = Math.min(Math.max(0, newHp), this.maxHp)
 	}
 
-	get dead() {
-		return this.hp === 0
-	}
-
-	get active() {
-		return !this.dead && !this.released
-	}
-
-	get released() {
-		return this.#released
-	}
-
-	set released(wasReleased) {
-		if (wasReleased && this.dead) {
-			throw new Error('A dead crewmate cannot be released.')
+	get abandoned() {return this.#abandoned}
+	set abandoned(wasAbandoned) {
+		if (wasAbandoned && (this.dead || this.sold)) {
+			throw new Error('A dead or sold crewmate cannot be abandoned.')
 		}
 		else {
-			this.#released = !!wasReleased
+			this.#abandoned = !!wasAbandoned
+		}
+	}
+
+	get sold() {return this.#sold}
+	set sold(wasSold) {
+		if (wasSold && (this.dead || this.abandoned)) {
+			throw new Error('A dead or abandoned crewmate cannot be sold.')
+		}
+		else {
+			this.#sold = !!wasSold
 		}
 	}
 

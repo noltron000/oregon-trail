@@ -42,8 +42,8 @@ const getShopActions = (game) => {
 	}
 
 	for (const [id, label, type, item, targets] of [
-		['repair', 'Repair Ship', 'REPAIR_HULL', items.hullRepair, ships.filter(({ship}) => ship.hp < ship.hpMax)],
-		['heal', 'Heal Crewmate', 'HEAL_CREWMATE', items.crewHealing, crew.filter(({crewmate}) => crewmate.hp < crewmate.hpMax)],
+		['repair', 'Repair Ship', 'REPAIR_HULL', items.hullRepair, ships.filter(({ship}) => ship.hp < ship.maxHp)],
+		['heal', 'Heal Crewmate', 'HEAL_CREWMATE', items.crewHealing, crew.filter(({crewmate}) => crewmate.hp < crewmate.maxHp)],
 	]) {
 		const reason = caravan.gold < item.basePrice ? 'Not enough gold.' : targets.length ? null : 'No eligible targets.'
 		actions.push({id, label, detail: `Up to ${item.repairAmount} HP (-${item.basePrice} gold)`, reason,
@@ -87,7 +87,7 @@ const ShopTargetDialog = ({action, onSelect, onCancel}) => {
 							<button className='ship-card fleet-ship-button' type='button' onClick={() => {onSelect(target)}}>
 								<strong>{crewLabel(target.crewmate, target.crewIndex)}</strong>
 								<span>{shipLabel(target.ship, target.shipIndex)}</span>
-								<span>{target.crewmate.hp} / {target.crewmate.hpMax} HP</span>
+								<span>{target.crewmate.hp} / {target.crewmate.maxHp} HP</span>
 							</button>
 						</li>
 					))}
@@ -158,7 +158,7 @@ const ShopManagement = ({game, dispatch, onClose}) => {
 							<li key={shipIndex}>
 								<article className='ship-card'>
 									<h4>{shipLabel(ship, shipIndex)}</h4>
-									<p>{ship.hp} / {ship.hpMax} hull HP &middot; {ship.activeCrew.length} / {ship.maxCrew} crew &middot; {ship.cannons} / {ship.maxCannons} cannons</p>
+									<p>{ship.hp} / {ship.maxHp} hull HP &middot; {ship.activeCrew.length} / {ship.maxCrew} crew &middot; {ship.cannons} / {ship.maxCannons} cannons</p>
 									<button className='game-button secondary-button manage-ship-button' type='button' disabled={!!reason}
 										onClick={() => {
 											confirmAction(shipSaleConfirmation(game, shipIndex, sale), () => {

@@ -7,7 +7,7 @@
 			"baseSpeed": 100,
 			"turboSpeed": 50,
 			"maxTurbo": 6,
-			"hpMax": 20,
+			"maxHp": 20,
 			"cannons": 3,
 			"maxCannons": 5,
 			"maxCrew": 12
@@ -19,7 +19,7 @@
 			"baseSpeed": 90,
 			"turboSpeed": 45,
 			"maxTurbo": 6,
-			"hpMax": 26,
+			"maxHp": 26,
 			"cannons": 4,
 			"maxCannons": 6,
 			"maxCrew": 12
@@ -33,7 +33,7 @@
 			"baseSpeed": 85,
 			"turboSpeed": 40,
 			"maxTurbo": 6,
-			"hpMax": 40,
+			"maxHp": 40,
 			"cannons": 6,
 			"maxCannons": 10,
 			"maxCrew": 20
@@ -45,7 +45,7 @@
 			"baseSpeed": 75,
 			"turboSpeed": 35,
 			"maxTurbo": 6,
-			"hpMax": 50,
+			"maxHp": 50,
 			"cannons": 8,
 			"maxCannons": 12,
 			"maxCrew": 30
@@ -59,7 +59,7 @@
 			"baseSpeed": 130,
 			"turboSpeed": 65,
 			"maxTurbo": 5,
-			"hpMax": 16,
+			"maxHp": 16,
 			"cannons": 2,
 			"maxCannons": 4,
 			"maxCrew": 6
@@ -71,7 +71,7 @@
 			"baseSpeed": 115,
 			"turboSpeed": 75,
 			"maxTurbo": 5,
-			"hpMax": 18,
+			"maxHp": 18,
 			"cannons": 2,
 			"maxCannons": 4,
 			"maxCrew": 8
@@ -85,7 +85,7 @@
 			"baseSpeed": 90,
 			"turboSpeed": 40,
 			"maxTurbo": 4,
-			"hpMax": 3,
+			"maxHp": 3,
 			"cannons": 2,
 			"maxCannons": 3,
 			"maxCrew": 8
@@ -97,7 +97,7 @@
 			"baseSpeed": 85,
 			"turboSpeed": 8,
 			"maxTurbo": 16,
-			"hpMax": 10,
+			"maxHp": 10,
 			"cannons": 2,
 			"maxCannons": 3,
 			"maxCrew": 8
@@ -109,7 +109,7 @@
 			"baseSpeed": 80,
 			"turboSpeed": 45,
 			"maxTurbo": 4,
-			"hpMax": 10,
+			"maxHp": 10,
 			"cannons": 1,
 			"maxCannons": 1,
 			"maxCrew": 8
@@ -121,7 +121,7 @@
 			"baseSpeed": 75,
 			"turboSpeed": 35,
 			"maxTurbo": 4,
-			"hpMax": 12,
+			"maxHp": 12,
 			"cannons": 2,
 			"maxCannons": 3,
 			"maxCrew": 4

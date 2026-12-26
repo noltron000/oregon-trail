@@ -16,7 +16,7 @@
 		"gold": 7,
 		"cannons": 2,
 		"maxCannons": 6,
-		"hpMax": 20,
+		"maxHp": 20,
 		"baseSpeed": 100,
 		"turboSpeed": 50,
 		"maxTurbo": 6,

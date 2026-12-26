@@ -40,7 +40,12 @@ const gameReducer = (state = createInitialState(), action) => {
 		case 'ABANDON_CREW':
 		{
 			const ship = game.caravan.fleet[action.payload.shipIndex]
-			game.caravan.abandonCrewmate(ship, ship?.crew[action.payload.crewIndex])
+			if (!ship?.active) throw new TypeError('Select an active ship.')
+			const crewmate = ship.crew[action.payload.crewIndex]
+			if (ship.activeCrew.includes(crewmate) && game.caravan.activePartyMembers.length <= 1) {
+				throw new RangeError('Cannot abandon the last active crewmate.')
+			}
+			ship.abandonCrewmate(crewmate)
 		}
 			game.recordMessage('Abandoned a crewmate.')
 			break

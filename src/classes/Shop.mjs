@@ -5,7 +5,7 @@ import items from '../data/items.json' with {type: 'json'}
 const sellPrice = (item) => Math.round(item.basePrice * item.sellRate)
 const sortPreferredShips = (ships) => ships.slice().sort((a, b) => b.hp - a.hp)
 const sortPreferredCrewmates = (crew) => crew.slice().sort((a, b) => {
-	const score = (crewmate) => crewmate.attack * crewmate.hp * (crewmate.hp / crewmate.hpMax)
+	const score = (crewmate) => crewmate.attack * crewmate.hp * (crewmate.hp / crewmate.maxHp)
 	return score(b) - score(a)
 })
 
@@ -41,7 +41,7 @@ class Shop {
 			else {
 				const crewmate = this.#shopCrewmate(ship, crewIndex)
 				if (this.caravan.activePartyMembers.length <= 1) throw new RangeError('Cannot sell the last active crewmate.')
-				crewmate.released = true
+				crewmate.sold = true
 			}
 		}
 		this.caravan.gold += buying ? -price : price
@@ -53,9 +53,9 @@ class Shop {
 	repairHull(shipIndex) {
 		const ship = this.#shopShip(shipIndex)
 		const item = items.hullRepair
-		if (ship.hp >= ship.hpMax) throw new RangeError('The ship does not need repairs.')
+		if (ship.hp >= ship.maxHp) throw new RangeError('The ship does not need repairs.')
 		if (this.caravan.gold < item.basePrice) throw new RangeError('Not enough gold.')
-		ship.hp = Math.min(ship.hpMax, ship.hp + item.repairAmount)
+		ship.hp = Math.min(ship.maxHp, ship.hp + item.repairAmount)
 		this.caravan.gold -= item.basePrice
 		return 'Repaired the ship hull.'
 	}
@@ -123,7 +123,7 @@ class Shop {
 			target.crew.push(crewmate)
 		}
 		for (const {target, amount} of cannonMoves) target.cannons += amount
-		for (const crewmate of soldCrew) crewmate.released = true
+		for (const crewmate of soldCrew) crewmate.sold = true
 		ship.cannons = 0
 		ship.sold = true
 		this.caravan.gold += price
@@ -133,9 +133,9 @@ class Shop {
 	healCrewmate(shipIndex, crewIndex) {
 		const crewmate = this.#shopCrewmate(this.#shopShip(shipIndex), crewIndex)
 		const item = items.crewHealing
-		if (crewmate.hp >= crewmate.hpMax) throw new RangeError('The crewmate does not need healing.')
+		if (crewmate.hp >= crewmate.maxHp) throw new RangeError('The crewmate does not need healing.')
 		if (this.caravan.gold < item.basePrice) throw new RangeError('Not enough gold.')
-		crewmate.hp = Math.min(crewmate.hpMax, crewmate.hp + item.repairAmount)
+		crewmate.hp = Math.min(crewmate.maxHp, crewmate.hp + item.repairAmount)
 		this.caravan.gold -= item.basePrice
 		return 'Healed a crewmate.'
 	}

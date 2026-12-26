@@ -1,7 +1,7 @@
 import {shipLabel} from './gameUi.mjs'
 
 const ShipChoice = ({ship, shipIndex, disabled, onSelect}) => {
-	const state = ship.sold ? 'Sold' : ship.destroyed ? 'Destroyed' : ship.activeCrew.length === 0 ? 'Needs crew' : 'Ready'
+	const state = ship.sold ? 'Sold' : ship.abandoned ? 'Abandoned' : ship.destroyed ? 'Destroyed' : ship.activeCrew.length === 0 ? 'Needs crew' : 'Ready'
 	const stateClass = !ship.active ? 'inactive' : ship.activeCrew.length === 0 ? 'warning' : ''
 
 	return (
@@ -10,7 +10,7 @@ const ShipChoice = ({ship, shipIndex, disabled, onSelect}) => {
 				<strong>{shipLabel(ship, shipIndex)}</strong>
 				<span className={`ship-state ${stateClass}`}>{state}</span>
 				<span className='fleet-ship-stats'>
-					{ship.hp} / {ship.hpMax} hull HP &middot; {ship.activeCrew.length} / {ship.maxCrew} crew &middot; {ship.cannons} / {ship.maxCannons} cannons
+					{ship.hp} / {ship.maxHp} hull HP &middot; {ship.activeCrew.length} / {ship.maxCrew} crew &middot; {ship.cannons} / {ship.maxCannons} cannons
 				</span>
 			</button>
 		</li>

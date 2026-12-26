@@ -11,7 +11,7 @@ const CrewCard = ({game, shipIndex, crewIndex, transfer, onTransfer, onCancelTra
 		<li className='crew-card'>
 			<header className='crew-heading'>
 				<strong>{person}</strong>
-				<span>{crewmate.hp} / {crewmate.hpMax} HP</span>
+				<span>{crewmate.hp} / {crewmate.maxHp} HP</span>
 			</header>
 			<p className='action-row'>
 				<button className='game-button secondary-button' type='button'

@@ -10,9 +10,11 @@ class Caravan {
 	 * @param {object} [options]
 	 * ---
 	 * @param {Skyship[]} [options.fleet]
+	 *
 	 * @param {number} [options.gold]
 	 * @param {number} [options.food]
 	 * @param {number} [options.fuel]
+	 *
 	 * @param {number} [options.days]
 	 * @param {number} [options.distance]
 	 */
@@ -111,73 +113,54 @@ class Caravan {
 
 	/* Party Getter: Obtains all crew members on all ships in this Caravan. */
 
-	get party() {
-		return this.fleet.flatMap((ship) => (ship.crew))
-	}
+	get partyMembers() {return this.fleet.flatMap((ship) => (ship.crew))}
 
-	get lostPartyMembers() {
-		return this.party.filter((crewmate) => (crewmate.dead))
-	}
-
-	get releasedPartyMembers() {
-		return this.party.filter((crewmate) => (crewmate.released))
-	}
-
-	get activePartyMembers() {
-		return this.party.filter((crewmate) => (crewmate.active))
-	}
+	get activePartyMembers() {return this.partyMembers.filter((crewmate) => (crewmate.active))}
+	get lostPartyMembers() {return this.partyMembers.filter((crewmate) => (crewmate.dead))}
+	get abandonedPartyMembers() {return this.partyMembers.filter((crewmate) => (crewmate.abandoned))}
+	get soldPartyMembers() {return this.partyMembers.filter((crewmate) => (crewmate.sold))}
 
 	/* Ship Getters */
 
-	get lostShips() {
-		return this.fleet.filter((ship) => (ship.destroyed))
-	}
-
-	get soldShips() {
-		return this.fleet.filter((ship) => (ship.sold))
-	}
-
-	get activeShips() {
-		return this.fleet.filter((ship) => (ship.active))
-	}
+	get activeShips() {return this.fleet.filter((ship) => (ship.active))}
+	get lostShips() {return this.fleet.filter((ship) => (ship.destroyed))}
+	get abandonedShips() {return this.fleet.filter((ship) => (ship.abandoned))}
+	get soldShips() {return this.fleet.filter((ship) => (ship.sold))}
 
 	/* Management Methods */
 
 	moveCannon(ship, targetShip) {
+		// Validate inputs...
 		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
 		if (!this.activeShips.includes(targetShip)) throw new TypeError('Select an active ship.')
 		if (ship === targetShip) throw new RangeError('Select a different destination ship.')
 		if (ship.cannons < 1) throw new RangeError('Not enough cannons.')
 		if (targetShip.cannons >= targetShip.maxCannons) throw new RangeError('Not enough cannon capacity.')
 
+		// Adjust cannon counts.
 		ship.cannons -= 1
 		targetShip.cannons += 1
 	}
 
 	moveCrewmate(ship, crewmate, target) {
+		// Validate inputs...
 		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
 		if (!this.activeShips.includes(target)) throw new TypeError('Select an active ship.')
 		if (!ship.crew.includes(crewmate) || !crewmate.active) throw new TypeError('Select an active crewmate.')
 		if (ship === target) throw new RangeError('Select a different destination ship.')
 		if (target.activeCrew.length >= target.maxCrew) throw new RangeError('Not enough crew capacity.')
 
+		// Execute splice and move crewmate.
 		ship.crew.splice(ship.crew.indexOf(crewmate), 1)
 		target.crew.push(crewmate)
-	}
-
-	abandonCrewmate(ship, crewmate) {
-		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
-		if (!ship.crew.includes(crewmate) || !crewmate.active) throw new TypeError('Select an active crewmate.')
-		if (this.activePartyMembers.length <= 1) throw new RangeError('Cannot abandon the last active crewmate.')
-
-		crewmate.released = true
 	}
 
 	abandonShip(ship) {
 		if (!this.activeShips.includes(ship)) throw new TypeError('Select an active ship.')
 		if (ship.activeCrew.length > 0) throw new RangeError("Move or abandon the ship's crew first.")
 
-		ship.hp = 0
+		// Abandon ship.
+		ship.abandoned = true
 	}
 
 	/* Game Algorithm Methods */
