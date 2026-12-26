@@ -15,13 +15,27 @@ class Game {
 		this.recordMessage('The caravan begins its voyage.')
 	}
 
+	serialize() {
+		return {
+			caravan: this.caravan.serialize(),
+			fuelUse: this.fuelUse,
+			status: this.status,
+			encounter: this.encounter ? {
+				...this.encounter,
+				...(this.encounter.enemy ? {enemy: this.encounter.enemy.serialize()} : {}),
+			} : null,
+			voyageLog: this.voyageLog.entries.map((entry) => ({...entry})),
+		}
+	}
+
 	copy() {
+		const serialized = this.serialize()
 		const copy = new Game(this.caravan.copy())
-		copy.fuelUse = this.fuelUse
-		copy.status = this.status
-		copy.voyageLog = this.voyageLog.copy()
-		copy.encounter = this.encounter ? {...this.encounter} : null
-		if (copy.encounter?.enemy) copy.encounter.enemy = copy.encounter.enemy.copy()
+		copy.fuelUse = serialized.fuelUse
+		copy.status = serialized.status
+		copy.voyageLog = new VoyageLog(serialized.voyageLog)
+		copy.encounter = serialized.encounter ? {...serialized.encounter} : null
+		if (copy.encounter?.enemy) copy.encounter.enemy = this.encounter.enemy.copy()
 		return copy
 	}
 

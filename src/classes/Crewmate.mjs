@@ -4,22 +4,36 @@ class Crewmate {
 
 	constructor({
 		name = '',
+
 		hpMax = 10,
 		hp = hpMax,
+
 		attack = 6,
 	} = {}) {
 		this.name = name
-		this.hpMax = hpMax
-		this.attack = attack
 
-		// Private properties, used for gated validators.
 		this.#hp = hp
+		this.hpMax = hpMax
+
+		this.attack = attack
 		this.#released = false
 	}
 
+	serialize() {
+		return {
+			name: this.name,
+
+			hp: this.hp,
+			hpMax: this.hpMax,
+
+			attack: this.attack,
+			released: this.released,
+		}
+	}
+
 	copy() {
-		const copy = new Crewmate(this)
-		copy.released = this.released
+		const copy = new Crewmate(this.serialize())
+		if (this.released) copy.released = true
 		return copy
 	}
 

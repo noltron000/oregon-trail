@@ -18,22 +18,42 @@ class Caravan {
 	 */
 	constructor({
 		fleet = [],
+
 		gold = 0,
 		food = 0,
 		fuel = 0,
+
 		days = 0,
 		distance = 0,
 	} = {}) {
 		this.fleet = fleet
+
 		this.gold = gold
 		this.food = food
 		this.fuel = fuel
+
 		this.days = days
 		this.distance = distance
 	}
 
+	serialize() {
+		return {
+			fleet: this.fleet.map((ship) => ship.serialize()),
+
+			gold: this.gold,
+			food: this.food,
+			fuel: this.fuel,
+
+			days: this.days,
+			distance: this.distance,
+		}
+	}
+
 	copy() {
-		return new Caravan({...this, fleet: this.fleet.map((ship) => ship.copy())})
+		return new Caravan({
+			...this.serialize(),
+			fleet: this.fleet.map((ship) => ship.copy()),
+		})
 	}
 
 	static generateNewCaravan(gold = 500) {

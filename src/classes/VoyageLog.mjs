@@ -12,8 +12,12 @@ class VoyageLog {
 		this.entries = this.entries.slice(-30)
 	}
 
+	serialize() {
+		return this.entries.map((entry) => ({...entry}))
+	}
+
 	copy() {
-		return new VoyageLog(this.entries)
+		return new VoyageLog(this.serialize())
 	}
 }
 

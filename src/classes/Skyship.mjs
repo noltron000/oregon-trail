@@ -20,37 +20,71 @@ class Skyship {
 	 */
 	constructor({
 		name = '',
+
+		crew = [],
+		maxCrew = 12,
+
+		hpMax = 0,
+		hp = hpMax,
+
 		basePrice = 0,
 		sellRate = 0,
+
 		baseSpeed = 0,
 		turboSpeed = 0,
 		maxTurbo = 1,
-		hpMax = 0,
-		hp = hpMax,
+
 		cannons = 2,
 		maxCannons = 6,
-		crew = [],
-		maxCrew = 12,
 	} = {}) {
 		this.name = name
-		this.basePrice = basePrice
-		this.sellRate = sellRate
-		this.baseSpeed = baseSpeed
-		this.turboSpeed = turboSpeed
-		this.maxTurbo = maxTurbo
-		this.hpMax = hpMax
-		this.cannons = cannons
-		this.maxCannons = maxCannons
+		this.#sold = false
+
 		this.crew = crew
 		this.maxCrew = maxCrew
 
-		// Private properties, used for gated validators.
 		this.#hp = hp
-		this.#sold = false
+		this.hpMax = hpMax
+
+		this.basePrice = basePrice
+		this.sellRate = sellRate
+
+		this.baseSpeed = baseSpeed
+		this.turboSpeed = turboSpeed
+		this.maxTurbo = maxTurbo
+
+		this.cannons = cannons
+		this.maxCannons = maxCannons
+	}
+
+	serialize() {
+		return {
+			name: this.name,
+			sold: this.sold,
+
+			crew: this.crew.map((crewmate) => crewmate.serialize()),
+			maxCrew: this.maxCrew,
+
+			hp: this.hp,
+			hpMax: this.hpMax,
+
+			basePrice: this.basePrice,
+			sellRate: this.sellRate,
+
+			baseSpeed: this.baseSpeed,
+			turboSpeed: this.turboSpeed,
+			maxTurbo: this.maxTurbo,
+
+			cannons: this.cannons,
+			maxCannons: this.maxCannons,
+		}
 	}
 
 	copy() {
-		const copy = new Skyship({...this, hp: this.hp, crew: this.crew.map((crewmate) => crewmate.copy())})
+		const copy = new Skyship({
+			...this.serialize(),
+			crew: this.crew.map((crewmate) => crewmate.copy()),
+		})
 		if (this.sold) copy.sold = true
 		return copy
 	}
