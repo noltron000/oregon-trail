@@ -60,8 +60,7 @@ class Shop {
 		if (!Number.isInteger(shipIndex) || !ship?.active) return 'Select an active ship.'
 		const destinations = this.caravan.activeShips.filter((other) => other !== ship)
 		if (destinations.length === 0) return 'Cannot sell the last active ship.'
-		if (!Number.isFinite(ship.basePrice) || ship.basePrice <= 0 ||
-			!Number.isFinite(ship.sellRate) || ship.sellRate <= 0 || ship.sellRate > 1) {
+		if (!Number.isFinite(ship.sellRate) || ship.sellRate <= 0 || ship.sellRate > 1) {
 			return 'This ship cannot be sold.'
 		}
 		const capacity = destinations.reduce((total, target) => total + Math.max(0, target.maxCrew - target.activeCrew.length), 0)
@@ -83,7 +82,7 @@ class Shop {
 			cannonMoves,
 			soldCrew,
 			soldCannons,
-			price: sellPrice(ship) + soldCrew.length * sellPrice(items.crew) + soldCannons * sellPrice(items.cannons),
+			price: Math.round(ship.calculateValue() * ship.sellRate) + soldCrew.length * sellPrice(items.crew) + soldCannons * sellPrice(items.cannons),
 		}
 	}
 

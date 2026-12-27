@@ -2,7 +2,7 @@
 	"common": [
 		{
 			"name": "Courier",
-			"basePrice": 350,
+			"priceModifier": 25,
 			"sellRate": 0.65,
 			"baseSpeed": 100,
 			"turboSpeed": 50,
@@ -14,7 +14,7 @@
 		},
 		{
 			"name": "Brig",
-			"basePrice": 475,
+			"priceModifier": 130,
 			"sellRate": 0.65,
 			"baseSpeed": 90,
 			"turboSpeed": 45,
@@ -28,7 +28,7 @@
 	"strong": [
 		{
 			"name": "Galleon",
-			"basePrice": 750,
+			"priceModifier": 25,
 			"sellRate": 0.65,
 			"baseSpeed": 85,
 			"turboSpeed": 40,
@@ -40,7 +40,7 @@
 		},
 		{
 			"name": "Dreadnought",
-			"basePrice": 1050,
+			"priceModifier": 60,
 			"sellRate": 0.65,
 			"baseSpeed": 75,
 			"turboSpeed": 35,
@@ -54,7 +54,7 @@
 	"efficient": [
 		{
 			"name": "Swiftwing",
-			"basePrice": 300,
+			"priceModifier": 70,
 			"sellRate": 0.65,
 			"baseSpeed": 130,
 			"turboSpeed": 65,
@@ -66,7 +66,7 @@
 		},
 		{
 			"name": "Windrunner",
-			"basePrice": 330,
+			"priceModifier": 70,
 			"sellRate": 0.65,
 			"baseSpeed": 115,
 			"turboSpeed": 75,
@@ -80,7 +80,7 @@
 	"light": [
 		{
 			"name": "Skiff",
-			"basePrice": 90,
+			"priceModifier": 0,
 			"sellRate": 0.5,
 			"baseSpeed": 90,
 			"turboSpeed": 40,
@@ -92,38 +92,38 @@
 		},
 		{
 			"name": "Cutter",
-			"basePrice": 100,
+			"priceModifier": 10,
 			"sellRate": 0.35,
-			"baseSpeed": 85,
+			"baseSpeed": 75,
 			"turboSpeed": 8,
 			"maxTurbo": 16,
-			"maxHp": 10,
+			"maxHp": 7,
 			"cannons": 2,
 			"maxCannons": 3,
-			"maxCrew": 8
+			"maxCrew": 5
 		},
 		{
 			"name": "Sloop",
-			"basePrice": 70,
+			"priceModifier": 0,
 			"sellRate": 0.75,
 			"baseSpeed": 80,
 			"turboSpeed": 45,
 			"maxTurbo": 4,
-			"maxHp": 10,
+			"maxHp": 8,
 			"cannons": 1,
 			"maxCannons": 1,
-			"maxCrew": 8
+			"maxCrew": 6
 		},
 		{
 			"name": "Schooner",
-			"basePrice": 105,
+			"priceModifier": 0,
 			"sellRate": 0.4,
-			"baseSpeed": 75,
+			"baseSpeed": 70,
 			"turboSpeed": 35,
 			"maxTurbo": 4,
-			"maxHp": 12,
+			"maxHp": 6,
 			"cannons": 2,
-			"maxCannons": 3,
+			"maxCannons": 2,
 			"maxCrew": 4
 		}
 	]

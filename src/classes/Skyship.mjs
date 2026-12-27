@@ -18,7 +18,7 @@ class Skyship {
 	 * @param {number} [options.maxHp]
 	 * @param {number} [options.hp]
 	 *
-	 * @param {number} [options.basePrice]
+	 * @param {number} [options.priceModifier]
 	 * @param {number} [options.sellRate]
 	 *
 	 * @param {number} [options.baseSpeed]
@@ -39,7 +39,7 @@ class Skyship {
 		maxHp = 0,
 		hp = maxHp,
 
-		basePrice = 0,
+		priceModifier = 1,
 		sellRate = 0,
 
 		baseSpeed = 0,
@@ -59,7 +59,7 @@ class Skyship {
 		this.maxHp = maxHp
 		this.hp = hp
 
-		this.basePrice = basePrice
+		this.priceModifier = priceModifier
 		this.sellRate = sellRate
 
 		this.baseSpeed = baseSpeed
@@ -82,7 +82,7 @@ class Skyship {
 			hp: this.hp,
 			maxHp: this.maxHp,
 
-			basePrice: this.basePrice,
+			priceModifier: this.priceModifier,
 			sellRate: this.sellRate,
 
 			baseSpeed: this.baseSpeed,
@@ -143,6 +143,14 @@ class Skyship {
 	abandonCrewmate(crewmate) {
 		if (!this.crew.includes(crewmate) || !crewmate.active) throw new TypeError('Select an active crewmate.')
 		crewmate.abandoned = true
+	}
+
+	calculateValue() {
+		const speedMultiplier = this.baseSpeed + this.turboSpeed * this.maxTurbo / (this.maxTurbo + 1)
+		const hullMultiplier = this.hp * this.hp / this.maxHp / 100
+		const cannonMultiplier = 1 + this.maxCannons
+		const crewMultiplier = this.maxCrew / 12
+		return 25 * Math.sqrt(speedMultiplier * hullMultiplier * cannonMultiplier * crewMultiplier + this.priceModifier)
 	}
 
 	calculateSpeed(fuel) {

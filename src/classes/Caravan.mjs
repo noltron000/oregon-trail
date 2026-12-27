@@ -77,12 +77,15 @@ class Caravan {
 			gold: startingGold,
 		} = config.initial
 
-		const shipOptions = Object.values(ships).flat()
+		const shipOptions = Object.values(ships).flat().map((options) => {
+			const price = Math.ceil(new Skyship(options).calculateValue())
+			return {options, price}
+		})
 		const fleet = []
 		let budget = gold
 		while (true) {
 			// Determine which ships are affordable...
-			const affordableOptions = shipOptions.filter(({basePrice}) => (basePrice <= budget))
+			const affordableOptions = shipOptions.filter(({price}) => (price <= budget))
 			if (affordableOptions.length === 0) break
 
 			// Chose a random affordable ship.
@@ -91,12 +94,12 @@ class Caravan {
 
 			// Create a new ship based on the chosen preset.
 			const ship = new Skyship({
-				...chosenShip,
+				...chosenShip.options,
 				crew: crew,
 			})
 
 			fleet.push(ship)
-			budget -= chosenShip.basePrice
+			budget -= chosenShip.price
 		}
 
 		if (fleet.length === 0) throw new RangeError('The caravan budget cannot afford a single ship.')

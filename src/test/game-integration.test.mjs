@@ -59,7 +59,7 @@ test('confirmations execute irreversible actions only when accepted', () => {
 
 test('starting fleets use the budget and provide crew and fuel', (context) => {
 	const random = context.mock.method(Math, 'random', () => 0)
-	const presets = Object.values(ships).flat()
+	const presets = Object.values(ships).flat().map((preset) => new Skyship(preset))
 	for (const value of [0, 0.125, 0.999]) {
 		random.mock.mockImplementation(() => value)
 		const game = createInitialState()
@@ -69,9 +69,9 @@ test('starting fleets use the budget and provide crew and fuel', (context) => {
 			assert.ok(preset)
 			assert.deepEqual([ship.maxHp, ship.cannons, ship.maxCannons, ship.maxCrew],
 				[preset.maxHp, preset.cannons, preset.maxCannons, preset.maxCrew])
-			return total + preset.basePrice
+			return total + Math.round(preset.calculateValue())
 		}, 0)
-		assert.ok(cost <= 500 && presets.every(({basePrice}) => (basePrice > 500 - cost)))
+		assert.ok(cost <= 500 && presets.every((ship) => (Math.round(ship.calculateValue()) > 500 - cost)))
 		assert.equal(game.caravan.activePartyMembers.length, 2 + 2 * fleet.length)
 		assert.ok(fleet.every((ship) => (ship.activeCrew.length >= 2 && ship.activeCrew.length <= ship.maxCrew)))
 		assert.equal(game.caravan.fuel, 10 * fleet.length + 10)
@@ -90,15 +90,17 @@ test('starting fleets use the budget and provide crew and fuel', (context) => {
 
 test('caravan generation accepts a fleet budget and rejects invalid budgets', (context) => {
 	context.mock.method(Math, 'random', () => 0)
-	const caravan = Caravan.generateNewCaravan(70)
+	const caravan = Caravan.generateNewCaravan(61)
 	assert.ok(caravan instanceof Caravan)
-	assert.ok(caravan.fleet[0] instanceof Skyship && caravan.fleet[0].name === 'Sloop')
+	assert.ok(caravan.fleet[0] instanceof Skyship && caravan.fleet[0].name === 'Schooner')
 	assert.equal(caravan.fleet.length, 1)
 	assert.equal(caravan.activePartyMembers.length, 4)
-	assert.throws(() => Caravan.generateNewCaravan(69), /cannot afford.*ship/)
+	assert.throws(() => Caravan.generateNewCaravan(60), /cannot afford.*ship/)
 	for (const budget of [-1, NaN, Infinity]) {
 		assert.throws(() => Caravan.generateNewCaravan(budget), /nonnegative finite/)
 	}
+	context.mock.method(Skyship.prototype, 'calculateValue', () => 0)
+	assert.throws(() => Caravan.generateNewCaravan(65), /round to more than zero/)
 })
 
 test('travel uses caravan supplies and preserves the previous state', () => {
@@ -131,15 +133,31 @@ test('turbo levels cost one fuel each beyond the base level', () => {
 	assert.throws(() => boosted.calculateFuel(200), /maxTurbo/)
 	assert.deepEqual(new Caravan({fleet: [base]}).calculateFleetSpeedOptions(), {1: 100})
 	assert.deepEqual(new Caravan({fleet: [boosted]}).calculateFleetSpeedOptions(), {1: 100, 2: 150})
+	assert.ok(boosted.calculateValue() > base.calculateValue())
+	assert.ok(new Skyship({...options, maxTurbo: 2}).calculateValue() > boosted.calculateValue())
+	assert.ok(new Skyship({...options, turboSpeed: 5, maxTurbo: 1}).calculateValue() < boosted.calculateValue())
+	assert.ok(Math.abs(new Skyship({...options, maxTurbo: 1, maxCrew: 24}).calculateValue() / boosted.calculateValue() - Math.sqrt(2)) < 1e-12)
+	assert.ok(Math.abs(new Skyship({...options, maxTurbo: 1, maxCrew: 6}).calculateValue() / boosted.calculateValue() - Math.sqrt(0.5)) < 1e-12)
+	assert.ok(new Skyship({...options, maxTurbo: 1, maxCrew: 1}).calculateValue() > 0)
+	assert.equal(new Skyship({...options, maxTurbo: 1, hp: 5}).calculateValue(), boosted.calculateValue() / 2)
+})
+
+test('ship price modifier affects value and survives copying', () => {
+	const options = {maxHp: 10, baseSpeed: 100}
+	const ship = new Skyship({...options, priceModifier: 1.5})
+	const unmodified = new Skyship({...options, priceModifier: 0}).calculateValue()
+	assert.ok(Math.abs(ship.calculateValue() - 25 * Math.sqrt((unmodified / 25) ** 2 + 1.5)) < 1e-10)
+	assert.equal(ship.copy().priceModifier, 1.5)
+	assert.equal(new Skyship({...options, hp: 0, priceModifier: 0}).calculateValue(), 0)
 })
 
 test('attack encounters use both combat classes without mutating the previous state', (context) => {
 	context.mock.method(Math, 'random', () => 0.5)
 	const encounter = reducer(createFixture(), {type: 'ADVANCE_DAY', payload: {chance: 0, shopChance: 0}})
 	assert.equal(encounter.encounter.type, 'ATTACK')
-	const cost = encounter.encounter.enemy.fleet.reduce((total, ship) => total + ship.basePrice, 0)
+	const cost = encounter.encounter.enemy.fleet.reduce((total, ship) => total + Math.round(ship.calculateValue()), 0)
 	assert.ok(cost <= config.enemy.fleetBudget && Object.values(ships).flat()
-		.every(({basePrice}) => basePrice > config.enemy.fleetBudget - cost))
+		.every((preset) => Math.round(new Skyship(preset).calculateValue()) > config.enemy.fleetBudget - cost))
 	encounter.encounter.enemy = new Caravan({fleet: Array.from({length: 2}, () => new Skyship({
 		maxHp: 10, cannons: 1, crew: Array.from({length: 3}, () => new Crewmate()),
 	}))})
@@ -318,19 +336,24 @@ test('abandoning a ship leaves behind excess crew and cannons without abandoning
 	assert.equal(source.cannons, 4)
 })
 
-test('empty ships can be sold at a shop for their preset value', () => {
+test('empty ships can be sold at a shop for their current value', () => {
 	const initial = createFixture()
-	initial.caravan.fleet.push(new Skyship({name: 'Skiff', maxHp: 10, basePrice: 90, sellRate: 0.5}))
+	initial.caravan.fleet.push(new Skyship({name: 'Skiff', maxHp: 10, baseSpeed: 100, priceModifier: 0, sellRate: 0.5}))
 	const sell = (state, shipIndex) => reducer(state, {type: 'SELL_SHIP', payload: {shipIndex}})
 	assert.throws(() => sell(initial, 1), /not at a shop/)
 	initial.encounter = {type: 'SHOP'}
+	assert.equal(initial.shop.previewShipSale(1).price, 105)
+	initial.caravan.fleet[1].hp = 5
+	assert.equal(initial.shop.previewShipSale(1).price, 52)
 	assert.doesNotMatch(shipSaleConfirmation(initial, 1, initial.shop.previewShipSale(1)), /Crew moved:/)
 	const next = sell(initial, 1)
-	assert.equal(next.caravan.gold, initial.caravan.gold + 45)
+	assert.equal(next.caravan.gold, initial.caravan.gold + 52)
 	assert.equal(next.caravan.fleet[1].sold, true)
 	assert.throws(() => sell(next, 0), /last active ship/)
 	assert.equal(initial.caravan.fleet[1].sold, false)
 	assert.equal(reducer(next, {type: 'ADVANCE_DAY', payload: {chance: 1, shopChance: 1}}).caravan.fleet[1].sold, true)
+	initial.caravan.fleet.push(new Skyship({maxHp: 10, priceModifier: 0, sellRate: 0.5, cannons: 0}))
+	assert.equal(initial.shop.previewShipSale(2).price, 0)
 })
 
 test('dock departure validates before leaving and protects the last crewmate', () => {
@@ -364,7 +387,7 @@ test('dock shortage considers saleable supplies and cannons before ending the ex
 })
 
 test('ship sales retain preferred crew, reallocate cannons and pay for excess', () => {
-	const source = new Skyship({name: 'Source', maxHp: 10, basePrice: 100, sellRate: 0.5, cannons: 4, crew: [
+	const source = new Skyship({name: 'Source', maxHp: 10, priceModifier: 16, sellRate: 0.5, cannons: 4, crew: [
 		new Crewmate({name: 'Low', hp: 5, attack: 3}),
 		new Crewmate({name: 'High', hp: 10, attack: 6}),
 		new Crewmate({name: 'Middle', hp: 8, attack: 6}),
@@ -399,7 +422,7 @@ test('ship sales retain preferred crew, reallocate cannons and pay for excess', 
 })
 
 test('sales cannot remove the last active crewmate', () => {
-	const source = new Skyship({maxHp: 10, basePrice: 100, sellRate: 0.5, crew: [new Crewmate()]})
+	const source = new Skyship({maxHp: 10, sellRate: 0.5, crew: [new Crewmate()]})
 	const lone = new Caravan({fleet: [source]})
 	const remaining = lone.vacateShip(source)
 	assert.equal(remaining.remainingCrew.length, 1)
@@ -414,7 +437,7 @@ test('sales cannot remove the last active crewmate', () => {
 })
 
 test('ship sales staff uncrewed ships before filling higher-HP ships', () => {
-	const source = new Skyship({maxHp: 10, basePrice: 100, sellRate: 0.5, crew: [new Crewmate(), new Crewmate()]})
+	const source = new Skyship({maxHp: 10, sellRate: 0.5, crew: [new Crewmate(), new Crewmate()]})
 	const high = new Skyship({maxHp: 20, maxCrew: 3, crew: [new Crewmate()]})
 	const uncrewed = new Skyship({maxHp: 5, maxCrew: 1, crew: []})
 	const game = new Game(new Caravan({fleet: [source, high, uncrewed]}))

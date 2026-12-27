@@ -85,6 +85,10 @@ class Crewmate {
 	rollDamage() {
 		return Math.ceil((Math.random() * this.attack))
 	}
+
+	calculateValue() {
+		return this.attack * this.hp * this.hp / this.maxHp / 100
+	}
 }
 
 export default Crewmate
