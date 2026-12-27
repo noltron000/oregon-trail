@@ -1,128 +1,68 @@
 import {useLayoutEffect, useRef} from 'react'
-import {market} from '../game/configuration.mjs'
+import ShopManagement from './ShopManagement.jsx'
 
-const GameDialogue = ({game, dispatch}) => {
+const GameDialogue = ({game, dispatch, shopVisible, onCloseShop}) => {
 	const dialogRef = useRef(null)
-	const resolveAttack = (choice) => {
-		dispatch({
-			type: 'RESOLVE_ENCOUNTER',
-			payload: {choice, roll: Math.random()},
-		})
-	}
+	const modalVisible = game.status === null && game.encounter !== null &&
+		(game.encounter.type !== 'SHOP' || shopVisible)
+	const enemy = game.encounter?.type === 'ATTACK' ? game.encounter.enemy : null
 
 	useLayoutEffect(() => {
 		const dialog = dialogRef.current
-		if (game.modalVisible && !dialog.open) {
+		if (modalVisible && !dialog.open) {
 			dialog.showModal()
-		} else if (!game.modalVisible && dialog.open) {
+		}
+		else if (!modalVisible && dialog.open) {
 			dialog.close()
 		}
-	}, [game.modalVisible])
+	}, [modalVisible])
 
 	return (
 		<dialog
 			ref={dialogRef}
 			className='game-dialogue'
-			aria-labelledby='store-description'
+			aria-labelledby='encounter-description'
+			onKeyDown={(event) => {
+				if (event.key === 'Escape' && game.encounter?.type === 'SHOP') {
+					event.preventDefault()
+					event.stopPropagation()
+					onCloseShop()
+				}
+			}}
 			onCancel={(event) => {
 				event.preventDefault()
+				if (game.encounter?.type === 'SHOP') onCloseShop()
 			}}
 		>
-			<div className='view game-popup'>
-				{game.encounter?.type === 'ATTACK' ? (
+			<section className='view game-popup'>
+				{game.encounter?.type === 'SHOP' ? (
+					<ShopManagement game={game} dispatch={dispatch} onClose={onCloseShop} />
+				) : (
 					<>
-						<span
-							className='text'
-							id='store-description'
-						>
-							{game.encounter.text} Enemy firepower:{' '}
-							{game.encounter.firepower}.
-						</span>
-						<div className='view game-control'>
-							<button
-								className='game-button'
-								type='button'
-								onClick={() => resolveAttack('fight')}
+						<header>
+							<p className='eyebrow'>Encounter</p>
+							<h2 className='section-title' id='encounter-description'>Sky bandits</h2>
+							<p className='muted'>Sky bandits are attacking the caravan.</p>
+						</header>
+						{enemy && (
+							<>
+								<section className='encounter-summary' aria-label='Fleet comparison'>
+									<p><strong>Your fleet:</strong> {game.caravan.activeShips.length} ships, {game.caravan.activePartyMembers.length} crew, {game.caravan.activeShips.reduce((total, currentShip) => (total + currentShip.cannons), 0)} cannons.</p>
+									<p><strong>Bandits:</strong> {enemy.activeShips.length} ships, {enemy.activePartyMembers.length} crew, {enemy.activeShips.reduce((total, currentShip) => (total + currentShip.cannons), 0)} cannons.</p>
+								</section>
+								<p className='muted'>Both fleets fire once, then surviving crews fight.</p>
+							</>
+						)}
+						<footer className='dialogue-footer'>
+							<button className='game-button' type='button'
+								onClick={() => {dispatch({type: 'RESOLVE_ENCOUNTER'})}}
 							>
 								Fight
 							</button>
-							<button
-								className='game-button'
-								type='button'
-								onClick={() => resolveAttack('runaway')}
-							>
-								Run away
-							</button>
-						</div>
-					</>
-				) : (
-					<>
-						<span
-							className='text'
-							id='store-description'
-						>
-							{game.encounter?.text}
-						</span>
-						<span className='text'>
-							Crew: {game.crew} | Food: {game.food} | Fuel: {game.fuel} | Gold: {game.gold}
-							{' | '}Cargo: {game.weight.toLocaleString()} / {game.maxWeight.toLocaleString()} lbs
-						</span>
-						{Object.entries(market).map(([resource, item]) => (
-							<div
-								key={resource}
-								className='view game-control'
-							>
-								<button
-									className='game-button'
-									type='button'
-									disabled={game.gold < item.buyPrice}
-									onClick={() => {
-										dispatch({
-											type: 'BUY_SUPPLIES',
-											payload: resource,
-										})
-									}}
-								>
-									Buy {item.label} (-{item.buyPrice} Gold; +{item.buyAmount} {item.label})
-								</button>
-								<button
-									className='game-button'
-									type='button'
-									disabled={game[resource] < item.sellAmount}
-									onClick={() => {
-										dispatch({
-											type: 'SELL_SUPPLIES',
-											payload: resource,
-										})
-									}}
-								>
-									Sell {item.label} (+{item.sellPrice} Gold; -{item.sellAmount} {item.label})
-								</button>
-							</div>
-						))}
+						</footer>
 					</>
 				)}
-				<span
-					className='text'
-					role='status'
-				>
-					{game.message}
-				</span>
-
-				{game.encounter?.type !== 'ATTACK' && (
-					<div className='view game-control'>
-						<button
-							className='game-button'
-							type='button'
-							onClick={() => {
-								dispatch({type: 'HIDE_MODAL'})
-							}}
-						>
-							{game.encounter?.type === 'SHOP' ? 'Leave shop' : 'Leave dock'}
-						</button>
-					</div>
-				)}
-			</div>
+			</section>
 		</dialog>
 	)
 }

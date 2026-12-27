@@ -1,94 +1,50 @@
-import {useReducer} from 'react'
-import {getDepartureError} from '../game/galleon.mjs'
+import {useLayoutEffect, useState} from 'react'
 import gameReducer, {createInitialState} from '../reducers/gameReducer.mjs'
 import GameDialogue from './GameDialogue.jsx'
-import GameHUD from './GameHUD.jsx'
+import FleetManagement from './FleetManagement.jsx'
+import ShipStatus from './ShipStatus.jsx'
+import VoyageControls from './VoyageControls.jsx'
+import VoyageLog from './VoyageLog.jsx'
+import {getCombatReport} from './gameUi.mjs'
 
-// the primary object in the app
 const Game = () => {
-	const [game, dispatch] = useReducer(gameReducer, undefined, createInitialState)
-	const departureError = getDepartureError(game)
+	const [game, setGame] = useState(createInitialState)
+	const [combatReport, setCombatReport] = useState(null)
+	const [shopVisible, setShopVisible] = useState(false)
+	const atShop = game.status === null && game.encounter?.type === 'SHOP'
+	useLayoutEffect(() => {
+		setShopVisible(atShop)
+	}, [atShop, game.caravan.days])
+	const dispatch = (action) => {
+		const next = gameReducer(game, action)
+		if (action.type === 'RESOLVE_ENCOUNTER') {
+			setCombatReport(getCombatReport(game, next))
+		}
+		else if (action.type === 'ADVANCE_DAY' || action.type === 'RESET_GAME') {
+			setCombatReport(null)
+		}
+		setGame(next)
+	}
 	return (
-		<main className='view game-screen'>
-			<span className='text'>{game.name}</span>
-
-			{/* these components are always drawn */}
-			<GameHUD ship={game} />
-			<label className='text'>
-				Reactor fuel cores per day{' '}
-				<select
-					value={game.reactor}
-					disabled={game.status !== null}
-					onChange={(event) => {
-						dispatch({type: 'SET_REACTOR', payload: Number(event.target.value)})
-					}}
-				>
-					{[1, 2, 3, 4, 5, 6].map((cores) => (
-						<option
-							key={cores}
-							value={cores}
-						>
-							{cores}
-						</option>
-					))}
-				</select>
-			</label>
-			<span
-				className='text'
-				role='status'
-			>
-				{game.message || (game.status === null ? departureError : '')}
-			</span>
-			<GameDialogue
-				game={game}
-				dispatch={dispatch}
-			/>
-			<section
-				className='voyage-log'
-				aria-label='Voyage log'
-			>
-				<h2 className='text'>Voyage log</h2>
-				<ol reversed>
-					{game.log.slice().reverse().map((entry, index) => (
-						<li key={index}>
-							Day {entry.day}: {entry.text}
-						</li>
-					))}
-				</ol>
-			</section>
-
-			<div className='view game-control'>
-				<button
-					className='game-button'
-					type='button'
-					disabled={game.status !== null || departureError !== null}
-					onClick={() => {
-						dispatch({
-							type: 'ADVANCE_DAY',
-							payload: {
-								chance: Math.random(),
-								selection: Math.random(),
-								variation: Math.random(),
-							},
-						})
-					}}
-				>
-					Set Sail
-				</button>
+		<main className='game-screen voyage-screen'>
+			<div className='dashboard'>
+				<header className='voyage-header'>
+					<hgroup>
+						<p className='eyebrow'>A journey through the skies</p>
+						<h1 className='game-title'>Skyship Trail</h1>
+					</hgroup>
+					<span className='header-day'>Expedition day {game.caravan.days}</span>
+				</header>
+				<section className='dashboard-grid' aria-label='Expedition overview'>
+					<ShipStatus game={game} />
+					<VoyageControls game={game} dispatch={dispatch} atShop={atShop} combatReport={combatReport}
+						onOpenShop={() => {setShopVisible(true)}}
+					/>
+					<FleetManagement game={game} dispatch={dispatch} />
+					<VoyageLog entries={game.log} />
+				</section>
 			</div>
-			{game.status !== null && (
-				<div className='view game-control'>
-					<button
-						className='game-button'
-						type='button'
-						onClick={() => {
-							dispatch({type: 'RESET_GAME'})
-						}}
-					>
-						New Expedition
-					</button>
-				</div>
-			)}
+			<GameDialogue game={game} dispatch={dispatch} shopVisible={shopVisible} onCloseShop={() => {setShopVisible(false)}} />
 		</main>
 	)
 }

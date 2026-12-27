@@ -1,0 +1,32 @@
+{
+	"hungerLvl": 15,
+	"defaultReactor": 2,
+	"eventRate": 0.2,
+	"shopRate": 0.2,
+	"enemyFirepowerAvg": 9,
+	"enemyGoldAvg": 5,
+	"finalMile": 1000,
+	"initial": {
+		"name": "Salvation",
+		"crew": 2,
+		"crewPerShip": 2,
+		"fleetBudget": 500,
+		"food": 2000,
+		"fuelPerShip": 10,
+		"gold": 7,
+		"cannons": 2,
+		"maxCannons": 6,
+		"maxHp": 20,
+		"baseSpeed": 100,
+		"turboSpeed": 50,
+		"maxTurbo": 6,
+		"plating": 2,
+		"maxWeight": 1000000,
+		"maxSpeed": 430,
+		"reactor": 2,
+		"eatRate": 15
+	},
+	"enemy": {
+		"fleetBudget": 400
+	}
+}
