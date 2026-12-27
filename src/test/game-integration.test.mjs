@@ -119,6 +119,20 @@ test('travel uses caravan supplies and preserves the previous state', () => {
 	assert.equal(reducer(next, {type: 'UNKNOWN'}), next)
 })
 
+test('turbo levels cost one fuel each beyond the base level', () => {
+	const options = {maxHp: 10, baseSpeed: 100, turboSpeed: 50, priceModifier: 0}
+	const base = new Skyship({...options, maxTurbo: 0})
+	const boosted = new Skyship({...options, maxTurbo: 1})
+	assert.equal(base.calculateSpeed(1), 100)
+	assert.throws(() => base.calculateSpeed(2), /maxTurbo/)
+	assert.equal(boosted.calculateSpeed(2), 150)
+	assert.equal(boosted.calculateFuel(150), 2)
+	assert.throws(() => boosted.calculateSpeed(3), /maxTurbo/)
+	assert.throws(() => boosted.calculateFuel(200), /maxTurbo/)
+	assert.deepEqual(new Caravan({fleet: [base]}).calculateFleetSpeedOptions(), {1: 100})
+	assert.deepEqual(new Caravan({fleet: [boosted]}).calculateFleetSpeedOptions(), {1: 100, 2: 150})
+})
+
 test('attack encounters use both combat classes without mutating the previous state', (context) => {
 	context.mock.method(Math, 'random', () => 0.5)
 	const encounter = reducer(createFixture(), {type: 'ADVANCE_DAY', payload: {chance: 0, shopChance: 0}})
@@ -415,7 +429,7 @@ test('ship sales staff uncrewed ships before filling higher-HP ships', () => {
 
 test('invalid actions and insufficient supplies are rejected without mutation', () => {
 	const initial = createFixture()
-	for (const fuel of [0, 7]) {
+	for (const fuel of [0, 8]) {
 		assert.throws(() => reducer(initial, {type: 'SET_FUEL', payload: fuel}), /valid fuel/)
 	}
 	initial.caravan.fuel = 0

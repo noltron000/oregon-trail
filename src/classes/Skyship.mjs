@@ -23,7 +23,7 @@ class Skyship {
 	 *
 	 * @param {number} [options.baseSpeed]
 	 * @param {number} [options.turboSpeed]
-	 * @param {number} [options.maxTurbo]
+	 * @param {number} [options.maxTurbo] Maximum turbo level; fuel spent is the level plus one.
 	 *
 	 * @param {number} [options.cannons]
 	 * @param {number} [options.maxCannons]
@@ -146,8 +146,8 @@ class Skyship {
 	}
 
 	calculateSpeed(fuel) {
-		if (fuel <= 0 || fuel > this.maxTurbo) {
-			throw new RangeError(`Fuel provided must be positive and nonzero, and be no greater than maxTurbo (${this.maxTurbo}).`)
+		if (fuel <= 0 || fuel > this.maxTurbo + 1) {
+			throw new RangeError(`Fuel provided must be positive and nonzero, and be no greater than maxTurbo + 1 (${this.maxTurbo + 1}).`)
 		}
 		return this.baseSpeed + this.turboSpeed * (fuel - 1)
 	}
@@ -158,8 +158,8 @@ class Skyship {
 			fuel = (speed - this.baseSpeed) / this.turboSpeed + 1
 			fuel = Math.max(1, Math.ceil(fuel))
 		}
-		if (!Number.isFinite(fuel) || fuel > this.maxTurbo) {
-			throw new RangeError(`Required fuel must be finite and no greater than maxTurbo (${this.maxTurbo}).`)
+		if (!Number.isFinite(fuel) || fuel > this.maxTurbo + 1) {
+			throw new RangeError(`Required fuel must be finite and no greater than maxTurbo + 1 (${this.maxTurbo + 1}).`)
 		}
 		return fuel
 	}

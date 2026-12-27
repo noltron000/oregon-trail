@@ -262,7 +262,7 @@ class Caravan {
 
 			// One capped bottleneck prevents the entire fleet from going faster.
 			const cannotAccelerate = slowest.some(({ship, fuel}) => {
-				return ship.turboSpeed <= 0 || fuel + 1 > ship.maxTurbo
+				return ship.turboSpeed <= 0 || fuel >= ship.maxTurbo + 1
 			})
 
 			if (cannotAccelerate) {
