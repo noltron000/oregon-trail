@@ -2,6 +2,7 @@ import Caravan from './Caravan.mjs'
 import CrewCombat from './CombatLogic/CrewCombat.mjs'
 import ShipCombat from './CombatLogic/ShipCombat.mjs'
 import Shop from './Shop.mjs'
+import VoyageLog from './VoyageLog.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 
 class Game {
@@ -10,13 +11,31 @@ class Game {
 		this.fuelUse = config.defaultReactor
 		this.status = null
 		this.encounter = null
-		this.message = 'The caravan begins its voyage.'
-		this.log = [{day: this.caravan.days, text: this.message}]
+		this.voyageLog = new VoyageLog()
+		this.recordMessage('The caravan begins its voyage.')
 	}
 
-	findDepartureError() {
+	copy() {
+		const copy = new Game(this.caravan.copy())
+		copy.fuelUse = this.fuelUse
+		copy.status = this.status
+		copy.voyageLog = this.voyageLog.copy()
+		copy.encounter = this.encounter ? {...this.encounter} : null
+		if (copy.encounter?.enemy) copy.encounter.enemy = copy.encounter.enemy.copy()
+		return copy
+	}
+
+	get message() {
+		return this.voyageLog.message
+	}
+
+	get log() {
+		return this.voyageLog.entries
+	}
+
+	findDepartureError({leavingShop = false} = {}) {
 		if (this.status !== null) return 'The expedition has ended.'
-		if (this.encounter) return 'Resolve the encounter before sailing.'
+		if (this.encounter && !(leavingShop && this.encounter.type === 'SHOP')) return 'Resolve the encounter before sailing.'
 		if (this.caravan.activeShips.length === 0) return 'No active ships remain.'
 		if (this.caravan.activePartyMembers.length === 0) return 'No active crewmates remain.'
 		if (this.caravan.activeShips.some((ship) => (ship.activeCrew.length === 0))) return 'Crew or abandon ships without active crew before sailing.'
@@ -28,9 +47,13 @@ class Game {
 	}
 
 	advanceDay(chance = Math.random(), shopChance = Math.random()) {
-		const error = this.findDepartureError()
+		const error = this.findDepartureError({leavingShop: true})
 		if (error) throw new RangeError(error)
 
+		if (this.encounter?.type === 'SHOP') {
+			this.encounter = null
+			this.recordMessage('The caravan left the supply dock.')
+		}
 		const speed = this.caravan.calculateFleetSpeedOptions()[this.fuelUse]
 		this.caravan.food -= this.caravan.calculateFoodConsumption()
 		this.caravan.fuel -= this.fuelUse
@@ -78,16 +101,12 @@ class Game {
 		return new Shop(this.caravan)
 	}
 
-	leaveShop() {
-		if (this.encounter?.type !== 'SHOP') throw new Error('The caravan is not at a shop.')
-		this.encounter = null
-		if (this.caravan.activePartyMembers.length === 0) {
+	checkDockSupplies() {
+		if (this.encounter?.type === 'SHOP' && this.caravan.activeShips.length === 1 &&
+			this.caravan.activePartyMembers.length === 1 && !this.shop.canObtainDepartureSupplies()) {
 			this.status = false
-			this.recordMessage('No active crewmates remain.')
-		}
-		else {
-			this.recordMessage('The caravan left the supply dock.')
-			this.checkSupplies()
+			this.encounter = null
+			this.recordMessage('The caravan ran out of supplies.')
 		}
 	}
 
@@ -101,9 +120,7 @@ class Game {
 	}
 
 	recordMessage(message) {
-		this.message = message
-		this.log.push({day: this.caravan.days, text: message})
-		this.log = this.log.slice(-30)
+		this.voyageLog.record(this.caravan.days, message)
 	}
 }
 

@@ -49,6 +49,12 @@ class Skyship {
 		this.#sold = false
 	}
 
+	copy() {
+		const copy = new Skyship({...this, hp: this.hp, crew: this.crew.map((crewmate) => crewmate.copy())})
+		if (this.sold) copy.sold = true
+		return copy
+	}
+
 
 	/* Getters & Setters: Active, Destroyed, and Sold */
 	get hp() {

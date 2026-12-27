@@ -17,6 +17,12 @@ class Crewmate {
 		this.#released = false
 	}
 
+	copy() {
+		const copy = new Crewmate(this)
+		copy.released = this.released
+		return copy
+	}
+
 	/* Getters & Setters: Active, Lost, Released */
 	get hp() {
 		return this.#hp

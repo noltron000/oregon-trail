@@ -32,6 +32,10 @@ class Caravan {
 		this.distance = distance
 	}
 
+	copy() {
+		return new Caravan({...this, fleet: this.fleet.map((ship) => ship.copy())})
+	}
+
 	static generateNewCaravan(gold = 500) {
 		if (!Number.isFinite(gold) || gold < 0) {
 			throw new RangeError('Fleet budget must be a nonnegative finite number.')
@@ -148,7 +152,9 @@ class Caravan {
 	}
 
 	abandonCrewmate(shipIndex, crewIndex) {
-		this.#activeCrewmate(this.#activeShip(shipIndex), crewIndex).released = true
+		const crewmate = this.#activeCrewmate(this.#activeShip(shipIndex), crewIndex)
+		if (this.activePartyMembers.length <= 1) throw new RangeError('Cannot abandon the last active crewmate.')
+		crewmate.released = true
 	}
 
 	abandonShip(shipIndex) {

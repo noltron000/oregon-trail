@@ -6,7 +6,7 @@ import Game from '../classes/Game.mjs'
 import Skyship from '../classes/Skyship.mjs'
 import config from '../data/gameConfig.json' with {type: 'json'}
 import ships from '../data/ships.json' with {type: 'json'}
-import {confirmAction, getCombatReport, getVoyageEstimates} from '../components/gameUi.mjs'
+import {confirmAction, getCombatReport, getVoyageEstimates, shipSaleConfirmation} from '../components/gameUi.mjs'
 import reducer, {createInitialState} from '../reducers/gameReducer.mjs'
 
 const createFixture = () => new Game(new Caravan({
@@ -190,7 +190,9 @@ test('a shop trades supplies and preserves previous caravan states', () => {
 	assert.equal(sold.caravan.gold, 5)
 	assert.equal(shop.caravan.food, 1976)
 	assert.equal(shop.caravan.gold, 7)
-	assert.equal(reducer(sold, {type: 'LEAVE_SHOP'}).encounter, null)
+	const departed = reducer(sold, {type: 'ADVANCE_DAY', payload: {chance: 1, shopChance: 1}})
+	assert.equal(departed.encounter, null)
+	assert.equal(departed.caravan.days, sold.caravan.days + 1)
 	assert.throws(() => trade(createFixture(), 'food', true), /not at a shop/)
 })
 
@@ -278,12 +280,86 @@ test('empty ships can be sold at a shop for their preset value', () => {
 	const sell = (state, shipIndex) => reducer(state, {type: 'SELL_SHIP', payload: {shipIndex}})
 	assert.throws(() => sell(initial, 1), /not at a shop/)
 	initial.encounter = {type: 'SHOP'}
-	assert.throws(() => sell(initial, 0), /crew first/)
+	assert.doesNotMatch(shipSaleConfirmation(initial, 1, initial.shop.previewShipSale(1)), /Crew moved:/)
 	const next = sell(initial, 1)
 	assert.equal(next.caravan.gold, initial.caravan.gold + 45)
 	assert.equal(next.caravan.fleet[1].sold, true)
+	assert.throws(() => sell(next, 0), /last active ship/)
 	assert.equal(initial.caravan.fleet[1].sold, false)
-	assert.equal(reducer(next, {type: 'LEAVE_SHOP'}).caravan.fleet[1].sold, true)
+	assert.equal(reducer(next, {type: 'ADVANCE_DAY', payload: {chance: 1, shopChance: 1}}).caravan.fleet[1].sold, true)
+})
+
+test('dock departure validates before leaving and protects the last crewmate', () => {
+	const game = createFixture()
+	game.caravan.fleet[0].crew = [new Crewmate()]
+	game.encounter = {type: 'SHOP'}
+	game.caravan.food = 0
+	assert.throws(() => game.advanceDay(1, 1), /Not enough food/)
+	assert.equal(game.encounter.type, 'SHOP')
+	assert.equal(game.caravan.days, 0)
+	assert.throws(() => game.caravan.abandonCrewmate(0, 0), /last active crewmate/)
+	game.caravan.food = 3
+	game.advanceDay(1, 1)
+	assert.equal(game.caravan.days, 1)
+	assert.equal(game.encounter, null)
+})
+
+test('dock shortage considers saleable supplies and cannons before ending the expedition', () => {
+	const game = createFixture()
+	game.caravan.fleet[0].crew = [new Crewmate()]
+	game.caravan.food = 0
+	game.caravan.fuel = 1
+	game.caravan.gold = 0
+	game.encounter = {type: 'SHOP'}
+	game.checkDockSupplies()
+	assert.equal(game.status, null)
+	game.caravan.fleet[0].cannons = 0
+	game.checkDockSupplies()
+	assert.equal(game.status, false)
+	assert.equal(game.encounter, null)
+})
+
+test('ship sales retain preferred crew, reallocate cannons and pay for excess', () => {
+	const source = new Skyship({name: 'Source', hpMax: 10, basePrice: 100, sellRate: 0.5, cannons: 4, crew: [
+		new Crewmate({name: 'Low', hp: 5, attack: 3}),
+		new Crewmate({name: 'High', hp: 10, attack: 6}),
+		new Crewmate({name: 'Middle', hp: 8, attack: 6}),
+	]})
+	const high = new Skyship({hpMax: 20, maxCrew: 1, maxCannons: 3, cannons: 1, crew: []})
+	const low = new Skyship({hpMax: 10, maxCrew: 1, maxCannons: 1, cannons: 0, crew: [new Crewmate()]})
+	const initial = new Game(new Caravan({fleet: [source, high, low], gold: 7}))
+	initial.encounter = {type: 'SHOP'}
+	const confirmation = shipSaleConfirmation(initial, 0, initial.shop.previewShipSale(0))
+	assert.match(confirmation, /Crew moved:.*High/)
+	assert.match(confirmation, /Crew sold:.*Middle.*Low/)
+	assert.match(confirmation, /Cannons sold: 1/)
+	const next = reducer(initial, {type: 'SELL_SHIP', payload: {shipIndex: 0}})
+	assert.equal(next.caravan.fleet[1].activeCrew[0].name, 'High')
+	assert.deepEqual(next.caravan.fleet.map((ship) => ship.cannons), [0, 3, 1])
+	assert.deepEqual(next.caravan.fleet[0].crew.map((crew) => crew.released), [true, true])
+	assert.equal(next.caravan.gold, 7 + 50 + 2 + 49)
+	assert.equal(initial.caravan.fleet[0].activeCrew.length, 3)
+})
+
+test('sales cannot remove the last active crewmate', () => {
+	const source = new Skyship({hpMax: 10, basePrice: 100, sellRate: 0.5, crew: [new Crewmate()]})
+	const full = new Skyship({hpMax: 10, maxCrew: 0, crew: []})
+	const game = new Game(new Caravan({fleet: [source, full]}))
+	game.encounter = {type: 'SHOP'}
+	assert.throws(() => game.shop.sellShip(0), /last active crewmate/)
+	assert.throws(() => game.shop.tradeSupplies('crew', false, 0, 0), /last active crewmate/)
+	assert.equal(source.sold, false)
+	assert.equal(source.crew[0].active, true)
+})
+
+test('ship sales staff uncrewed ships before filling higher-HP ships', () => {
+	const source = new Skyship({hpMax: 10, basePrice: 100, sellRate: 0.5, crew: [new Crewmate(), new Crewmate()]})
+	const high = new Skyship({hpMax: 20, maxCrew: 3, crew: [new Crewmate()]})
+	const uncrewed = new Skyship({hpMax: 5, maxCrew: 1, crew: []})
+	const game = new Game(new Caravan({fleet: [source, high, uncrewed]}))
+	game.encounter = {type: 'SHOP'}
+	game.shop.sellShip(0)
+	assert.deepEqual([high.activeCrew.length, uncrewed.activeCrew.length], [2, 1])
 })
 
 test('invalid actions and insufficient supplies are rejected without mutation', () => {
